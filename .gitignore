@@ -1,0 +1,10 @@
+# media & fail kerja (jangan commit video ke repo awam)
+*.mp4
+*.mov
+*.mkv
+*.wav
+*.m4a
+*.rgb48
+output/
+work/
+__pycache__/
