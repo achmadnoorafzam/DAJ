@@ -79,8 +79,9 @@ Parameter yang boleh dilaras:
 
 ## Output
 
-Saiz fail anggaran bagi video ~10 minit: CRF 21 ≈ 11 Mbps (~820 MB); `VBITRATE=6500k` ≈ 480 MiB
-(sesuai bila ada had muat naik 500 MB).
+Saiz fail anggaran bagi video ~10 minit: CRF 21 ≈ 11 Mbps (~820 MB); `VBITRATE=6500k` ≈ 476 MiB;
+`VBITRATE=5000k` ≈ 369 MiB
+(pilih kadar bit ikut had muat naik yang ada).
 
 H.264 High (8-bit 4:2:0, BT.709), 1080×1920, 30 fps CFR, AAC 192 kbps 48 kHz, `+faststart`
 (sedia untuk dimuat naik ke Facebook/YouTube/WhatsApp).
