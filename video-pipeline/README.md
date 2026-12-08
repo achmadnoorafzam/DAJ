@@ -73,8 +73,14 @@ Parameter yang boleh dilaras:
 | `process_clip.sh` | `SHARPEN` (env) | `cas=strength=0.45:planes=1` | Ketajaman |
 | `assemble.py` | `XF`, `FIN`, `FOUT` | 0.4 / 0.6 / 1.0 s | Larut silang, fade masuk, fade keluar |
 | `assemble.py` | `-crf` | 21 | Kualiti/saiz fail akhir (lebih rendah = lebih berkualiti) |
+| `assemble.py` | `VBITRATE` (env) | — | Contoh `6500k`: encode dua laluan (two-pass) ke saiz fail yang boleh diramal |
+| `assemble.py` | `REUSE_AUDIO=1` (env) | — | Guna semula `program.wav` yang sudah diproses (jimat masa bila encode semula) |
+| `assemble.py` | `TITLE` (env) | `Video gabungan (dibaiki)` | Tajuk metadata fail MP4 |
 
 ## Output
+
+Saiz fail anggaran bagi video ~10 minit: CRF 21 ≈ 11 Mbps (~820 MB); `VBITRATE=6500k` ≈ 480 MiB
+(sesuai bila ada had muat naik 500 MB).
 
 H.264 High (8-bit 4:2:0, BT.709), 1080×1920, 30 fps CFR, AAC 192 kbps 48 kHz, `+faststart`
 (sedia untuk dimuat naik ke Facebook/YouTube/WhatsApp).

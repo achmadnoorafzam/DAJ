@@ -32,17 +32,21 @@ for k in range(1, len(ids)):
 clean = "highpass=f=80,equalizer=f=100:t=q:w=10:g=-12,afftdn=nr=10:nf=-40:tn=1"
 base = ";".join(chain) + f";[{prev}]{clean}"
 
-meas = subprocess.run(["ffmpeg", "-nostdin", "-hide_banner", *ain, "-filter_complex",
-                       base + ",loudnorm=I=-14:TP=-1.5:LRA=10:print_format=json[aout]",
-                       "-map", "[aout]", "-f", "null", "-"], capture_output=True, text=True, check=True).stderr
-m = json.loads(meas[meas.rindex("{"):meas.rindex("}") + 1])
-print("loudness pass 1:", {k: m[k] for k in ("input_i", "input_lra", "input_tp", "input_thresh")})
-ln = (f"loudnorm=I=-14:TP=-1.5:LRA=10:measured_I={m['input_i']}:measured_LRA={m['input_lra']}:"
-      f"measured_TP={m['input_tp']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
-afades = f"afade=t=in:d={FIN},afade=t=out:st={total - FOUT:.3f}:d={FOUT}"
-subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", *ain, "-filter_complex",
-                base + f",{ln},aresample=48000,{afades},atrim=end={total:.6f}[aout]",
-                "-map", "[aout]", "-c:a", "pcm_s24le", f"{work}/program.wav"], check=True)
+REUSE = os.environ.get("REUSE_AUDIO") == "1" and os.path.exists(f"{work}/program.wav")
+if REUSE:
+    print("reusing", f"{work}/program.wav")
+else:
+  meas = subprocess.run(["ffmpeg", "-nostdin", "-hide_banner", *ain, "-filter_complex",
+                         base + ",loudnorm=I=-14:TP=-1.5:LRA=10:print_format=json[aout]",
+                         "-map", "[aout]", "-f", "null", "-"], capture_output=True, text=True, check=True).stderr
+  m = json.loads(meas[meas.rindex("{"):meas.rindex("}") + 1])
+  print("loudness pass 1:", {k: m[k] for k in ("input_i", "input_lra", "input_tp", "input_thresh")})
+  ln = (f"loudnorm=I=-14:TP=-1.5:LRA=10:measured_I={m['input_i']}:measured_LRA={m['input_lra']}:"
+        f"measured_TP={m['input_tp']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
+  afades = f"afade=t=in:d={FIN},afade=t=out:st={total - FOUT:.3f}:d={FOUT}"
+  subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", *ain, "-filter_complex",
+                  base + f",{ln},aresample=48000,{afades},atrim=end={total:.6f}[aout]",
+                  "-map", "[aout]", "-c:a", "pcm_s24le", f"{work}/program.wav"], check=True)
 
 # ---------------- video ----------------
 # Only the 12-frame overlaps go through xfade (which works in 4:4:4); clip bodies stay 10-bit 4:2:0 and are
@@ -71,13 +75,21 @@ v.append("".join(segs) + f"concat=n={len(segs)}:v=1:a=0,"
          f"fade=t=in:st=0:d={FIN},fade=t=out:st={total - FOUT:.3f}:d={FOUT},"
          "zscale=rangein=limited:range=limited:dither=error_diffusion,format=yuv420p[vout]")
 na = K
+VBR = os.environ.get("VBITRATE")          # e.g. "6500k" -> two-pass encode to a predictable file size
+rc = (["-b:v", VBR, "-maxrate", "10M", "-bufsize", "20M"] if VBR else ["-crf", "21", "-maxrate", "12M", "-bufsize", "24M"])
 cmd = ["ffmpeg", "-nostdin", "-v", "error", "-stats", "-y", *vin, "-i", f"{work}/program.wav",
        "-filter_complex", ";".join(v), "-map", "[vout]", "-map", f"{na}:a",
-       "-c:v", "libx264", "-preset", "slow", "-crf", "21", "-profile:v", "high", "-level:v", "4.1",
-       "-g", "60", "-maxrate", "12M", "-bufsize", "24M", "-pix_fmt", "yuv420p",
+       "-c:v", "libx264", "-preset", "slow", *rc, "-profile:v", "high", "-level:v", "4.1",
+       "-g", "60", "-pix_fmt", "yuv420p",
        "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
        "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
        "-movflags", "+faststart", "-metadata", "title=" + os.environ.get("TITLE", "Video gabungan (dibaiki)"),
        "-t", f"{total:.6f}", out]
+if VBR:
+    plog = ["-passlogfile", f"{work}/x264_2pass"]
+    head = cmd[:cmd.index("-map")]                              # inputs + filter graph
+    vopts = cmd[cmd.index("-c:v"):cmd.index("-c:a")]            # video encoder options only
+    subprocess.run(head + ["-map", "[vout]"] + vopts + ["-pass", "1", *plog, "-an", "-f", "null", "/dev/null"], check=True)
+    cmd = cmd[:-1] + ["-pass", "2", *plog, cmd[-1]]
 subprocess.run(cmd, check=True)
 print("wrote", out)
