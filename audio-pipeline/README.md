@@ -20,7 +20,7 @@ Diukur pada rakaman perakam suara 1 jam (mono 48 kHz, IMA ADPCM):
 | Bunyi enjin/kenderaan berterusan, kuat | ≈ −25 dBFS; PANNs: *Vehicle / Aircraft* | Get berasaskan pengesan suara (tiada suara → senyap) |
 | Hentakan, pintu, almari, sentuhan pada perakam | PANNs: *Door / Knock / Cupboard*; puncak hingga 0 dBFS | Get |
 | Muzik / TV di latar | PANNs: *Music / Television* | MossFormer2 kurangkan; segmen ditanda dalam laporan |
-| Suara jauh & perlahan, jalur sempit (≤ 4 kHz) | ucapan ≈ −46 dBFS RMS | Aras setiap segmen dinaikkan (maks +24 dB), kenyaringan akhir −16 LUFS |
+| Suara jauh & perlahan, jalur sempit (≤ 4 kHz) | ucapan ≈ −46 dBFS RMS (sebahagian < −60 dBFS) | Aras setiap segmen dinaikkan (maks +40 dB), kenyaringan akhir −16 LUFS |
 
 ## Cara ia berfungsi
 
@@ -34,13 +34,26 @@ Diukur pada rakaman perakam suara 1 jam (mono 48 kHz, IMA ADPCM):
      *Crying*, *Groan*, *Sneeze* …).
    - **Silero VAD** (pengesan ucapan).
 4. **Segmen** = histeresis (mula ≥ 0.15 / 0.08, sambung ≥ 0.06 / 0.04), lapik 0.30 s sebelum &
-   0.45 s selepas, cantum jika jarak < 0.8 s. Di kawasan tanpa suara, kebarangkalian pengesan < 0.01,
-   jadi ambang rendah ini selamat.
+   0.45 s selepas, cantum jika jarak < 0.8 s. Di kawasan tanpa suara, kebarangkalian pengesan pada
+   rakaman asal < 0.01, jadi ambang rendah ini selamat.
+   **Penting — pengawal suara palsu.** Apabila desis kosong atau bunyi enjin dikuatkan, MossFormer2
+   boleh "mencipta" bunyi seakan suara (diuji: 14 "suara" palsu di bahagian senyap 2–24 min, dan
+   "berdengkur"/"mengeluh"/"termengah" palsu di bahagian bising; Silero VAD memberi sehingga 0.98 dan
+   PANNs sehingga 0.37 kepada bunyi palsu ini). Jadi:
+   - bunyi yang *hanya* dikesan pada versi bersih diterima hanya jika ≤ 8 s dari suara yang disahkan
+     pada rakaman asal **dan** PANNs pada versi bersih pasti (ucapan ≥ 0.30 atau vokal lain ≥ 0.15) —
+     VAD sahaja tidak mencukupi. Segmen sebegini ditanda "hanya jelas selepas dibersihkan" dan
+     keyakinannya diturunkan satu tahap;
+   - segmen yang versi bersihnya langsung tiada tanda suara ditolak (contoh: bunyi klik yang PANNs
+     pada rakaman asal sangka ucapan — tiada apa untuk didengar selepas pembersihan).
 5. **Get**: luar segmen = senyap dengan fade lembut (60 ms masuk, 150 ms keluar); dalam segmen = versi
    bersih. Segmen yang hanya mengandungi vokal bukan perkataan (batuk, ketawa …) dicampur 30 % isyarat
-   asal supaya bunyi itu tidak "dimakan" oleh model pembersih.
-6. **EQ jalur suara** (80 Hz – 9 kHz) dan **aras setiap segmen** (blok ~4 s, persentil-95 → −16 dBFS,
-   −12 … +24 dB) supaya suara jauh boleh didengar sama jelas dengan suara dekat.
+   asal supaya bunyi itu tidak "dimakan" oleh model pembersih — **hanya** jika latar belakang asal
+   senyap (< −50 dBFS) dan tiada muzik/TV, supaya hingar/muzik tidak dibawa masuk semula.
+6. **EQ jalur suara** (80 Hz – 9 kHz) dan **aras setiap segmen**: blok ~4 s, persentil-95 RMS bingkai
+   *bersuara* → −16 dBFS, −12 … +40 dB, supaya suara jauh boleh didengar sama jelas dengan suara
+   dekat. Jeda tanpa suara dalam segmen panjang tidak dikira, dan gandaan dihadkan supaya hingar baki
+   dalam segmen (persentil-10) tidak melebihi −40 dBFS — segmen yang bising kekal lebih perlahan.
 7. **Kenyaringan** ITU-R BS.1770 → −16 LUFS, had puncak −2 dBFS; AAC 96 kbps.
 
 ### Kenapa bukan DeepFilterNet3?
@@ -94,8 +107,11 @@ Masa pemprosesan pada VPS/CPU 4 teras untuk rakaman 1 jam: MossFormer2 ≈ 18 mi
 | `NV_HI`, `NV_LO` | 0.08, 0.04 | Ambang PANNs vokal bukan perkataan (emmm, ketawa, batuk …) |
 | `VAD_HI`, `VAD_LO`, `VADE_HI` | 0.5, 0.3, 0.7 | Ambang Silero (asal, sambung, versi bersih) |
 | `PRE`, `POST`, `GAP` | 0.30, 0.45, 0.80 s | Lapik sebelum/selepas segmen, jarak maksimum untuk dicantum |
-| `NONVERBAL_KEEP` | 0.30 | Bahagian isyarat asal dalam segmen vokal bukan perkataan |
-| `MAX_GAIN`, `TARGET_DB` | +24 dB, −16 dBFS | Had penguatan suara perlahan, aras sasaran segmen |
+| `PROX` | 8 s | Jarak maksimum pengesanan "versi bersih sahaja" dari suara yang disahkan pada rakaman asal |
+| `SPE_MIN`, `NVE_MIN` | 0.30, 0.15 | Bukti PANNs minimum pada versi bersih bagi segmen yang tidak disahkan pada rakaman asal |
+| `NONVERBAL_KEEP`, `QUIET_DB` | 0.30, −50 dBFS | Bahagian isyarat asal dalam segmen vokal bukan perkataan; hanya jika latar belakang lebih senyap daripada `QUIET_DB` |
+| `MAX_GAIN`, `TARGET_DB` | +40 dB, −16 dBFS | Had penguatan suara perlahan, aras sasaran segmen |
+| `FLOOR_MAX` | −40 dBFS | Had hingar baki dalam segmen selepas penguatan |
 | `TARGET_LUFS`, `PEAK_DB` | −16 LUFS, −2 dBFS | Kenyaringan akhir dan had puncak |
 
 ## Had & amaran

@@ -9,11 +9,17 @@ muzik di luar segmen suara) dibuang dan bahagian tanpa suara dijadikan senyap.
   2. MossFormer2_SE_48K (aras dinormalkan, tetingkap 19.5 s)          -> versi "bersih"
   3. pengesanan suara setiap 10 ms pada versi ASAL dan versi BERSIH:
      PANNs/AudioSet (8 kelas ucapan + 43 kelas vokal bukan perkataan) + Silero VAD
-  4. segmen = histeresis (ambang tinggi untuk mula, rendah untuk sambung) + lapik + cantum
+  4. segmen = histeresis (ambang tinggi untuk mula, rendah untuk sambung) + lapik + cantum.
+     Pengawal suara palsu (model pembersih boleh "mencipta" suara daripada desis/enjin):
+     - bunyi yang HANYA dikesan pada versi bersih diterima jika <= 8 s dari suara yang disahkan
+       pada rakaman asal DAN PANNs pada versi bersih pasti (ucapan >= 0.30 / vokal lain >= 0.15)
+     - segmen ditolak jika versi bersih langsung tiada tanda suara (cth. bunyi klik)
   5. get: luar segmen = senyap (fade lembut); dalam segmen = versi bersih
      (segmen yang hanya vokal bukan-perkataan dicampur 30 % isyarat asal supaya batuk/ketawa
-     tidak "dimakan" oleh model pembersih)
-  6. EQ jalur suara (HPF 80 Hz, LPF 9 kHz) + aras setiap segmen (suara jauh dikuatkan, maks +24 dB)
+     tidak "dimakan" oleh model pembersih - hanya jika latar belakang senyap dan tiada muzik/TV)
+  6. EQ jalur suara (HPF 80 Hz, LPF 9 kHz) + aras setiap segmen: suara perlahan dikuatkan
+     hingga +40 dB, diukur pada bingkai bersuara sahaja, dan dihadkan supaya hingar baki
+     dalam segmen tidak melebihi -40 dBFS
   7. kenyaringan BS.1770 -16 LUFS, had puncak -2 dBFS, AAC 96 kbps
   8. senarai masa (txt + csv) dan versi "ringkas" (segmen suara sahaja, disambung)
 
@@ -44,10 +50,18 @@ SP_HI, SP_LO = 0.15, 0.06       # PANNs: ucapan (kelas 0-7)
 NV_HI, NV_LO = 0.08, 0.04       # PANNs: vokal bukan perkataan (kelas 8-50: hmm, ketawa, batuk ...)
 VAD_HI, VAD_LO = 0.50, 0.30     # Silero pada isyarat asal
 VADE_HI = 0.70                  # Silero pada versi bersih (lebih ketat: model boleh cipta artifak)
+PROX = 8.0                      # pengesanan versi bersih sahaja diterima jika <= 8 s dari suara yang
+                                # disahkan pada rakaman ASAL (model pembersih boleh "mencipta" suara
+                                # daripada desis yang dikuatkan; ini menghalang suara palsu)
+SPE_MIN, NVE_MIN = 0.30, 0.15   # bukti minimum PANNs pada versi bersih bagi segmen yang tidak
+                                # disahkan pada rakaman asal (halusinasi diukur: ucapan <= 0.37,
+                                # tetapi hanya jauh dari suara sebenar; VAD sahaja tidak mencukupi)
 LABEL_MIN = 0.15                # kebarangkalian minimum untuk dinamakan dalam laporan
 PRE, POST, GAP, MIN_LEN = 0.30, 0.45, 0.80, 0.10  # saat
-NONVERBAL_KEEP = 0.30           # campuran isyarat asal dalam segmen vokal bukan-perkataan
-TARGET_DB, MAX_GAIN, MIN_GAIN = -16.0, 24.0, -12.0
+NONVERBAL_KEEP = 0.30           # campuran isyarat asal dalam segmen vokal bukan-perkataan ...
+QUIET_DB = -50.0                # ... hanya jika latar belakang asal lebih senyap daripada ini
+TARGET_DB, MAX_GAIN, MIN_GAIN = -16.0, 40.0, -12.0   # persentil-95 RMS 50 ms bingkai bersuara
+FLOOR_MAX = -40.0               # had hingar baki (persentil-10) dalam segmen selepas gandaan
 TARGET_LUFS, PEAK_DB = -16.0, -2.0
 
 
@@ -134,25 +148,38 @@ def find_segments(det, dur):
     po, pe = po[:n], pe[:n]
     vo, ve = to_100hz(det["vad_orig"], n), to_100hz(det["vad_enh"], n)
     ns = vm.N_SPEECH
-    sp = np.maximum(po[:, :ns].max(1), pe[:, :ns].max(1))
-    nv = np.maximum(po[:, ns:vm.N_VOCAL].max(1), pe[:, ns:vm.N_VOCAL].max(1))
-    hi = (sp >= SP_HI) | (nv >= NV_HI) | (vo >= VAD_HI) | (ve >= VADE_HI)
-    lo = hi | (sp >= SP_LO) | (nv >= NV_LO) | (np.maximum(vo, ve) >= VAD_LO)
+    sp_o, sp_e = po[:, :ns].max(1), pe[:, :ns].max(1)
+    nv_o, nv_e = po[:, ns:vm.N_VOCAL].max(1), pe[:, ns:vm.N_VOCAL].max(1)
+    sp, nv = np.maximum(sp_o, sp_e), np.maximum(nv_o, nv_e)
+    hi_o = (sp_o >= SP_HI) | (nv_o >= NV_HI) | (vo >= VAD_HI)     # bukti pada rakaman asal
+    hi_e = (sp_e >= SP_HI) | (nv_e >= NV_HI) | (ve >= VADE_HI)    # bukti pada versi bersih
+    lo = hi_o | hi_e | (sp >= SP_LO) | (nv >= NV_LO) | (np.maximum(vo, ve) >= VAD_LO)
     d = np.diff(np.r_[0, lo.astype(np.int8), 0])
     runs = [(s, e) for s, e in zip(np.where(d == 1)[0], np.where(d == -1)[0])
-            if hi[s:e].any() and (e - s) / FPS >= MIN_LEN]
-    segs = []
-    for s, e in runs:
+            if (hi_o[s:e].any() or hi_e[s:e].any()) and (e - s) / FPS >= MIN_LEN]
+    confirmed = [(s, e) for s, e in runs if hi_o[s:e].any()]
+    near = lambda s, e: any(max(s2 - e, s - e2, 0) <= PROX * FPS for s2, e2 in confirmed)
+    runs = [(s, e, hi_o[s:e].any()) for s, e in runs if hi_o[s:e].any() or near(s, e)]
+    segs = []  # [mula, tamat, disahkan_asal]
+    for s, e, conf_o in runs:
         a, b = max(0.0, s / FPS - PRE), min(dur, e / FPS + POST)
         if segs and a - segs[-1][1] < GAP:
             segs[-1][1] = b
+            segs[-1][2] = segs[-1][2] or conf_o
         else:
-            segs.append([a, b])
+            segs.append([a, b, conf_o])
 
     both = np.maximum(po, pe)
-    out = []
-    for a, b in segs:
+    out, rejected = [], 0
+    for a, b, conf_o in segs:
         f0, f1 = int(a * FPS), max(int(a * FPS) + 1, min(n, int(b * FPS)))
+        # versi bersih (yang didengar) mesti ada tanda suara; segmen yang tidak disahkan pada
+        # rakaman asal pula perlu PANNs yang pasti pada versi bersih (bukan VAD sahaja)
+        has_e = sp_e[f0:f1].max() >= SP_LO or nv_e[f0:f1].max() >= NV_LO or ve[f0:f1].max() >= VAD_LO
+        strong_e = sp_e[f0:f1].max() >= SPE_MIN or nv_e[f0:f1].max() >= NVE_MIN
+        if not has_e or not (conf_o or strong_e):
+            rejected += 1
+            continue
         cls = both[f0:f1, :vm.N_VOCAL].max(0)
         ctx = both[f0:f1, vm.N_VOCAL:].max(0)
         s_max, n_max = float(sp[f0:f1].max()), float(nv[f0:f1].max())
@@ -178,10 +205,13 @@ def find_segments(det, dur):
             notes.append("mungkin bunyi kucing")
         conf = ("tinggi" if (s_max >= 0.5 or n_max >= 0.3 or v_max >= 0.8) else
                 "sederhana" if (s_max >= 0.25 or n_max >= 0.15 or v_max >= 0.5) else "rendah")
-        out.append(dict(start=a, end=b, speech=s_max, nonverbal=n_max, vad=v_max,
-                        labels=labels[:3], conf=conf, notes="; ".join(notes),
+        if not conf_o:  # hanya kelihatan selepas pembersihan: turunkan satu tahap
+            conf = {"tinggi": "sederhana", "sederhana": "rendah"}.get(conf, "rendah")
+            notes.insert(0, "hanya jelas selepas dibersihkan")
+        out.append(dict(start=a, end=b, speech=s_max, nonverbal=n_max, vad=v_max, orig=bool(conf_o),
+                        labels=labels[:3], conf=conf, notes="; ".join(notes), media=bool(media),
                         nonverbal_only=(n_max > s_max and v_max < VAD_HI and s_max < SP_HI)))
-    return out
+    return out, lo, rejected
 
 
 # ----------------------------------------------------------------------------- main
@@ -230,9 +260,9 @@ def main():
         return {"sed_orig": so, "sed_enh": se, "vad_orig": vad(x), "vad_enh": vad(enh)}
     det = cached(work, "det", key, run_det)
 
-    segs = find_segments(det, dur)
+    segs, voiced, rejected = find_segments(det, dur)
     tot = sum(s["end"] - s["start"] for s in segs)
-    log(f"{len(segs)} segmen suara, jumlah {hms(tot)}")
+    log(f"{len(segs)} segmen suara, jumlah {hms(tot)} ({rejected} calon ditolak sebagai suara palsu)")
 
     # ---- get + campuran + EQ
     eq = np.vstack([butter(2, 80, "highpass", fs=SR, output="sos"),
@@ -241,34 +271,45 @@ def main():
     raw = sosfiltfilt(eq, x_hp).astype(np.float32)
     y = np.zeros_like(clean)
     fi, fo = int(0.06 * SR), int(0.15 * SR)
+    fr = int(0.05 * SR)
+
+    def frame_db(sig):  # RMS setiap 50 ms (dB)
+        m = len(sig) // fr
+        if m == 0:
+            return np.array([20 * np.log10(np.sqrt(np.mean(sig.astype(np.float64) ** 2)) + 1e-9)])
+        return 20 * np.log10(np.sqrt((sig[:m * fr].astype(np.float64).reshape(m, fr) ** 2).mean(1)) + 1e-9)
+
     for s in segs:
         i0, i1 = int(s["start"] * SR), min(len(y), int(s["end"] * SR))
         seg = clean[i0:i1]
-        if s["nonverbal_only"]:
-            seg = seg + NONVERBAL_KEEP * (raw[i0:i1] - seg)
+        if s["nonverbal_only"] and not s["media"]:
+            # latar belakang asal sekitar segmen (persentil-20, +-5 s): campur hanya jika senyap
+            bg = np.percentile(frame_db(raw[max(0, i0 - 5 * SR):min(len(raw), i1 + 5 * SR)]), 20)
+            if bg < QUIET_DB:
+                seg = seg + NONVERBAL_KEEP * (raw[i0:i1] - seg)
         g = np.ones(i1 - i0, np.float32)
         k_in, k_out = min(fi, len(g) // 2), min(fo, len(g) // 2)
         if k_in:
             g[:k_in] = 0.5 - 0.5 * np.cos(np.linspace(0, np.pi, k_in))
         if k_out:
             g[-k_out:] = np.minimum(g[-k_out:], 0.5 + 0.5 * np.cos(np.linspace(0, np.pi, k_out)))
-        # ---- aras: blok ~4 s, persentil-95 RMS 50 ms -> TARGET_DB, gandaan diinterpolasi linear
-        #      (persentil tinggi: bunyi pendek seperti "emmm" dalam blok yang banyak senyap tidak
-        #       menyebabkan hingar baki dikuatkan berlebihan)
-        fr = int(0.05 * SR)
-        nb = max(1, int(round((i1 - i0) / (4 * SR))))
-        edges = np.linspace(0, len(seg), nb + 1).astype(int)
+        # ---- aras: blok ~4 s, persentil-95 RMS 50 ms bingkai BERSUARA -> TARGET_DB, gandaan
+        #      diinterpolasi linear. Persentil tinggi: bunyi pendek seperti "emmm" tidak membuat
+        #      hingar dikuatkan berlebihan; bingkai bersuara sahaja: jeda dalam segmen panjang tidak
+        #      dikuatkan seperti suara; FLOOR_MAX: segmen yang bising tidak menjadi hingar yang kuat.
+        db = frame_db(seg)
+        fc = (i0 + np.arange(len(db)) * fr + fr // 2) * FPS // SR
+        act = voiced[np.minimum(fc, len(voiced) - 1)]
+        gmax = max(MIN_GAIN, min(MAX_GAIN, FLOOR_MAX - np.percentile(db, 10)))
+        lvl_seg = np.percentile(db[act] if act.sum() >= 4 else db, 95)
+        nb = max(1, int(round(len(db) * fr / (4 * SR))))
+        edges = np.linspace(0, len(db), nb + 1).astype(int)
         cen, gains = [], []
         for b0, b1 in zip(edges[:-1], edges[1:]):
-            blk = seg[b0:b1]
-            m = len(blk) // fr
-            if m == 0:
-                lvl = 20 * np.log10(np.sqrt(np.mean(blk.astype(np.float64) ** 2)) + 1e-9)
-            else:
-                rms = np.sqrt((blk[:m * fr].astype(np.float64).reshape(m, fr) ** 2).mean(1) + 1e-12)
-                lvl = 20 * np.log10(np.percentile(rms, 95))
-            gains.append(np.clip(TARGET_DB - lvl, MIN_GAIN, MAX_GAIN))
-            cen.append((b0 + b1) / 2)
+            sel = act[b0:b1]
+            lvl = np.percentile(db[b0:b1][sel], 95) if sel.sum() >= 6 else lvl_seg
+            gains.append(np.clip(TARGET_DB - lvl, MIN_GAIN, gmax))
+            cen.append((b0 + b1) / 2 * fr)
         gdb = np.interp(np.arange(len(seg)), cen, gains)
         s["gain_db"] = float(np.mean(gains))
         y[i0:i1] = seg * g * (10 ** (gdb / 20)).astype(np.float32)
@@ -311,7 +352,8 @@ def main():
             "no": i, "mula": hms(s["start"], True), "tamat": hms(s["end"], True),
             "tempoh_s": round(s["end"] - s["start"], 1), "jam_anggaran": clock,
             "mula_ringkas": hms(s["short_start"]), "jenis": ", ".join(s["labels"]),
-            "keyakinan": s["conf"], "p_ucapan": round(s["speech"], 2),
+            "keyakinan": s["conf"], "disahkan_asal": "ya" if s["orig"] else "tidak",
+            "p_ucapan": round(s["speech"], 2),
             "p_vokal_lain": round(s["nonverbal"], 2), "p_vad": round(s["vad"], 2),
             "gandaan_db": round(s["gain_db"], 1), "catatan": s["notes"],
         })
