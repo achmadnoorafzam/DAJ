@@ -8,3 +8,6 @@
 output/
 work/
 __pycache__/
+
+# fon dimuat turun oleh promo-reel/fetch_fonts.sh
+promo-reel/fonts/

@@ -1,0 +1,75 @@
+{
+  "_nota_fade": "Sumber bermula dengan fade dari hitam (0-0.6 s) yang ditambah CapCut; 0.62 dianggap sempadan babak supaya ia tidak digunakan.",
+  "_nota": "Garis masa video Reels 9:16 'Ambil Peduli'. Semua potongan jatuh pada grid rentak 100 BPM (1 rentak = 0.6 s = 18 frame). src_in = saat dalam video sumber; beats = panjang syot dalam rentak; speed 0.5 = gerak perlahan (sumber 60 fps).",
+  "meta_title": "DAJ - Ambil Peduli Sepanggar",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "bpm": 100,
+  "handle_frames": 9,
+  "scene_cuts": [0.62, 7.333, 9.25, 18.283, 22.783, 26.167, 43.633],
+
+  "palette": {
+    "navy": "#0C1064",
+    "blue": "#1434A4",
+    "red": "#E8132A",
+    "sky": "#C7D6F5",
+    "white": "#FFFFFF",
+    "paper": "#FDFDFD"
+  },
+
+  "grade": {
+    "target_median": 100,
+    "gmax": 2.2,
+    "contrast": 0.32,
+    "saturation": 1.03,
+    "green_sat": 0.80,
+    "cyan_sat": 0.92,
+    "warmth": 0.015,
+    "chroma_exp": 0.6,
+    "sharpen": "cas=strength=0.55:planes=1",
+    "vignette": 0.16
+  },
+
+  "shots": [
+    {"id": "hook",   "src_in": 49.65, "beats": 6,  "speed": 0.5, "stabilize": true, "push": [1.0, 1.07]},
+    {"id": "arrive", "src_in": 0.65,  "beats": 8,  "stabilize": true},
+    {"id": "shoes",  "src_in": 7.80,  "beats": 2},
+    {"id": "inside", "src_in": 16.75, "beats": 3,  "speed": 0.8333, "stabilize": true},
+    {"id": "seated", "src_in": 18.35, "beats": 1},
+    {"id": "laugh",  "src_in": 22.85, "beats": 5,  "stabilize": true},
+    {"id": "talk",   "src_in": 28.15, "beats": 5,  "stabilize": true},
+    {"id": "listen", "src_in": 34.05, "beats": 12, "speed": [[0, 1.0], [3, 1.0], [4, 0.5], [12, 0.5]], "stabilize": true, "push": [1.0, 1.06]},
+    {"id": "warm",   "src_in": 41.55, "beats": 3,  "stabilize": true},
+    {"id": "walk",   "src_in": 43.85, "beats": 6,  "stabilize": true},
+    {"id": "away",   "src_in": 52.65, "beats": 7,  "stabilize": true}
+  ],
+  "endcard_beats": 10,
+
+  "transitions": [
+    {"after": "hook",   "type": "flash",    "frames": 9},
+    {"after": "listen", "type": "dissolve", "frames": 12},
+    {"after": "warm",   "type": "whip",     "frames": 10},
+    {"after": "away",   "type": "whiteout", "frames": 9}
+  ],
+
+  "title": {
+    "script": "Ambil Peduli",
+    "pill": "SEPANGGAR",
+    "start": 0.15,
+    "end": 3.45
+  },
+
+  "captions": [
+    {"kicker": "TURUN PADANG",    "lines": ["Dekat dengan rakyat"],                     "start_beat": 7,    "end_beat": 13.5},
+    {"kicker": "ZIARAH MESRA",    "lines": ["Dari rumah ke rumah"],                     "start_beat": 16,   "end_beat": 24},
+    {"kicker": "MENDENGAR",       "lines": ["Setiap suara penting"],                    "start_beat": 25,   "end_beat": 33},
+    {"kicker": "PRIHATIN",        "lines": ["Bertanya khabar,", "berkongsi senyuman"],  "start_beat": 35,   "end_beat": 41.5},
+    {"kicker": "TERUS MELANGKAH", "lines": ["Untuk Sepanggar"],                         "start_beat": 51.5, "end_beat": 57.5}
+  ],
+
+  "endcard": {
+    "hashtag": "#AmbilPeduli",
+    "sub": "#DAJ  •  #Sepanggar"
+  }
+}
