@@ -50,6 +50,9 @@ python3 -I promo-reel/compose.py promo-reel/ambil-peduli.json kerja/ poster.jpg 
 
 # pratonton pantas (PNG) pada saat tertentu, dengan zon selamat Reels ditanda merah
 python3 -I promo-reel/compose.py promo-reel/ambil-peduli.json kerja/ poster.jpg pratonton/ --stills 1.5,6,22,40 --safezones
+
+# gambar cover Reels / thumbnail iklan (frame tajuk pada 3.0 s, PNG 1080x1920)
+python3 -I promo-reel/compose.py promo-reel/ambil-peduli.json kerja/ poster.jpg cover/ --stills 3.0
 ```
 
 ## Menukar teks / syot
