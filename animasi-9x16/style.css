@@ -1,0 +1,123 @@
+@font-face { font-family: "Anton"; font-weight: 400; font-style: normal;
+  src: url("node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Montserrat"; font-weight: 800; font-style: normal;
+  src: url("node_modules/@fontsource/montserrat/files/montserrat-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Montserrat"; font-weight: 900; font-style: normal;
+  src: url("node_modules/@fontsource/montserrat/files/montserrat-latin-900-normal.woff2") format("woff2"); }
+@font-face { font-family: "Montserrat"; font-weight: 900; font-style: italic;
+  src: url("node_modules/@fontsource/montserrat/files/montserrat-latin-900-italic.woff2") format("woff2"); }
+
+:root {
+  --kuning: #ffd21f;
+  --merah: #e3132b;
+  --hijau: #149a46;
+  --putih: #ffffff;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+
+#stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #05060a; }
+#world { position: absolute; inset: 0; }
+.abs { position: absolute; left: 0; top: 0; transform-origin: 50% 50%; }
+
+/* ---------- latar ---------- */
+#bg { position: absolute; inset: 0;
+  background:
+    radial-gradient(120% 70% at 50% 0%, #17223f 0%, #0b0f1c 50%, #05060a 100%); }
+#stripes { position: absolute; inset: -200px;
+  background: repeating-linear-gradient(-45deg, rgba(255,255,255,.025) 0 2px, transparent 2px 26px); }
+.light { position: absolute; inset: 0; mix-blend-mode: screen; }
+#lightR { background: radial-gradient(70% 45% at 0% 8%, rgba(227,19,43,.75), transparent 70%); }
+#lightB { background: radial-gradient(70% 45% at 100% 8%, rgba(36,96,255,.75), transparent 70%); }
+#lightBottom { background: radial-gradient(90% 40% at 50% 100%, rgba(227,19,43,.35), transparent 70%); }
+#sweep { position: absolute; left: 0; top: -400px; width: 360px; height: 2700px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.16), transparent); }
+
+/* ---------- babak 1: soalan ---------- */
+#jalur { width: 1080px; height: auto; }
+#utama { width: 600px; height: auto; }
+.portrait { width: 300px; height: 300px; }
+.portrait .ring { position: absolute; inset: 0; border-radius: 50%; overflow: hidden;
+  border: 8px solid #fff;
+  box-shadow: 0 0 0 4px rgba(0,0,0,.35), 0 0 60px rgba(255,255,255,.35), 0 24px 50px rgba(0,0,0,.6); }
+.portrait .ring img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.portrait .tint { position: absolute; inset: 0; border-radius: 50%; background: rgba(227,19,43,.0); }
+
+#q { width: 1040px; display: flex; flex-direction: column; align-items: center; }
+.qline { white-space: nowrap; text-align: center; }
+#q1 { position: relative; font-family: "Montserrat"; font-weight: 900; font-style: italic;
+  color: var(--kuning); font-size: 104px; letter-spacing: -1px; line-height: 1.12; padding: 0 20px; }
+#q1::before { content: attr(data-text); position: absolute; inset: 0; padding: 0 20px; z-index: -1;
+  -webkit-text-stroke: 16px #0a0a0a; color: #0a0a0a; text-shadow: 0 12px 0 rgba(0,0,0,.45); }
+#q1 { isolation: isolate; }
+#q2 { font-family: "Montserrat"; font-weight: 800; color: #fff; font-size: 62px; line-height: 1.25;
+  text-shadow: 0 5px 0 rgba(0,0,0,.65), 0 0 24px rgba(0,0,0,.8); }
+#qband { position: relative; padding: 18px 40px 22px; margin-top: 6px; }
+#bandClip { position: absolute; inset: 0; }
+#band { position: absolute; inset: 0; background: linear-gradient(180deg, #d8152c, #a50d1f);
+  box-shadow: 0 20px 40px rgba(0,0,0,.5); }
+#q3 { position: relative; font-family: "Montserrat"; font-weight: 800; color: var(--kuning);
+  font-size: 64px; line-height: 1.15; text-shadow: 0 5px 0 rgba(0,0,0,.45); }
+#q4 { position: relative; font-family: "Montserrat"; font-weight: 900; color: var(--kuning);
+  font-size: 88px; line-height: 1.1; text-shadow: 0 6px 0 rgba(0,0,0,.45); }
+#q4 .qm { display: inline-block; transform-origin: 40% 85%; }
+
+/* ---------- babak 2: X ---------- */
+#dimmer { position: absolute; inset: 0; background: #04050a; }
+#spot { width: 1100px; height: 1100px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,240,200,.38) 0%, rgba(255,210,31,.12) 35%, transparent 68%); }
+.xmark { position: absolute; left: -22%; top: -22%; width: 144%; height: 144%; overflow: visible;
+  filter: drop-shadow(0 10px 14px rgba(0,0,0,.6)); }
+.xmark line { stroke-linecap: round; fill: none; }
+.xmark .xw { stroke: #fff; stroke-width: 19; }
+.xmark .xr { stroke: var(--merah); stroke-width: 12; }
+
+.tag { font-family: "Anton"; font-size: 86px; line-height: 1; color: #fff; white-space: nowrap;
+  background: var(--merah); padding: 14px 34px 12px; border-radius: 12px; letter-spacing: 1px;
+  box-shadow: 0 0 0 5px rgba(255,255,255,.95), 0 18px 40px rgba(0,0,0,.6); }
+
+/* ---------- babak 3: MUNGKINKAH ---------- */
+#mungkin { display: flex; align-items: baseline; font-family: "Anton"; font-size: 170px; line-height: 1;
+  color: #fff; white-space: nowrap; letter-spacing: 2px; }
+#mungkin span { display: inline-block; transform-origin: 50% 90%;
+  text-shadow: 0 10px 0 rgba(0,0,0,.5), 0 0 40px rgba(0,0,0,.6); }
+#mungkin .dot { width: 0.15em; height: 0.15em; border-radius: 50%; background: var(--merah); margin-left: 0.06em;
+  box-shadow: 0 6px 0 rgba(0,0,0,.5), 0 0 24px rgba(227,19,43,.8); transform-origin: 50% 50%; }
+
+/* ---------- babak 4: gambar ---------- */
+.card { overflow: hidden; border-radius: 18px; border: 6px solid #fff; background: #111;
+  box-shadow: 0 22px 50px rgba(0,0,0,.6); }
+.card img { position: absolute; display: block; max-width: none; }
+.badge { position: absolute; left: 12px; top: 12px; width: 84px; height: 84px; border-radius: 50%;
+  background: var(--merah); color: #fff; font-family: "Montserrat"; font-weight: 900; font-size: 54px;
+  display: flex; align-items: center; justify-content: center; line-height: 1;
+  box-shadow: 0 0 0 5px #fff, 0 10px 22px rgba(0,0,0,.55); transform-origin: 50% 50%; }
+
+/* ---------- kapsyen ---------- */
+.cap { width: 920px; text-align: center; font-family: "Anton"; font-size: 92px; line-height: 1.16;
+  color: #fff; text-wrap: balance; }
+.tok { display: inline-block; margin: 0 0.02em; transform-origin: 50% 75%;
+  text-shadow: 0 6px 0 rgba(0,0,0,.55), 0 0 24px rgba(0,0,0,.7); }
+.tok.y { color: var(--kuning); }
+.tok.Y, .tok.g, .tok.r { padding: 0.04em 0.22em 0.01em; border-radius: 0.12em; text-shadow: none;
+  margin-top: 0.05em; margin-bottom: 0.05em;
+  box-shadow: 0 8px 0 rgba(0,0,0,.35), 0 12px 34px rgba(0,0,0,.5); }
+.tok.Y { background: var(--kuning); color: #111; }
+.tok.g { background: var(--hijau); color: #fff; }
+.tok.r { background: var(--merah); color: #fff; }
+.capbar { width: 170px; height: 12px; border-radius: 6px; background: var(--merah);
+  box-shadow: 0 0 20px rgba(227,19,43,.7); }
+
+/* ---------- babak 6 ---------- */
+#p1b { width: 420px; height: 420px; }
+#cam { width: 150px; height: 150px; overflow: visible; filter: drop-shadow(0 10px 18px rgba(0,0,0,.55)); }
+
+/* ---------- lapisan akhir ---------- */
+.flash { position: absolute; inset: 0; pointer-events: none; }
+#flashW { background: #fff; }
+#flashR { background: var(--merah); mix-blend-mode: screen; }
+#grain { position: absolute; inset: -256px; background-image: url("assets/build/grain.png");
+  mix-blend-mode: overlay; opacity: .06; }
+#vignette { position: absolute; inset: 0;
+  background: radial-gradient(120% 85% at 50% 50%, transparent 55%, rgba(0,0,0,.75) 100%); }

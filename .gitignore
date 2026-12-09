@@ -8,3 +8,8 @@
 output/
 work/
 __pycache__/
+
+# projek animasi: imej sumber, aset terbina, model & modul node tidak di-commit
+node_modules/
+animasi-9x16/assets/
+*.safetensors

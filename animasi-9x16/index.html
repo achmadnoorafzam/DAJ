@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>Animasi 9:16</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="world">
+    <!-- latar -->
+    <div id="bg"></div>
+    <div id="stripes"></div>
+    <div id="lightR" class="light"></div>
+    <div id="lightB" class="light"></div>
+    <div id="lightBottom" class="light"></div>
+    <div id="sweep" class="abs"></div>
+
+    <!-- babak 1: soalan -->
+    <img id="jalur" class="abs" src="assets/build/jalur.png" alt="">
+    <img id="utama" class="abs" src="assets/build/utama.png" alt="">
+    <div id="p2" class="abs portrait"><div class="ring"><img src="assets/build/potret2.png" alt=""></div></div>
+    <div id="q" class="abs">
+      <div id="q1" class="qline"></div>
+      <div id="q2" class="qline"></div>
+      <div id="qband">
+        <div id="bandClip"><div id="band"></div></div>
+        <div id="q3" class="qline"></div>
+        <div id="q4" class="qline"></div>
+      </div>
+    </div>
+
+    <!-- babak 2: tanda X pada sasaran -->
+    <div id="dimmer"></div>
+    <div id="spot" class="abs"></div>
+    <div id="p1" class="abs portrait">
+      <div class="ring"><img id="p1img" src="assets/build/sasaran.png" alt=""></div>
+      <div class="tint" id="p1tint"></div>
+      <svg class="xmark" id="xmark" viewBox="-100 -100 200 200">
+        <line class="xw" id="xwa" x1="-62" y1="-62" x2="62" y2="62"/>
+        <line class="xr" id="xra" x1="-62" y1="-62" x2="62" y2="62"/>
+        <line class="xw" id="xwb" x1="62" y1="-62" x2="-62" y2="62"/>
+        <line class="xr" id="xrb" x1="62" y1="-62" x2="-62" y2="62"/>
+      </svg>
+    </div>
+    <div id="tag1" class="abs tag"></div>
+
+    <!-- babak 3 -->
+    <div id="mungkin" class="abs"></div>
+
+    <!-- babak 4: empat gambar -->
+    <div id="c1" class="abs card"><img src="assets/build/photo1.jpg" alt=""><div class="badge">1</div></div>
+    <div id="c2" class="abs card"><img src="assets/build/photo2.jpg" alt=""><div class="badge">2</div></div>
+    <div id="c3" class="abs card"><img src="assets/build/photo3.jpg" alt=""><div class="badge">3</div></div>
+    <div id="c4" class="abs card"><img src="assets/build/photo4.jpg" alt=""><div class="badge">4</div></div>
+
+    <!-- kapsyen -->
+    <div id="bar1" class="abs capbar"></div>
+    <div id="cap1" class="abs cap"></div>
+
+    <!-- babak 6 -->
+    <div id="p1b" class="abs portrait"><div class="ring"><img src="assets/build/sasaran.png" alt=""></div></div>
+    <svg id="cam" class="abs" viewBox="0 0 120 120">
+      <circle cx="60" cy="60" r="56" fill="#fff"/>
+      <g fill="none" stroke="#111" stroke-width="7" stroke-linejoin="round">
+        <path d="M30 44 h12 l6 -9 h24 l6 9 h12 a7 7 0 0 1 7 7 v31 a7 7 0 0 1 -7 7 h-60 a7 7 0 0 1 -7 -7 v-31 a7 7 0 0 1 7 -7 z"/>
+        <circle cx="60" cy="65" r="13"/>
+      </g>
+      <line id="camW" x1="27" y1="27" x2="93" y2="93" stroke="#fff" stroke-width="18" stroke-linecap="round"/>
+      <line id="camR" x1="27" y1="27" x2="93" y2="93" stroke="#e3132b" stroke-width="10" stroke-linecap="round"/>
+    </svg>
+    <div id="tag2" class="abs tag"></div>
+    <div id="bar2" class="abs capbar"></div>
+    <div id="cap2" class="abs cap"></div>
+
+    <!-- babak 7 -->
+    <div id="bar3" class="abs capbar"></div>
+    <div id="cap3" class="abs cap"></div>
+  </div>
+
+  <div id="flashR" class="flash"></div>
+  <div id="flashW" class="flash"></div>
+  <div id="grain"></div>
+  <div id="vignette"></div>
+</div>
+
+<script src="assets/build/meta.js"></script>
+<script src="assets/build/kandungan.js"></script>
+<script src="anim.js"></script>
+</body>
+</html>

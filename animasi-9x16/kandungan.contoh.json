@@ -1,0 +1,17 @@
+{
+  "_nota": "Salin fail ini ke assets/kandungan.json dan ubah. Gaya token: y = teks kuning, Y = kotak kuning, g = kotak hijau, r = kotak merah.",
+  "soalan": ["Baris pertama soalan", "baris kedua soalan", "Baris ketiga (jalur merah)", "Baris keempat?"],
+  "nama_sasaran": "NAMA SASARAN",
+  "mungkin": "MUNGKINKAH",
+  "kapsyen1": [["CONTOH"], ["KAPSYEN"], ["PERTAMA?", "Y"]],
+  "kapsyen2": [["NAMA", "y"], ["FRASA PENTING", "g"], ["KAPSYEN"], ["KEDUA"], ["DI SINI", "r"]],
+  "kapsyen3": [["CONTOH"], ["KAPSYEN KETIGA", "y"], ["DI SINI", "r"]],
+  "kotak_potong": {
+    "_nota": "Koordinat [x0, y0, x1, y1] dalam piksel poster selepas sisi kabur dibuang",
+    "utama": [48, 0, 208, 176],
+    "sasaran": [189, 4, 293, 108],
+    "potret2": [208, 88, 292, 172],
+    "jalur": [0, 292, 303, 402]
+  },
+  "fokus_grid": [[0.5, 0.33], [0.5, 0.1], [0.5, 0.14], [0.6, 0.5]]
+}
