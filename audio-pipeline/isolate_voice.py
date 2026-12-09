@@ -1,0 +1,343 @@
+#!/usr/bin/env python3
+"""Asingkan SUARA MANUSIA daripada rakaman panjang (perakam suara / telefon).
+
+Semua bunyi suara dikekalkan — percakapan, "emmm"/gumam, ketawa, batuk, berdehem, bisikan,
+nyanyian, tangisan ... — manakala hingar (desis, dengung, enjin/kipas, hentakan, bunyi pintu,
+muzik di luar segmen suara) dibuang dan bahagian tanpa suara dijadikan senyap.
+
+  1. nyahkod -> 48 kHz mono float32
+  2. MossFormer2_SE_48K (aras dinormalkan, tetingkap 19.5 s)          -> versi "bersih"
+  3. pengesanan suara setiap 10 ms pada versi ASAL dan versi BERSIH:
+     PANNs/AudioSet (8 kelas ucapan + 43 kelas vokal bukan perkataan) + Silero VAD
+  4. segmen = histeresis (ambang tinggi untuk mula, rendah untuk sambung) + lapik + cantum
+  5. get: luar segmen = senyap (fade lembut); dalam segmen = versi bersih
+     (segmen yang hanya vokal bukan-perkataan dicampur 30 % isyarat asal supaya batuk/ketawa
+     tidak "dimakan" oleh model pembersih)
+  6. EQ jalur suara (HPF 80 Hz, LPF 9 kHz) + aras setiap segmen (suara jauh dikuatkan, maks +24 dB)
+  7. kenyaringan BS.1770 -16 LUFS, had puncak -2 dBFS, AAC 96 kbps
+  8. senarai masa (txt + csv) dan versi "ringkas" (segmen suara sahaja, disambung)
+
+guna:  python isolate_voice.py INPUT OUTDIR [--name NAMA] [--start auto|"YYYY-mm-dd HH:MM:SS"|none]
+"""
+import argparse
+import csv
+import datetime as dt
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+
+import numpy as np
+from scipy.ndimage import minimum_filter1d, uniform_filter1d
+from scipy.signal import butter, sosfilt, sosfiltfilt
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import voice_models as vm  # noqa: E402
+
+SR = vm.SR
+FPS = 100  # kadar bingkai pengesanan (10 ms)
+
+# ---- ambang pengesanan (kebarangkalian). Garis dasar di kawasan tanpa suara < 0.01.
+SP_HI, SP_LO = 0.15, 0.06       # PANNs: ucapan (kelas 0-7)
+NV_HI, NV_LO = 0.08, 0.04       # PANNs: vokal bukan perkataan (kelas 8-50: hmm, ketawa, batuk ...)
+VAD_HI, VAD_LO = 0.50, 0.30     # Silero pada isyarat asal
+VADE_HI = 0.70                  # Silero pada versi bersih (lebih ketat: model boleh cipta artifak)
+LABEL_MIN = 0.15                # kebarangkalian minimum untuk dinamakan dalam laporan
+PRE, POST, GAP, MIN_LEN = 0.30, 0.45, 0.80, 0.10  # saat
+NONVERBAL_KEEP = 0.30           # campuran isyarat asal dalam segmen vokal bukan-perkataan
+TARGET_DB, MAX_GAIN, MIN_GAIN = -16.0, 24.0, -12.0
+TARGET_LUFS, PEAK_DB = -16.0, -2.0
+
+
+def log(msg):
+    print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
+
+
+def hms(t, ms=False):
+    t = max(0.0, t)
+    h, r = divmod(t, 3600)
+    m, s = divmod(r, 60)
+    return f"{int(h):02d}:{int(m):02d}:{s:04.1f}" if ms else f"{int(h):02d}:{int(m):02d}:{int(s):02d}"
+
+
+# ----------------------------------------------------------------------------- I/O
+def decode(path):
+    cmd = ["ffmpeg", "-v", "error", "-nostdin", "-i", path, "-map", "0:a:0", "-ac", "1",
+           "-ar", str(SR), "-f", "f32le", "-"]
+    return np.frombuffer(subprocess.run(cmd, check=True, capture_output=True).stdout,
+                         np.float32).copy()
+
+
+def encode(y, path, title):
+    cmd = ["ffmpeg", "-v", "error", "-nostdin", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1",
+           "-i", "-", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart",
+           "-metadata", f"title={title}", path]
+    subprocess.run(cmd, input=y.astype(np.float32).tobytes(), check=True)
+
+
+def cached(work, name, key, fn):
+    """Simpan hasil langkah berat (MF2, pengesanan) supaya boleh disambung semula."""
+    npz, meta = os.path.join(work, name + ".npz"), os.path.join(work, name + ".json")
+    if os.path.isfile(npz) and os.path.isfile(meta) and json.load(open(meta)) == key:
+        log(f"guna semula {name} (cache)")
+        return dict(np.load(npz))
+    out = fn()
+    np.savez(npz, **out)
+    json.dump(key, open(meta, "w"))
+    return out
+
+
+# ----------------------------------------------------------------------------- loudness
+def loudness_lufs(y):
+    """Kenyaringan bersepadu ITU-R BS.1770-4 (pemberat K, get -70 LUFS & -10 LU), 48 kHz."""
+    # pemberat K: penapis rak (shelf) + RLB high-pass, pekali standard untuk 48 kHz
+    sos = np.array([[1.53512485958697, -2.69169618940638, 1.19839281085285,
+                     1.0, -1.69065929318241, 0.73248077421585],
+                    [1.0, -2.0, 1.0, 1.0, -1.99004745483398, 0.99007225036621]])
+    k = sosfilt(sos, y.astype(np.float64))
+    blk, hop = int(0.4 * SR), int(0.1 * SR)
+    n = 1 + (len(k) - blk) // hop if len(k) >= blk else 0
+    if n <= 0:
+        return -70.0
+    c = np.concatenate([[0.0], np.cumsum(k * k)])
+    ms = (c[np.arange(n) * hop + blk] - c[np.arange(n) * hop]) / blk
+    lk = -0.691 + 10 * np.log10(ms + 1e-20)
+    g = ms[lk > -70]
+    if len(g) == 0:
+        return -70.0
+    rel = -0.691 + 10 * np.log10(g.mean()) - 10
+    g = ms[(lk > -70) & (lk > rel)]
+    return float(-0.691 + 10 * np.log10(g.mean()))
+
+
+def peak_limit(y, ceiling_db, attack=0.005):
+    """Penghad puncak luar talian (tiada lengah): gandaan <= ceiling/|y| di setiap sampel."""
+    thr = 10 ** (ceiling_db / 20)
+    need = np.minimum(1.0, thr / np.maximum(np.abs(y), 1e-12))
+    w = max(1, int(attack * SR))
+    g = minimum_filter1d(need, size=2 * w + 1)
+    g = uniform_filter1d(g, size=w)  # licin; masih <= keperluan kerana tetingkap min 2x lebih lebar
+    return (y * g).astype(np.float32)
+
+
+# ----------------------------------------------------------------------------- detection -> segments
+def to_100hz(v, n):
+    idx = np.minimum((np.arange(n) * 0.01 / 0.032).astype(int), len(v) - 1)
+    return v[idx]
+
+
+def find_segments(det, dur):
+    po, pe = det["sed_orig"], det["sed_enh"]
+    n = min(len(po), len(pe))
+    po, pe = po[:n], pe[:n]
+    vo, ve = to_100hz(det["vad_orig"], n), to_100hz(det["vad_enh"], n)
+    ns = vm.N_SPEECH
+    sp = np.maximum(po[:, :ns].max(1), pe[:, :ns].max(1))
+    nv = np.maximum(po[:, ns:vm.N_VOCAL].max(1), pe[:, ns:vm.N_VOCAL].max(1))
+    hi = (sp >= SP_HI) | (nv >= NV_HI) | (vo >= VAD_HI) | (ve >= VADE_HI)
+    lo = hi | (sp >= SP_LO) | (nv >= NV_LO) | (np.maximum(vo, ve) >= VAD_LO)
+    d = np.diff(np.r_[0, lo.astype(np.int8), 0])
+    runs = [(s, e) for s, e in zip(np.where(d == 1)[0], np.where(d == -1)[0])
+            if hi[s:e].any() and (e - s) / FPS >= MIN_LEN]
+    segs = []
+    for s, e in runs:
+        a, b = max(0.0, s / FPS - PRE), min(dur, e / FPS + POST)
+        if segs and a - segs[-1][1] < GAP:
+            segs[-1][1] = b
+        else:
+            segs.append([a, b])
+
+    both = np.maximum(po, pe)
+    out = []
+    for a, b in segs:
+        f0, f1 = int(a * FPS), max(int(a * FPS) + 1, min(n, int(b * FPS)))
+        cls = both[f0:f1, :vm.N_VOCAL].max(0)
+        ctx = both[f0:f1, vm.N_VOCAL:].max(0)
+        s_max, n_max = float(sp[f0:f1].max()), float(nv[f0:f1].max())
+        v_max = float(max(vo[f0:f1].max(), ve[f0:f1].max()))
+        order = [i for i in np.argsort(cls)[::-1] if cls[i] >= LABEL_MIN]
+        labels = []
+        for i in order:
+            lab = vm.VOCAL_LABELS_MS[i]
+            if lab not in labels:
+                labels.append(lab)
+        if not labels:  # dikesan tetapi samar: namakan ikut kelas terkuat
+            i = int(np.argmax(cls))
+            labels = [vm.VOCAL_LABELS_MS[i] + " (samar)" if cls[i] >= min(SP_LO, NV_LO)
+                      else "Percakapan (VAD)"]
+        notes = []
+        ctxd = {}
+        for (_, name), p in zip(vm.CONTEXT, ctx):
+            ctxd[name] = max(ctxd.get(name, 0.0), float(p))
+        media = [k for k in ("Muzik", "TV", "Radio", "Telefon") if ctxd.get(k, 0) >= 0.25]
+        if media:
+            notes.append("ada " + "/".join(media) + " serentak - mungkin suara dari TV/telefon/radio")
+        if ctxd.get("Kucing", 0) >= 0.25:
+            notes.append("mungkin bunyi kucing")
+        conf = ("tinggi" if (s_max >= 0.5 or n_max >= 0.3 or v_max >= 0.8) else
+                "sederhana" if (s_max >= 0.25 or n_max >= 0.15 or v_max >= 0.5) else "rendah")
+        out.append(dict(start=a, end=b, speech=s_max, nonverbal=n_max, vad=v_max,
+                        labels=labels[:3], conf=conf, notes="; ".join(notes),
+                        nonverbal_only=(n_max > s_max and v_max < VAD_HI and s_max < SP_HI)))
+    return out
+
+
+# ----------------------------------------------------------------------------- main
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("input")
+    ap.add_argument("outdir")
+    ap.add_argument("--name", help="nama asas fail output (lalai: nama fail input)")
+    ap.add_argument("--start", default="auto",
+                    help='jam mula rakaman: "auto" (dari nama fail RYYYYMMDD-HHMMSS), '
+                         '"YYYY-mm-dd HH:MM:SS", atau "none"')
+    ap.add_argument("--work", help="folder kerja/cache (lalai: OUTDIR/kerja)")
+    a = ap.parse_args()
+
+    base = a.name or re.sub(r"\s+", "_", os.path.splitext(os.path.basename(a.input))[0]).strip("_")
+    work = a.work or os.path.join(a.outdir, "kerja")
+    os.makedirs(work, exist_ok=True)
+    start_clock = None
+    if a.start == "auto":
+        m = re.search(r"(\d{8})[-_](\d{6})", os.path.basename(a.input))
+        if m:
+            start_clock = dt.datetime.strptime(m.group(1) + m.group(2), "%Y%m%d%H%M%S")
+    elif a.start != "none":
+        start_clock = dt.datetime.strptime(a.start, "%Y-%m-%d %H:%M:%S")
+
+    st = os.stat(a.input)
+    key = {"input": os.path.abspath(a.input), "size": st.st_size, "mtime": int(st.st_mtime), "v": 1}
+
+    log("nyahkod audio")
+    x = decode(a.input)
+    dur = len(x) / SR
+    log(f"tempoh {hms(dur)} ({len(x)} sampel)")
+    x_hp = sosfiltfilt(butter(2, 60, "highpass", fs=SR, output="sos"), x).astype(np.float32)
+
+    def run_enh():
+        log("MossFormer2_SE_48K: membersihkan suara (lebih kurang 0.3 x tempoh rakaman pada 4 teras)")
+        return {"enh": vm.MossFormer2SE()(x_hp)}
+    enh = cached(work, "enh", key, run_enh)["enh"]
+
+    def run_det():
+        log("PANNs: mengesan bunyi suara manusia (asal + bersih)")
+        sed = vm.VocalSED()
+        so, se = sed(x), sed(enh)
+        log("Silero VAD (asal + bersih)")
+        vad = vm.SpeechVAD()
+        return {"sed_orig": so, "sed_enh": se, "vad_orig": vad(x), "vad_enh": vad(enh)}
+    det = cached(work, "det", key, run_det)
+
+    segs = find_segments(det, dur)
+    tot = sum(s["end"] - s["start"] for s in segs)
+    log(f"{len(segs)} segmen suara, jumlah {hms(tot)}")
+
+    # ---- get + campuran + EQ
+    eq = np.vstack([butter(2, 80, "highpass", fs=SR, output="sos"),
+                    butter(4, 9000, "lowpass", fs=SR, output="sos")])
+    clean = sosfiltfilt(eq, enh).astype(np.float32)
+    raw = sosfiltfilt(eq, x_hp).astype(np.float32)
+    y = np.zeros_like(clean)
+    fi, fo = int(0.06 * SR), int(0.15 * SR)
+    for s in segs:
+        i0, i1 = int(s["start"] * SR), min(len(y), int(s["end"] * SR))
+        seg = clean[i0:i1]
+        if s["nonverbal_only"]:
+            seg = seg + NONVERBAL_KEEP * (raw[i0:i1] - seg)
+        g = np.ones(i1 - i0, np.float32)
+        k_in, k_out = min(fi, len(g) // 2), min(fo, len(g) // 2)
+        if k_in:
+            g[:k_in] = 0.5 - 0.5 * np.cos(np.linspace(0, np.pi, k_in))
+        if k_out:
+            g[-k_out:] = np.minimum(g[-k_out:], 0.5 + 0.5 * np.cos(np.linspace(0, np.pi, k_out)))
+        # ---- aras: blok ~4 s, persentil-95 RMS 50 ms -> TARGET_DB, gandaan diinterpolasi linear
+        #      (persentil tinggi: bunyi pendek seperti "emmm" dalam blok yang banyak senyap tidak
+        #       menyebabkan hingar baki dikuatkan berlebihan)
+        fr = int(0.05 * SR)
+        nb = max(1, int(round((i1 - i0) / (4 * SR))))
+        edges = np.linspace(0, len(seg), nb + 1).astype(int)
+        cen, gains = [], []
+        for b0, b1 in zip(edges[:-1], edges[1:]):
+            blk = seg[b0:b1]
+            m = len(blk) // fr
+            if m == 0:
+                lvl = 20 * np.log10(np.sqrt(np.mean(blk.astype(np.float64) ** 2)) + 1e-9)
+            else:
+                rms = np.sqrt((blk[:m * fr].astype(np.float64).reshape(m, fr) ** 2).mean(1) + 1e-12)
+                lvl = 20 * np.log10(np.percentile(rms, 95))
+            gains.append(np.clip(TARGET_DB - lvl, MIN_GAIN, MAX_GAIN))
+            cen.append((b0 + b1) / 2)
+        gdb = np.interp(np.arange(len(seg)), cen, gains)
+        s["gain_db"] = float(np.mean(gains))
+        y[i0:i1] = seg * g * (10 ** (gdb / 20)).astype(np.float32)
+
+    # ---- kenyaringan akhir + had puncak
+    lufs0 = lufs = loudness_lufs(y)
+    for _ in range(4):  # penghad mengurangkan kenyaringan sedikit -> ulang hingga hampir sasaran
+        y = peak_limit(y * np.float32(10 ** ((TARGET_LUFS - lufs) / 20)), PEAK_DB)
+        lufs = loudness_lufs(y)
+        if abs(lufs - TARGET_LUFS) < 0.3:
+            break
+    log(f"kenyaringan {lufs0:.1f} -> {lufs:.1f} LUFS, puncak {20*np.log10(np.abs(y).max()+1e-12):.1f} dBFS")
+
+    os.makedirs(a.outdir, exist_ok=True)
+    f_full = os.path.join(a.outdir, f"{base}_suara_sahaja.m4a")
+    f_short = os.path.join(a.outdir, f"{base}_suara_ringkas.m4a")
+    f_txt = os.path.join(a.outdir, f"{base}_senarai_suara.txt")
+    f_csv = os.path.join(a.outdir, f"{base}_senarai_suara.csv")
+    log("tulis " + f_full)
+    encode(y, f_full, "Suara sahaja (hingar dibuang)")
+
+    # ---- versi ringkas: segmen disambung dengan jeda 0.8 s
+    gap = np.zeros(int(0.8 * SR), np.float32)
+    parts, pos = [], 0.0
+    for s in segs:
+        i0, i1 = int(s["start"] * SR), min(len(y), int(s["end"] * SR))
+        s["short_start"] = pos
+        parts += [y[i0:i1], gap]
+        pos += (i1 - i0) / SR + len(gap) / SR
+        s["short_end"] = pos - len(gap) / SR
+    if parts:
+        log("tulis " + f_short)
+        encode(np.concatenate(parts), f_short, "Suara sahaja - ringkas (segmen suara disambung)")
+
+    # ---- laporan
+    rows = []
+    for i, s in enumerate(segs, 1):
+        clock = (start_clock + dt.timedelta(seconds=s["start"])).strftime("%H:%M:%S") if start_clock else ""
+        rows.append({
+            "no": i, "mula": hms(s["start"], True), "tamat": hms(s["end"], True),
+            "tempoh_s": round(s["end"] - s["start"], 1), "jam_anggaran": clock,
+            "mula_ringkas": hms(s["short_start"]), "jenis": ", ".join(s["labels"]),
+            "keyakinan": s["conf"], "p_ucapan": round(s["speech"], 2),
+            "p_vokal_lain": round(s["nonverbal"], 2), "p_vad": round(s["vad"], 2),
+            "gandaan_db": round(s["gain_db"], 1), "catatan": s["notes"],
+        })
+    with open(f_csv, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0].keys()) if rows else ["no"])
+        w.writeheader()
+        w.writerows(rows)
+    with open(f_txt, "w", encoding="utf-8") as f:
+        f.write("SENARAI BUNYI SUARA MANUSIA YANG DIKESAN\n")
+        f.write(f"Fail asal  : {os.path.basename(a.input)}  (tempoh {hms(dur)})\n")
+        if start_clock:
+            f.write(f"Mula rakam : {start_clock:%Y-%m-%d %H:%M:%S} (dari nama fail - anggaran)\n")
+        f.write(f"Segmen     : {len(segs)}, jumlah {hms(tot)} suara daripada {hms(dur)}\n\n")
+        f.write("Masa 'mula/tamat' ikut rakaman asal dan fail *_suara_sahaja.m4a (garis masa sama).\n")
+        f.write("Lajur 'ringkas' = kedudukan dalam fail *_suara_ringkas.m4a.\n\n")
+        hdr = f"{'No':>3}  {'Mula':>10} - {'Tamat':<10} {'Tempoh':>7}  {'Jam':8}  {'Ringkas':8}  {'Keyakinan':9}  Jenis bunyi / catatan\n"
+        f.write(hdr + "-" * (len(hdr) + 30) + "\n")
+        for r in rows:
+            note = f"  [{r['catatan']}]" if r["catatan"] else ""
+            f.write(f"{r['no']:>3}  {r['mula']:>10} - {r['tamat']:<10} {r['tempoh_s']:>6.1f}s  "
+                    f"{r['jam_anggaran']:8}  {r['mula_ringkas']:8}  {r['keyakinan']:9}  {r['jenis']}{note}\n")
+        f.write("\nKeyakinan: tinggi = pengesan sangat pasti ada suara manusia; sederhana = mungkin;\n"
+                "rendah = lemah/samar - sila dengar sendiri. Pengesan tidak boleh membezakan suara orang\n"
+                "di lokasi dengan suara dari TV/telefon/radio; lihat lajur catatan.\n")
+    log("siap: " + ", ".join(os.path.basename(p) for p in (f_full, f_short, f_txt, f_csv)))
+
+
+if __name__ == "__main__":
+    main()

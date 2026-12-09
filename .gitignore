@@ -8,3 +8,11 @@
 output/
 work/
 __pycache__/
+*.WAV
+*.flac
+*.mp3
+*.opus
+*.ogg
+*.npz
+kerja/
+hasil/

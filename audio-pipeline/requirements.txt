@@ -1,0 +1,14 @@
+# Python 3.11 disyorkan (deepfilterlib/torch tersedia; diuji pada 3.11).
+# Urutan pemasangan (versi CPU sahaja, tiada CUDA):
+#   pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+#   pip install --no-deps clearvoice==0.1.2      # hanya untuk kod rangkaian MossFormer2
+#   pip install -r requirements.txt
+numpy>=1.24,<2
+scipy>=1.11
+huggingface_hub>=0.26
+torchlibrosa==0.1.0
+librosa>=0.10
+silero-vad==6.3
+einops>=0.8
+rotary-embedding-torch==0.8.3
+torchinfo>=1.8
