@@ -103,3 +103,41 @@ def ease_out_expo(x):
 def smoothstep(x):
     x = clamp01(x)
     return x * x * (3 - 2 * x)
+
+
+def _box_axis(a, r, axis):
+    """Purata kotak lebar 2r+1 sepanjang satu paksi (tepi dilanjutkan), melalui jumlah kumulatif."""
+    n = a.shape[axis]
+    lo = np.take(a, [0], axis=axis)
+    hi = np.take(a, [n - 1], axis=axis)
+    p = np.concatenate([np.repeat(lo, r + 1, axis=axis), a, np.repeat(hi, r, axis=axis)], axis=axis)
+    cs = np.cumsum(p, axis=axis, dtype=np.float32)
+    idx = np.arange(n)
+    return (np.take(cs, idx + 2 * r + 1, axis=axis) - np.take(cs, idx, axis=axis)) / np.float32(2 * r + 1)
+
+
+def blur_ellipse(img, cx, cy, rx, ry, core=1.12, edge=1.40, strength=0.45):
+    """Kaburkan kawasan elips pada img (float32 HxWx3) di tempat, untuk privasi muka.
+
+    (cx, cy) pusat dan (rx, ry) separuh saiz kepala dalam piksel. Dalam core*r kabur sepenuhnya
+    (Gaussian anggaran 3 laluan kotak, sigma = strength * min(rx, ry): ciri muka hilang sepenuhnya),
+    kemudian pinggir lembut hingga edge*r. Kabur Gaussian tidak berubah dengan anjakan, jadi tidak
+    berkelip apabila elips bergerak dari frame ke frame.
+    """
+    H, W = img.shape[:2]
+    r = max(1, int(round(strength * min(rx, ry))))
+    m = 3 * r
+    x0, x1 = max(int(np.floor(cx - edge * rx)) - m, 0), min(int(np.ceil(cx + edge * rx)) + m + 1, W)
+    y0, y1 = max(int(np.floor(cy - edge * ry)) - m, 0), min(int(np.ceil(cy + edge * ry)) + m + 1, H)
+    if x0 >= x1 or y0 >= y1:
+        return img
+    reg = img[y0:y1, x0:x1]
+    b = reg
+    for _ in range(3):
+        b = _box_axis(_box_axis(b, r, 1), r, 0)
+    xx = ((np.arange(x0, x1, dtype=np.float32) - np.float32(cx)) / np.float32(rx))[None, :]
+    yy = ((np.arange(y0, y1, dtype=np.float32) - np.float32(cy)) / np.float32(ry))[:, None]
+    u = np.clip((np.float32(edge) - np.sqrt(xx * xx + yy * yy)) / np.float32(edge - core), 0.0, 1.0)
+    a = (u * u * (3 - 2 * u))[..., None]
+    reg += (b - reg) * a
+    return img

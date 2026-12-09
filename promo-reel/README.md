@@ -67,7 +67,29 @@ syot tidak perlu diproses semula.
   atau senarai `[rentak, laju]` untuk ramp), `stabilize`, `push` (zum perlahan)
 - `transitions[]` — `flash`, `dissolve`, `whip`, `whiteout`
 
-Jika `shots[]` atau `bpm` ditukar, jalankan `shots.py` dan `music.py` semula juga.
+Jika `shots[]` atau `bpm` ditukar, jalankan `shots.py` dan `music.py` semula juga, dan `facetrack.py` untuk
+syot yang mukanya dikaburkan (lihat di bawah).
+
+## Privasi: muka pesakit dikaburkan
+
+Muka pesakit dikaburkan pada **setiap frame** yang memaparkannya (syot `inside`, `seated`, `laugh`, `listen`,
+`warm`), termasuk frame peralihan *dissolve* dan *whip*. Kedudukan kepala dijejak dengan `facetrack.py`
+(korelasi silang ternormal, dua hala antara titik mula) dan disimpan dalam `ambil-peduli.blur.json`.
+`compose.py` kemudian mengaburkan elips di sekeliling kepala dengan kabur Gaussian yang kuat (ciri muka
+hilang sepenuhnya) dan pinggir lembut, sebelum peralihan dan grafik ditambah.
+
+Jika syot tersebut diubah (`src_in`, `speed`, `beats`), atau untuk mengaburkan orang lain, jejak semula:
+
+```bash
+# SYOT[:LABEL]  T:CX,CY,RX,RY = saat dalam video akhir : pusat kepala, separuh lebar & tinggi (piksel 1080x1920)
+python3 -I promo-reel/facetrack.py promo-reel/ambil-peduli.json kerja/ listen 21.7:235.5,466.5,100,148
+# orang kedua dalam syot yang sama: tambah label, cth. SYOT:2 T:CX,CY,RX,RY
+# WAJIB semak sebelum render akhir
+python3 -I promo-reel/compose.py promo-reel/ambil-peduli.json kerja/ poster.jpg semak/ --stills 18.5,21.7,24.9
+```
+
+Koordinat boleh dibaca daripada gambar `--stills` dengan mana-mana editor imej. Titik mula yang disimpan
+dalam `ambil-peduli.blur.json` (`seeds`) membolehkan jejakan diulang dengan hasil yang sama.
 
 ## Apa yang dibuat pada rakaman
 
@@ -80,6 +102,7 @@ Jika `shots[]` atau `bpm` ditukar, jalankan `shots.py` dan `music.py` semula jug
 | Fade-in hitam CapCut (0–0.6 s) & klip kabur di hujung | Tidak digunakan |
 | 60 fps | Gerak perlahan sebenar 0.5× (setiap frame asli), selebihnya 30 fps |
 | Audio senyap sepenuhnya (−91 dB) | Muzik + kesan bunyi asli |
+| Muka pesakit kelihatan | Dikaburkan pada setiap frame (jejakan automatik, disemak frame demi frame) |
 
 ## Muzik
 

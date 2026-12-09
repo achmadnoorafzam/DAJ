@@ -71,5 +71,8 @@
   "endcard": {
     "hashtag": "#AmbilPeduli",
     "sub": "#DAJ  •  #Sepanggar"
-  }
+  },
+
+  "_nota_kabur": "Privasi: muka pesakit dikaburkan pada setiap frame. Kunci jejak dijana oleh facetrack.py ke dalam fail di bawah; jalankan semula jika syot inside/seated/laugh/listen/warm diubah.",
+  "face_blur": "ambil-peduli.blur.json"
 }

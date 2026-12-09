@@ -9,6 +9,8 @@ usage:
   dengan Lanczos + Contrast Adaptive Sharpening, kemudian diproses dalam float32 (16-bit)
 - peralihan: flash, dissolve, whip (kabur gerakan), whiteout ke kad penutup
 - grafik: tajuk pembuka, kapsyen 'lower third', kad penutup dengan poster
+- privasi: muka yang dijejak (cfg["face_blur"], dijana oleh facetrack.py) dikaburkan pada setiap
+  frame syot sebelum peralihan, jadi frame dissolve/whip juga terlindung
 - encode akhir: H.264 High 8-bit 4:2:0 BT.709 (dither sekali sahaja di hujung), +faststart
 """
 import json, os, subprocess, sys, time
@@ -57,6 +59,14 @@ for s in shots:
 END = starts[-1]
 TOTAL = END + cfg["endcard_beats"] * FPB
 trans = {t["after"]: t for t in cfg["transitions"]}
+
+# jejak kabur muka: {indeks syot: [array [t, cx, cy, rx, ry], ...]} (t = saat dari potongan masuk syot);
+# kunci fail "syot" atau "syot:label" (lebih daripada seorang dalam syot yang sama)
+BLUR = {}
+if cfg.get("face_blur"):
+    with open(os.path.join(os.path.dirname(os.path.abspath(cfg_path)), cfg["face_blur"])) as fh:
+        for key, tr in json.load(fh)["tracks"].items():
+            BLUR.setdefault(ids.index(key.split(":")[0]), []).append(np.array(tr["keys"], np.float64))
 
 # ---------- grafik ----------
 title = gfx.Title(cfg, fonts, pal, W, H)
@@ -113,7 +123,14 @@ readers = {}
 def raw(k, f):
     if k not in readers:
         readers[k] = Reader(k)
-    return readers[k].get(f - starts[k] + metas[k]["pre"])
+    i = f - starts[k] + metas[k]["pre"]
+    img = readers[k].get(i)
+    if k in BLUR:
+        # frame yang sama seperti Reader.get (dihadkan kepada fail); di luar julat kunci, kunci hujung dikekalkan
+        t = (min(max(i, 0), metas[k]["frames"] - 1) - metas[k]["pre"]) / FPS
+        for K in BLUR[k]:
+            imgops.blur_ellipse(img, *(float(np.interp(t, K[:, 0], K[:, j])) for j in range(1, 5)))
+    return img
 
 
 def to_white(img, w):
