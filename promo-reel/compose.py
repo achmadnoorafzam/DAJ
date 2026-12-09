@@ -100,9 +100,11 @@ class Reader:
         return self.cache[i].astype(np.float32) * np.float32(1.0 / 65535.0)
 
     def close(self):
-        self.p.stdout.close()
+        # hentikan dahulu, baru tutup paip: elak mesej 'Broken pipe' palsu daripada ffmpeg
+        # (frame handle yang tidak diperlukan memang sengaja tidak dibaca)
         self.p.kill()
         self.p.wait()
+        self.p.stdout.close()
 
 
 readers = {}
@@ -212,6 +214,8 @@ if "stills" in flags:
             im = safezones(im)
         im.save(f"{out}/still_{t:06.2f}.png")
         print("still", t, file=sys.stderr)
+    for k in list(readers):
+        readers.pop(k).close()
     sys.exit(0)
 
 cmd = ["ffmpeg", "-nostdin", "-v", "error", "-stats", "-y", "-f", "rawvideo", "-pix_fmt", "rgb48le",
