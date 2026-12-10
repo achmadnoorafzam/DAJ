@@ -1,0 +1,829 @@
+{
+ "_nota": "Versi PENUH: suara asal Haizir Othman (hos) & Datuk Mohd Azis Jamman. Dijana oleh gen_timeline_penuh.py daripada transkrip perkataan; masa = saat video sumber. Bahagian Riduan bercakap, semakan suara, on-kamera, senyap/talian terputus & sembang luar siaran dibuang.",
+ "style": {
+  "brand": "BERITA SEMASA",
+  "tag": "WAWANCARA",
+  "date": "10 DIS 2026",
+  "credit": "Sumber video: TikTok LIVE Sinar Harian, 9 Dis 2026",
+  "ticker_label": "TERKINI",
+  "ticker_speed": 110,
+  "title": "Apa Cerita Lahad Datu – Datuk Mohd Azis Jamman (penuh)",
+  "flash_on_headline": false,
+  "flash_on_cut": false
+ },
+ "layout": {
+  "header_y": 150,
+  "win_y": 530,
+  "win_h": 880,
+  "headline_y": 274,
+  "caption_y": 1428,
+  "ticker_y": 1590,
+  "layouts": {
+   "studio": {
+    "tiles": [
+     {
+      "src": [
+       0,
+       330,
+       576,
+       469.33
+      ],
+      "dst": [
+       0,
+       530,
+       1080,
+       880
+      ],
+      "allow": [
+       0,
+       320,
+       576,
+       490
+      ]
+     }
+    ]
+   },
+   "split": {
+    "tiles": [
+     {
+      "src": [
+       13,
+       300,
+       270,
+       442.46
+      ],
+      "dst": [
+       0,
+       530,
+       537,
+       880
+      ],
+      "allow": [
+       13,
+       296,
+       270,
+       456
+      ],
+      "label": "STUDIO"
+     },
+     {
+      "src": [
+       294,
+       300,
+       270,
+       442.46
+      ],
+      "dst": [
+       543,
+       530,
+       537,
+       880
+      ],
+      "allow": [
+       294,
+       296,
+       270,
+       456
+      ],
+      "label": "DALAM TALIAN"
+     }
+    ]
+   }
+  }
+ },
+ "headlines": {
+  "H1": {
+   "kicker": "INSIDEN LAHAD DATU",
+   "title": "7 WARGA FILIPINA *BERSENJATA* DITAHAN DI PERAIRAN LAHAD DATU"
+  },
+  "H2": {
+   "kicker": "INSIDEN LAHAD DATU",
+   "title": "IDENTITI, MOTIF 7 WARGA FILIPINA *PERLU DISIASAT* – MOHD AZIS"
+  },
+  "H3": {
+   "kicker": "INSIDEN LAHAD DATU",
+   "title": "PANTAI TIMUR SABAH *MASIH ADA PERINTAH BERKURUNG* – MOHD AZIS"
+  },
+  "H3b": {
+   "kicker": "INSIDEN LAHAD DATU",
+   "title": "WISMA PUTRA PERLU *MINTA PENJELASAN TEGAS* – MOHD AZIS"
+  },
+  "H4": {
+   "kicker": "INSIDEN LAHAD DATU",
+   "title": "ESSCOM: KEADAAN *TERKAWAL*, RAKYAT *TIDAK PERLU PANIK*"
+  },
+  "H5": {
+   "kicker": "INSIDEN LAHAD DATU",
+   "title": "NOTA BANTAHAN PERLU DIHANTAR *JIKA DISAHKAN* – MOHD AZIS"
+  },
+  "H6": {
+   "kicker": "INSIDEN LAHAD DATU",
+   "title": "PANTAI TIMUR SABAH *KURANG PERALATAN PEMANTAUAN* – MOHD AZIS"
+  },
+  "H6b": {
+   "kicker": "INSIDEN LAHAD DATU",
+   "title": "ISU TUNTUTAN *MUNCUL SETIAP KALI* HAMPIR PILIHAN RAYA – MOHD AZIS"
+  },
+  "H7": {
+   "kicker": "INSIDEN LAHAD DATU",
+   "title": "ESSCOM PERNAH *KEKURANGAN MINYAK* UNTUK RONDAAN – MOHD AZIS"
+  },
+  "H7b": {
+   "kicker": "INSIDEN LAHAD DATU",
+   "title": "LETAK *KAPAL PERANG* DI PANTAI TIMUR SABAH – MOHD AZIS"
+  },
+  "H8": {
+   "kicker": "INSIDEN LAHAD DATU",
+   "title": "MAJORITI RAKYAT SABAH ANGGAP KERAJAAN PERSEKUTUAN *TIDAK SERIUS*"
+  },
+  "H9": {
+   "kicker": "INSIDEN LAHAD DATU",
+   "title": "ANCAMAN RENTAS SEMPADAN *MASIH WUJUD* DI PANTAI TIMUR SABAH"
+  },
+  "H9b": {
+   "kicker": "INSIDEN LAHAD DATU",
+   "title": "INSIDEN BOLEH *JEJAS PELANCONGAN* SABAH – MOHD AZIS"
+  },
+  "H10": {
+   "kicker": "INSIDEN LAHAD DATU",
+   "title": "ISU INTEGRITI *JEJAS KEPERCAYAAN* RAKYAT – MOHD AZIS"
+  },
+  "H10b": {
+   "kicker": "INSIDEN LAHAD DATU",
+   "title": "BUKTIKAN DENGAN *TINDAKAN*, BUKAN KATA-KATA – MOHD AZIS"
+  }
+ },
+ "straps": {
+  "azis": {
+   "name": "DATUK MOHD AZIS JAMMAN",
+   "title": "Bekas Timbalan Menteri Dalam Negeri"
+  }
+ },
+ "people": {
+  "haizir": {
+   "name": "HAIZIR OTHMAN",
+   "title": "Hos, Sinar Hari Ini",
+   "tile": 0,
+   "short": "HAIZIR OTHMAN"
+  },
+  "azis": {
+   "name": "DATUK MOHD AZIS JAMMAN",
+   "title": "Bekas Timbalan Menteri Dalam Negeri",
+   "tile": 1,
+   "short": "MOHD AZIS JAMMAN"
+  }
+ },
+ "ticker": [
+  "7 warga Filipina bersenjata ditahan di pesisir Tanjung Batu, Lahad Datu, Selasa lalu",
+  "2 berpakaian menyerupai seragam polis Filipina, 5 berpakaian biasa – Menteri Pertahanan",
+  "Rampasan: M16, Galil ACE, M4 dengan pelancar grenad, 3 pistol, 3 ves kalis peluru & sebilah parang",
+  "Kesemua 7 individu diserahkan kepada polis untuk siasatan lanjut",
+  "Pesuruhjaya Polis Sabah: Situasi terkawal, orang ramai jangan bimbang",
+  "Kerajaan belum putuskan penghantaran nota diplomatik kepada Filipina – Fahmi Fadzil"
+ ],
+ "endcard": {
+  "cta": "",
+  "lines": [
+   "Sumber: Sinar Hari Ini 'Apa Cerita Lahad Datu',",
+   "siaran langsung TikTok Sinar Harian, 9 Dis 2026"
+  ]
+ },
+ "audio": {
+  "sot_gain_db": -3.0,
+  "hit_at": null,
+  "bed_vo_slot_db": -6,
+  "bed_under_vo_db": -10,
+  "bed_under_sot_db": -60,
+  "bed_end_db": -4,
+  "hit_db": -14,
+  "whoosh_db": -21,
+  "whoosh_on_headline": false,
+  "normalize_turns": false,
+  "dia_filter": "acompressor=threshold=-22dB:ratio=2.2:attack=12:release=220:makeup=1.5"
+ },
+ "segments": [
+  {
+   "id": "HOOK",
+   "type": "sot",
+   "layout": "split",
+   "in": 388.163,
+   "out": 396.193,
+   "nomap": true,
+   "focus": 1,
+   "zoom": [
+    1.06,
+    1.14
+   ],
+   "zoom_tile": 1,
+   "strap": "azis",
+   "headline": "H2",
+   "bed_db": -17,
+   "subs": [
+    [
+     0.0,
+     3.2,
+     "Persoalan utama ialah siapakah mereka ini,"
+    ],
+    [
+     3.2,
+     8.03,
+     "dan apakah tujuan sebenar mereka memasuki perairan negara kita?"
+    ]
+   ]
+  },
+  {
+   "id": "INTRO",
+   "type": "vo",
+   "layout": "studio",
+   "src": 40.0,
+   "zoom": [
+    1.04,
+    1.1
+   ],
+   "blur_tiles": 7,
+   "dim": 0.5,
+   "headline": null,
+   "whoosh": true,
+   "hit": true,
+   "dur_novo": 5.5,
+   "min_dur": 5.5,
+   "captions_only_with_vo": true,
+   "text": "Tujuh warga Filipina bersenjata ditahan anggota tentera di pesisir Tanjung Batu, Lahad Datu. Bekas Timbalan Menteri Dalam Negeri, Datuk Mohd Azis Jamman, menggesa identiti dan motif mereka disiasat, serta memberi amaran insiden ini boleh menjejaskan pelancongan di pantai timur Sabah. Berikut perbincangan penuh bersama beliau dalam program Sinar Hari Ini, Apa Cerita Lahad Datu.",
+   "tts": "Tujuh warga Filipina bersenjata ditahan anggota tentera di pesisir Tanjung Batu, Lahad Datu. Bekas Timbalan Menteri Dalam Negeri, Datuk Mohd Azis Jamman, menggesa identiti dan motif mereka disiasat, serta memberi amaran insiden ini boleh menjejaskan pelancongan di pantai timur Sabah. Berikut perbincangan penuh bersama beliau dalam program Sinar Hari Ini, Apa Cerita Lahad Datu.",
+   "graphics": [
+    {
+     "type": "title",
+     "at": 0.15,
+     "y": 640,
+     "kicker": "SINAR HARI INI",
+     "title": "APA CERITA *LAHAD DATU*",
+     "sub": "Bersama Datuk Mohd Azis Jamman, bekas Timbalan Menteri Dalam Negeri",
+     "sub2": "Hos: Haizir Othman"
+    }
+   ]
+  },
+  {
+   "id": "S001",
+   "type": "sot",
+   "layout": "studio",
+   "in": 2.453,
+   "out": 29.423,
+   "zoom": [
+    1.0,
+    1.02
+   ],
+   "whoosh": false
+  },
+  {
+   "id": "S002",
+   "type": "sot",
+   "layout": "studio",
+   "in": 30.483,
+   "out": 77.823,
+   "zoom": [
+    1.07,
+    1.09
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "sot",
+   "layout": "studio",
+   "in": 78.863,
+   "out": 110.993,
+   "zoom": [
+    1.0,
+    1.02
+   ]
+  },
+  {
+   "id": "S004",
+   "type": "sot",
+   "layout": "split",
+   "in": 293.22,
+   "out": 297.873,
+   "zoom": [
+    1.0,
+    1.02
+   ],
+   "fade_in": 0.06
+  },
+  {
+   "id": "S005",
+   "type": "sot",
+   "layout": "split",
+   "in": 307.383,
+   "out": 343.503,
+   "zoom": [
+    1.07,
+    1.09
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "sot",
+   "layout": "split",
+   "in": 349.453,
+   "out": 539.633,
+   "zoom": [
+    1.0,
+    1.02
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "sot",
+   "layout": "split",
+   "in": 544.993,
+   "out": 546.293,
+   "zoom": [
+    1.0,
+    1.02
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "sot",
+   "layout": "split",
+   "in": 553.913,
+   "out": 555.973,
+   "zoom": [
+    1.0,
+    1.02
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "sot",
+   "layout": "split",
+   "in": 561.003,
+   "out": 562.063,
+   "zoom": [
+    1.0,
+    1.02
+   ]
+  },
+  {
+   "id": "S010",
+   "type": "sot",
+   "layout": "split",
+   "in": 566.903,
+   "out": 568.373,
+   "zoom": [
+    1.0,
+    1.02
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "sot",
+   "layout": "split",
+   "in": 666.24,
+   "out": 806.353,
+   "zoom": [
+    1.0,
+    1.02
+   ],
+   "fade_in": 0.06,
+   "v_from": 668.75
+  },
+  {
+   "id": "S012",
+   "type": "sot",
+   "layout": "split",
+   "in": 810.943,
+   "out": 933.183,
+   "zoom": [
+    1.07,
+    1.09
+   ]
+  },
+  {
+   "id": "S013",
+   "type": "sot",
+   "layout": "split",
+   "in": 935.853,
+   "out": 1063.333,
+   "zoom": [
+    1.0,
+    1.02
+   ]
+  },
+  {
+   "id": "S014",
+   "type": "sot",
+   "layout": "split",
+   "in": 1065.443,
+   "out": 1343.413,
+   "zoom": [
+    1.07,
+    1.09
+   ]
+  },
+  {
+   "id": "S015",
+   "type": "sot",
+   "layout": "split",
+   "in": 1345.603,
+   "out": 1346.813,
+   "zoom": [
+    1.07,
+    1.09
+   ]
+  },
+  {
+   "id": "S016",
+   "type": "sot",
+   "layout": "split",
+   "in": 1352.243,
+   "out": 1406.283,
+   "zoom": [
+    1.07,
+    1.09
+   ]
+  },
+  {
+   "id": "S017",
+   "type": "sot",
+   "layout": "split",
+   "in": 1413.693,
+   "out": 1415.323,
+   "zoom": [
+    1.07,
+    1.09
+   ]
+  },
+  {
+   "id": "S018",
+   "type": "sot",
+   "layout": "split",
+   "in": 1422.573,
+   "out": 1424.063,
+   "zoom": [
+    1.07,
+    1.09
+   ]
+  },
+  {
+   "id": "S019",
+   "type": "sot",
+   "layout": "split",
+   "in": 1430.783,
+   "out": 1565.393,
+   "zoom": [
+    1.07,
+    1.09
+   ],
+   "v_until": 1565.15
+  },
+  {
+   "id": "S020",
+   "type": "sot",
+   "layout": "split",
+   "in": 1572.143,
+   "out": 1655.533,
+   "zoom": [
+    1.0,
+    1.02
+   ]
+  },
+  {
+   "id": "S021",
+   "type": "sot",
+   "layout": "split",
+   "in": 1657.213,
+   "out": 1782.853,
+   "zoom": [
+    1.07,
+    1.09
+   ]
+  },
+  {
+   "id": "S022",
+   "type": "sot",
+   "layout": "split",
+   "in": 1783.303,
+   "out": 2083.893,
+   "zoom": [
+    1.0,
+    1.02
+   ]
+  },
+  {
+   "id": "S023",
+   "type": "sot",
+   "layout": "split",
+   "in": 2085.673,
+   "out": 2395.33,
+   "zoom": [
+    1.07,
+    1.09
+   ]
+  },
+  {
+   "id": "END",
+   "type": "end",
+   "layout": "split",
+   "src": 2395.43,
+   "dur": 4.0,
+   "bed_db": -4
+  }
+ ],
+ "events": [
+  {
+   "type": "turn",
+   "src": 2.473,
+   "who": "haizir"
+  },
+  {
+   "type": "headline",
+   "src": 2.653,
+   "id": "H1"
+  },
+  {
+   "type": "headline",
+   "src": 293.24,
+   "id": "H2"
+  },
+  {
+   "type": "turn",
+   "src": 335.063,
+   "who": "azis"
+  },
+  {
+   "type": "quote",
+   "src": 370.483,
+   "end": 373.793,
+   "text": "Insiden ini tidak boleh kita pandang ringan.",
+   "who": "azis"
+  },
+  {
+   "type": "quote",
+   "src": 389.203,
+   "end": 396.473,
+   "text": "Siapakah mereka ini dan apakah tujuan sebenar mereka memasuki perairan negara kita?",
+   "who": "azis"
+  },
+  {
+   "type": "headline",
+   "src": 458.613,
+   "id": "H3"
+  },
+  {
+   "type": "turn",
+   "src": 458.633,
+   "who": "haizir"
+  },
+  {
+   "type": "turn",
+   "src": 529.143,
+   "who": "azis"
+  },
+  {
+   "type": "banner",
+   "src": 539.0,
+   "end": 668.9,
+   "label": "NOTA",
+   "text": "Gangguan talian semasa siaran langsung",
+   "h": 104
+  },
+  {
+   "type": "headline",
+   "src": 757.053,
+   "id": "H3b"
+  },
+  {
+   "type": "quote",
+   "src": 793.283,
+   "end": 802.813,
+   "text": "Wisma Putra perlu menulis surat kepada negara jiran kita … untuk minta penjelasan yang tegas.",
+   "who": "azis"
+  },
+  {
+   "type": "turn",
+   "src": 810.963,
+   "who": "haizir"
+  },
+  {
+   "type": "headline",
+   "src": 811.313,
+   "id": "H4"
+  },
+  {
+   "type": "turn",
+   "src": 845.983,
+   "who": "azis"
+  },
+  {
+   "type": "banner",
+   "src": 867.6,
+   "end": 872.6,
+   "label": "POLIS SABAH",
+   "text": "Situasi terkawal, orang ramai jangan bimbang – Pesuruhjaya Polis Sabah",
+   "h": 140
+  },
+  {
+   "type": "turn",
+   "src": 935.873,
+   "who": "haizir"
+  },
+  {
+   "type": "headline",
+   "src": 935.873,
+   "id": "H5"
+  },
+  {
+   "type": "turn",
+   "src": 978.853,
+   "who": "azis"
+  },
+  {
+   "type": "quote",
+   "src": 1051.083,
+   "end": 1057.853,
+   "text": "Negara kita perlu mengeluarkan satu nota bantahan ataupun nota penjelasan.",
+   "who": "azis"
+  },
+  {
+   "type": "turn",
+   "src": 1065.463,
+   "who": "haizir"
+  },
+  {
+   "type": "headline",
+   "src": 1065.463,
+   "id": "H6"
+  },
+  {
+   "type": "turn",
+   "src": 1134.633,
+   "who": "azis"
+  },
+  {
+   "type": "quote",
+   "src": 1228.023,
+   "end": 1233.953,
+   "text": "Pantai Timur ini kurangnya peralatan pemantauan.",
+   "who": "azis"
+  },
+  {
+   "type": "headline",
+   "src": 1336.193,
+   "id": "H6b"
+  },
+  {
+   "type": "headline",
+   "src": 1384.003,
+   "id": "H7"
+  },
+  {
+   "type": "turn",
+   "src": 1384.573,
+   "who": "haizir"
+  },
+  {
+   "type": "turn",
+   "src": 1453.053,
+   "who": "azis"
+  },
+  {
+   "type": "banner",
+   "src": 1491.9,
+   "end": 1500.2,
+   "label": "MENURUT AZIS",
+   "text": "Kerajaan negeri Sabah pernah salurkan RM1 juta untuk minyak rondaan ESSCOM",
+   "h": 104
+  },
+  {
+   "type": "headline",
+   "src": 1544.663,
+   "id": "H7b"
+  },
+  {
+   "type": "quote",
+   "src": 1604.743,
+   "end": 1609.473,
+   "text": "Kenapa tidak meletakkan aset-aset utama ini di kawasan Pantai Timur Sabah?",
+   "who": "azis"
+  },
+  {
+   "type": "quote",
+   "src": 1646.583,
+   "end": 1649.353,
+   "text": "Bila bot ada, enjin ada, minyak pula tiada.",
+   "who": "azis"
+  },
+  {
+   "type": "turn",
+   "src": 1657.233,
+   "who": "haizir"
+  },
+  {
+   "type": "headline",
+   "src": 1657.233,
+   "id": "H8"
+  },
+  {
+   "type": "turn",
+   "src": 1706.103,
+   "who": "azis"
+  },
+  {
+   "type": "quote",
+   "src": 1720.883,
+   "end": 1725.153,
+   "text": "Majoriti rakyat Sabah akan melihat bahawa kerajaan persekutuan tidak serius.",
+   "who": "azis"
+  },
+  {
+   "type": "headline",
+   "src": 1786.773,
+   "id": "H9"
+  },
+  {
+   "type": "turn",
+   "src": 1786.973,
+   "who": "haizir"
+  },
+  {
+   "type": "turn",
+   "src": 1854.393,
+   "who": "azis"
+  },
+  {
+   "type": "quote",
+   "src": 1884.833,
+   "end": 1890.323,
+   "text": "Kes yang berlaku semalam juga adalah satu bukti yang nyata bahawa ancaman itu masih wujud.",
+   "who": "azis"
+  },
+  {
+   "type": "quote",
+   "src": 1922.313,
+   "end": 1929.783,
+   "text": "Seolah-olah kejadian seumpama ini sudah menjadi tajuk wajib every time ada pilihan raya.",
+   "who": "azis"
+  },
+  {
+   "type": "headline",
+   "src": 2021.123,
+   "id": "H9b"
+  },
+  {
+   "type": "quote",
+   "src": 2023.713,
+   "end": 2028.063,
+   "text": "Saya yakin dan percaya industri pelancongan akan terjejas.",
+   "who": "azis"
+  },
+  {
+   "type": "turn",
+   "src": 2085.693,
+   "who": "haizir"
+  },
+  {
+   "type": "headline",
+   "src": 2085.693,
+   "id": "H10"
+  },
+  {
+   "type": "turn",
+   "src": 2198.783,
+   "who": "azis"
+  },
+  {
+   "type": "headline",
+   "src": 2302.923,
+   "id": "H10b"
+  },
+  {
+   "type": "quote",
+   "src": 2340.553,
+   "end": 2344.843,
+   "text": "Apabila kita menyentuh tentang Sabah, kita sebenarnya sayang kepada Malaysia.",
+   "who": "azis"
+  },
+  {
+   "type": "quote",
+   "src": 2348.173,
+   "end": 2352.423,
+   "text": "Bukan hanya dilaungkan dengan kata-kata, tetapi dibuktikan dengan tindakan.",
+   "who": "azis"
+  },
+  {
+   "type": "turn",
+   "src": 2373.183,
+   "who": "haizir"
+  },
+  {
+   "type": "turn",
+   "src": 2389.943,
+   "who": "azis"
+  },
+  {
+   "type": "turn",
+   "src": 2393.15,
+   "who": "-"
+  }
+ ]
+}

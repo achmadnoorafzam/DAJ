@@ -1,5 +1,5 @@
 {
-  "_nota": "Masa dalam saat (masa video sumber). SOT = petikan suara asal; VO = slot suara latar (ElevenLabs). Teks 'tts' ialah ejaan sebutan untuk AI suara; 'text' dipapar sebagai sari kata.",
+  "_nota": "Versi PENDEK (teaser ±1:45). Masa dalam saat (masa video sumber). SOT = petikan suara asal; VO = slot suara latar (ElevenLabs). Teks 'tts' ialah ejaan sebutan; 'text' dipapar sebagai sari kata.",
   "style": {
     "brand": "BERITA SEMASA",
     "tag": "TERKINI",
@@ -7,7 +7,7 @@
     "credit": "Sumber video: TikTok LIVE Sinar Harian, 9 Dis 2026",
     "ticker_label": "TERKINI",
     "ticker_speed": 115,
-    "title": "Insiden Lahad Datu: 7 individu bersenjata ditahan"
+    "title": "Insiden Lahad Datu: 7 warga Filipina bersenjata ditahan"
   },
   "layout": {
     "header_y": 150,
@@ -92,15 +92,15 @@
   "headlines": {
     "H1": {
       "kicker": "INSIDEN LAHAD DATU",
-      "title": "7 INDIVIDU *BERSENJATA* DITAHAN DI PERAIRAN *SABAH*"
+      "title": "7 WARGA FILIPINA *BERSENJATA* DITAHAN DI LAHAD DATU"
     },
     "H2": {
       "kicker": "INSIDEN LAHAD DATU",
-      "title": "*TIDAK BOLEH DIPANDANG RINGAN* – AZIS JAMMAN"
+      "title": "INSIDEN *TIDAK BOLEH DIPANDANG RINGAN* – MOHD AZIS"
     },
     "H3": {
       "kicker": "INSIDEN LAHAD DATU",
-      "title": "“WISMA PUTRA PERLU *MINTA PENJELASAN* TEGAS”"
+      "title": "WISMA PUTRA PERLU *MINTA PENJELASAN TEGAS* – MOHD AZIS"
     },
     "H4": {
       "kicker": "INSIDEN LAHAD DATU",
@@ -108,26 +108,27 @@
     },
     "H5": {
       "kicker": "INSIDEN LAHAD DATU",
-      "title": "KEADAAN DI PANTAI TIMUR SABAH DILAPOR *TERKAWAL*"
+      "title": "POLIS: KEADAAN *TERKAWAL*, ORANG RAMAI JANGAN BIMBANG"
     }
   },
   "straps": {
     "azis": {
-      "name": "DATUK AZIS JAMMAN",
+      "name": "DATUK MOHD AZIS JAMMAN",
       "title": "Bekas Timbalan Menteri Dalam Negeri"
     }
   },
   "ticker": [
-    "7 individu bersenjata ditahan di perairan Lahad Datu, Sabah",
-    "2 daripadanya berpakaian menyerupai seragam polis Filipina",
-    "Senjata api M16, M4, pistol dan ves kalis peluru turut dirampas",
-    "Kesemua mereka diserahkan kepada polis untuk siasatan lanjut"
+    "7 warga Filipina bersenjata ditahan di pesisir Tanjung Batu, Lahad Datu",
+    "2 berpakaian menyerupai seragam polis Filipina, 5 berpakaian biasa – Menteri Pertahanan",
+    "Rampasan: M16, Galil ACE, M4 dengan pelancar grenad, 3 pistol, 3 ves kalis peluru & sebilah parang",
+    "Kesemua 7 individu diserahkan kepada polis untuk siasatan lanjut",
+    "Pesuruhjaya Polis Sabah: Situasi terkawal, orang ramai jangan bimbang"
   ],
   "endcard": {
-    "cta": "IKUTI KAMI UNTUK BERITA TERKINI",
+    "cta": "",
     "lines": [
-      "Sumber video: siaran langsung TikTok Sinar Harian (9 Dis 2026)",
-      "Suara latar dijana AI"
+      "Sumber: Sinar Hari Ini 'Apa Cerita Lahad Datu',",
+      "siaran langsung TikTok Sinar Harian, 9 Dis 2026"
     ]
   },
   "audio": {
@@ -149,8 +150,8 @@
         1.05
       ],
       "headline": "H1",
-      "text": "Tujuh individu bersenjata ditahan di perairan Lahad Datu, Sabah.",
-      "tts": "Tujuh individu bersenjata ditahan di perairan Lahad Datu, Sabah."
+      "text": "Tujuh warga Filipina bersenjata ditahan di pesisir Tanjung Batu, Lahad Datu, Sabah.",
+      "tts": "Tujuh warga Filipina bersenjata ditahan di pesisir Tanjung Batu, Lahad Datu, Sabah."
     },
     {
       "id": "VO2",
@@ -179,7 +180,7 @@
           "x": 610,
           "y": 560,
           "width": 440,
-          "title": "INDIVIDU DITAHAN",
+          "title": "WARGA FILIPINA DITAHAN",
           "big": "7",
           "lines": [
             "2 berpakaian menyerupai seragam polis Filipina",
@@ -196,16 +197,18 @@
           "title": "BARANG RAMPASAN",
           "items": [
             "Raifal M16",
-            "M4 + pelancar bom tangan",
+            "IWI Galil ACE",
+            "M4 + pelancar grenad",
             "3 pucuk pistol",
             "3 ves kalis peluru",
             "Sebilah parang"
           ],
           "item_at": [
             0.53,
-            0.62,
-            0.71,
-            0.8,
+            0.6,
+            0.67,
+            0.74,
+            0.81,
             0.88
           ]
         }
@@ -221,8 +224,8 @@
         1.07
       ],
       "headline": "H1",
-      "text": "Kesemua mereka diserahkan kepada polis. Insiden ini mengimbau kembali pencerobohan di Tanduo, Lahad Datu, pada 2013.",
-      "tts": "Kesemua mereka diserahkan kepada polis. Insiden ini mengimbau kembali pencerobohan di Tanduo, Lahad Datu, pada tahun dua ribu tiga belas.",
+      "text": "Kesemua mereka diserahkan kepada polis untuk siasatan lanjut. Insiden ini mengimbau kembali pencerobohan di Kampung Tanduo, Lahad Datu, pada 2013.",
+      "tts": "Kesemua mereka diserahkan kepada polis untuk siasatan lanjut. Insiden ini mengimbau kembali pencerobohan di Kampung Tanduo, Lahad Datu, pada tahun dua ribu tiga belas.",
       "graphics": [
         {
           "type": "badge",
@@ -235,9 +238,10 @@
         }
       ],
       "captions": [
-        "Kesemua mereka diserahkan kepada polis.",
-        "Insiden ini mengimbau kembali",
-        "pencerobohan di Tanduo, Lahad Datu, pada 2013."
+        "Kesemua mereka diserahkan kepada polis",
+        "untuk siasatan lanjut.",
+        "Insiden ini mengimbau kembali pencerobohan",
+        "di Kampung Tanduo, Lahad Datu, pada 2013."
       ]
     },
     {
@@ -252,8 +256,8 @@
       "focus": 1,
       "headline": "H2",
       "min_dur": 3.0,
-      "text": "Bekas Timbalan Menteri Dalam Negeri, Datuk Azis Jamman, berkata…",
-      "tts": "Bekas Timbalan Menteri Dalam Negeri, Datuk Azis Jamman, berkata,"
+      "text": "Bekas Timbalan Menteri Dalam Negeri, Datuk Mohd Azis Jamman, berkata…",
+      "tts": "Bekas Timbalan Menteri Dalam Negeri, Datuk Mohd Azis Jamman, berkata,"
     },
     {
       "id": "SOT1",
@@ -307,8 +311,14 @@
         1.03
       ],
       "headline": "H3",
-      "text": "Jurucakap kerajaan, Fahmi Fadzil, dilaporkan berkata kerajaan belum bercadang menghantar nota diplomatik kepada Filipina. Bagaimanapun, Azis berkata…",
-      "tts": "Jurucakap kerajaan, Fahmi Fadzil, dilaporkan berkata kerajaan belum bercadang menghantar nota diplomatik kepada Filipina. Bagaimanapun, Azis berkata,"
+      "text": "Menteri Komunikasi, Fahmi Fadzil, berkata kerajaan belum memutuskan sama ada akan menghantar nota diplomatik kepada Filipina. Bagaimanapun, Mohd Azis berkata…",
+      "tts": "Menteri Komunikasi, Fahmi Fadzil, berkata kerajaan belum memutuskan sama ada akan menghantar nota diplomatik kepada Filipina. Bagaimanapun, Mohd Azis berkata,",
+      "captions": [
+        "Menteri Komunikasi, Fahmi Fadzil, berkata kerajaan",
+        "belum memutuskan sama ada akan menghantar",
+        "nota diplomatik kepada Filipina.",
+        "Bagaimanapun, Mohd Azis berkata…"
+      ]
     },
     {
       "id": "SOT2",
@@ -358,10 +368,10 @@
       ],
       "focus": 1,
       "headline": "H4",
-      "text": "Azis turut mendakwa, aset keselamatan di pantai timur Sabah masih tidak mencukupi.",
-      "tts": "Azis turut mendakwa, aset keselamatan di pantai timur Sabah masih tidak mencukupi.",
+      "text": "Mohd Azis turut mendakwa, aset keselamatan di pantai timur Sabah masih tidak mencukupi.",
+      "tts": "Mohd Azis turut mendakwa, aset keselamatan di pantai timur Sabah masih tidak mencukupi.",
       "captions": [
-        "Azis turut mendakwa, aset keselamatan",
+        "Mohd Azis turut mendakwa, aset keselamatan",
         "di pantai timur Sabah masih tidak mencukupi."
       ]
     },
@@ -413,12 +423,12 @@
         1.04
       ],
       "headline": "H5",
-      "text": "Menurut Azis, ESSCOM memaklumkan keadaan di pantai timur Sabah masih terkawal, dan orang ramai diminta tidak panik. Siasatan lanjut sedang dijalankan.",
-      "tts": "Menurut Azis, Eskom memaklumkan keadaan di pantai timur Sabah masih terkawal, dan orang ramai diminta tidak panik. Siasatan lanjut sedang dijalankan.",
+      "text": "Pesuruhjaya Polis Sabah, Datuk Victor Sanjos, berkata situasi terkawal dan orang ramai diminta tidak bimbang. Siasatan lanjut sedang dijalankan.",
+      "tts": "Pesuruhjaya Polis Sabah, Datuk Victor Sanjos, berkata situasi terkawal dan orang ramai diminta tidak bimbang. Siasatan lanjut sedang dijalankan.",
       "captions": [
-        "Menurut Azis, ESSCOM memaklumkan keadaan",
-        "di pantai timur Sabah masih terkawal,",
-        "dan orang ramai diminta tidak panik.",
+        "Pesuruhjaya Polis Sabah, Datuk Victor Sanjos,",
+        "berkata situasi terkawal dan orang ramai",
+        "diminta tidak bimbang.",
         "Siasatan lanjut sedang dijalankan."
       ]
     },

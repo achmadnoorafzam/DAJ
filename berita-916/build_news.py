@@ -472,13 +472,107 @@ def g_endcard(brand, cta, lines):
     y = 700
     d.text(((W - bw) // 2, y), brand, font=fb, fill=WHITE)
     d.rectangle(((W - 160) // 2, y + 150, (W + 160) // 2, y + 160), fill=rgba(YELLOW))
-    fc = font("cb", 50)
-    d.text(((W - tw(fc, cta)) // 2, y + 190), cta, font=fc, fill=YELLOW)
+    yy = y + 200
+    if cta:
+        fc = font("cb", 50)
+        d.text(((W - tw(fc, cta)) // 2, y + 190), cta, font=fc, fill=YELLOW)
+        yy = y + 300
     fs = font("md", 30)
-    yy = y + 300
     for ln in lines:
-        d.text(((W - tw(fs, ln)) // 2, yy), ln, font=fs, fill=GREY)
-        yy += 46
+        for sub in wrap(fs, ln, W - 120):
+            d.text(((W - tw(fs, sub)) // 2, yy), sub, font=fs, fill=GREY)
+            yy += 46
+    return img
+
+
+def g_speaker_band(name, title):
+    """Jalur nama penutur semasa (bawah tetingkap)."""
+    fn, ft = font("xb", 50), font("sb", 30)
+    w = max(tw(fn, name), tw(ft, title)) + 64
+    img = new_layer(w, 118)
+    d = ImageDraw.Draw(img)
+    d.rectangle((0, 0, w, 64), fill=rgba(NAVY, 238))
+    d.rectangle((0, 0, 10, 64), fill=rgba(YELLOW))
+    d.text((28, 2), name, font=fn, fill=WHITE)
+    tw2 = tw(ft, title) + 46
+    d.rectangle((0, 64, tw2, 108), fill=rgba(NAVY2, 228))
+    d.text((28, 68), title, font=ft, fill=YELLOW)
+    return img
+
+
+QUOTE_FONT, QUOTE_W, QUOTE_LINES = ("sb", 40), 880, 2
+
+
+def quote_fits(text):
+    return len(wrap(font(*QUOTE_FONT), text, QUOTE_W)) <= QUOTE_LINES
+
+
+def g_quote(text, who):
+    """Kad petikan verbatim (dipapar serentak dengan ucapan)."""
+    f, fw = font(*QUOTE_FONT), font("cb", 28)
+    lines = wrap_balanced(f, text, QUOTE_W)
+    h = 16 + 50 * len(lines) + 44
+    img = new_layer(W, h + 4)
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((40, 0, W - 40, h), 12, fill=(0, 0, 0, 168))
+    d.rectangle((40, 0, 50, h), fill=rgba(YELLOW))
+    fq = font("xb", 84)
+    d.text((66, -12), "\u201c", font=fq, fill=YELLOW)
+    y = 12
+    for ln in lines:
+        d.text((112, y), ln, font=f, fill=WHITE)
+        y += 50
+    if who:
+        lab = "\u2014 " + who
+        d.text((W - 64 - tw(fw, lab), y + 4), lab, font=fw, fill=YELLOW)
+    return img
+
+
+def g_banner(label, text, h=104):
+    """Banner legap di bahagian atas tetingkap (juga menutup kawasan notifikasi)."""
+    fl, ft = font("xb", 40), font("cb", 42)
+    lw = tw(fl, label) + 40
+    img = new_layer(W, h)
+    d = ImageDraw.Draw(img)
+    d.rectangle((0, 0, W, h), fill=rgba(NAVY, 250))
+    d.rectangle((0, h - 6, W, h), fill=rgba(YELLOW))
+    d.rectangle((0, 0, lw, h - 6), fill=rgba(RED))
+    d.text((20, (h - 6) // 2 - 25), label, font=fl, fill=WHITE)
+    lines = wrap(ft, text, W - lw - 50)
+    y = (h - 6) // 2 - 24 * len(lines[:2])
+    for ln in lines[:2]:
+        d.text((lw + 24, y), ln, font=ft, fill=WHITE)
+        y += 48
+    return img
+
+
+def g_titlecard(kicker, title, sub="", sub2=""):
+    """Kad tajuk program (tengah skrin, atas latar kabur)."""
+    fk, ft, fs, fs2 = font("xb", 40), font("xb", 104), font("sb", 36), font("cb", 38)
+    lines = wrap(ft, title, W - 120)
+    subs = wrap(fs, sub, W - 160) if sub else []
+    h = 84 + 108 * len(lines) + 40 + 48 * len(subs) + (56 if sub2 else 0) + 20
+    img = new_layer(W, h)
+    d = ImageDraw.Draw(img)
+    kw = tw(fk, kicker) + 40
+    d.rounded_rectangle(((W - kw) // 2, 0, (W + kw) // 2, 56), 8, fill=rgba(RED))
+    d.text(((W - kw) // 2 + 20, 4), kicker, font=fk, fill=WHITE)
+    txt = new_layer(W, 108 * len(lines) + 20)
+    dt = ImageDraw.Draw(txt)
+    y = 0
+    for ln in balance_markers(lines):
+        draw_rich_line(dt, (W - tw(ft, ln.replace("*", ""))) // 2, y, ln, ft, WHITE, YELLOW)
+        y += 108
+    sh, pad = shadowed(txt, radius=8, alpha=200)
+    img.alpha_composite(sh, (-pad, 76 - pad))
+    y = 84 + 108 * len(lines)
+    d.rectangle(((W - 160) // 2, y + 6, (W + 160) // 2, y + 14), fill=rgba(YELLOW))
+    y += 40
+    for ln in subs:
+        d.text(((W - tw(fs, ln)) // 2, y), ln, font=fs, fill=WHITE)
+        y += 48
+    if sub2:
+        d.text(((W - tw(fs2, sub2)) // 2, y + 8), sub2, font=fs2, fill=YELLOW)
     return img
 
 
@@ -553,9 +647,9 @@ def gain_curve(n, points, ramp=0.4):
         b = int(pts[i + 1][0] * SR) if i + 1 < len(pts) else n
         g[a:b] = db
     k = int(ramp * SR)
-    if k > 1:
-        ker = np.ones(k, np.float32) / k
-        g = np.convolve(np.pad(g, (k // 2, k - k // 2 - 1), mode="edge"), ker, mode="valid")
+    if k > 1:                            # purata bergerak (jumlah kumulatif, O(n))
+        c = np.concatenate([[0.0], np.cumsum(np.pad(g, (k // 2, k - k // 2 - 1), mode="edge"), dtype=np.float64)])
+        g = ((c[k:] - c[:-k]) / k).astype(np.float32)
     return (10 ** (g / 20)).astype(np.float32)
 
 
@@ -651,7 +745,7 @@ def compile_timeline(tl, vo_dir):
                 s["vo_file"] = f
                 dur = max(s.get("min_dur", 2.0), len(a) / SR + VO_LEAD + VO_TAIL)
             else:
-                dur = s["planned"]
+                dur = s.get("dur_novo", s["planned"])     # tempoh slot jika tiada fail VO
         elif s["type"] == "sot":
             dur = s["out"] - s["in"]
             s["src"] = s["in"]
@@ -659,9 +753,48 @@ def compile_timeline(tl, vo_dir):
             dur = s["dur"]
         nfr = max(1, int(round(dur * FPS)))
         s["nfr"], s["dur"], s["start"] = nfr, nfr / FPS, t
+        prev = segs[-1] if segs else None
+        # potongan "lompat" = sumber tidak bersambung atau susun atur bertukar (untuk kilat & crossfade)
+        s["jump"] = bool(prev) and (abs(prev["src"] + prev["dur"] - s["src"]) > 0.05
+                                    or prev.get("layout") != s.get("layout") or prev["type"] != s["type"])
         t += nfr / FPS
         segs.append(s)
     return segs, t
+
+
+def map_src(segs, t_src):
+    """Masa sumber -> masa output (hanya segmen SOT yang boleh dipetakan)."""
+    for s in segs:
+        if s["type"] != "sot" or s.get("nomap"):
+            continue
+        if s["src"] - 1e-6 <= t_src < s["src"] + s["dur"]:
+            return s["start"] + (t_src - s["src"])
+    return None
+
+
+def sot_spans(segs):
+    """Selang output bagi segmen SOT yang boleh dipetakan."""
+    return [(s["start"], s["start"] + s["dur"]) for s in segs if s["type"] == "sot" and not s.get("nomap")]
+
+
+def clip_intervals(iv, spans, holes=(), margin=0.12, min_len=0.6):
+    """Potong selang iv (a, b, data) kepada bahagian dalam `spans` dan di luar `holes`."""
+    out = []
+    for a, b, d in iv:
+        parts = [(max(a, x), min(b, y)) for x, y in spans if max(a, x) < min(b, y)]
+        for ha, hb in holes:
+            nxt = []
+            for pa, pb in parts:
+                if hb + margin <= pa or ha - margin >= pb:
+                    nxt.append((pa, pb))
+                    continue
+                if pa < ha - margin:
+                    nxt.append((pa, ha - margin))
+                if hb + margin < pb:
+                    nxt.append((hb + margin, pb))
+            parts = nxt
+        out += [(pa, pb, d) for pa, pb in parts if pb - pa >= min_len]
+    return out
 
 
 def overlaps(a0, a1, b0, b1):
@@ -712,6 +845,7 @@ class Composer:
         st = tl["style"]
         self.static = []
         self.elems = []
+        self.focus_ev, self.jump_cuts = [], []
         # pengepala jenama + tarikh
         self.static.append(Element(g_header(st["brand"], st["tag"], st["date"]), 0, L.get("header_y", 46), 0, total, anim="none"))
         # ticker
@@ -727,18 +861,38 @@ class Composer:
                 if tile.get("label"):
                     self.tile_labels[(name, i)] = Element(g_tile_label(tile["label"]), tile["dst"][0] + 16,
                                                           self.win_y + 16, 0, total, anim="none")
-        # tajuk berita ikut seksyen
+        # tajuk berita: dari segmen (pada permulaan segmen) + event 'headline' (masa sumber)
         heads = tl["headlines"]
-        cur, start = None, 0.0
-        runs = []
-        for s in segs:
-            h = s.get("headline")
-            if h != cur:
-                if cur is not None:
-                    runs.append((cur, start, s["start"]))
-                cur, start = h, s["start"]
-        runs.append((cur, start, total))
-        self.headline_changes = [r[1] for r in runs[1:]]
+        st_flash = tl["style"].get("flash_on_headline", True)
+        marks = [(sg["start"], sg.get("headline")) for sg in segs if "headline" in sg]
+        events = sorted(tl.get("events", []), key=lambda e: e["src"])
+        self.event_warn = []
+        people = tl.get("people", {})
+        turns, quotes, straps_ev, banners = [], [], [], []
+        for e in events:
+            t = map_src(segs, e["src"])
+            if t is None:
+                self.event_warn.append(f"AMARAN event {e.get('type')} @ {e['src']}s tidak jatuh dalam mana-mana segmen SOT")
+                continue
+            if e["type"] == "headline":
+                marks.append((t, e["id"]))
+            elif e["type"] == "turn":
+                turns.append((t, e["who"], e.get("strap", False)))
+            elif e["type"] == "quote":
+                quotes.append((t, map_src(segs, e["end"] - 1e-3) or t + 3.0, e["text"], e.get("who", "")))
+            elif e["type"] == "strap":
+                straps_ev.append((t, e["who"], e.get("dur", 6.0)))
+            elif e["type"] == "banner":
+                banners.append((t, map_src(segs, e["end"] - 1e-3) or t + 3.0, e["label"], e["text"], e.get("h", 104)))
+        marks.sort(key=lambda m: m[0])
+        runs, cur = [], None
+        for t, hid in marks:
+            if hid != cur:
+                if runs:
+                    runs[-1][2] = t
+                runs.append([hid, t, total])
+                cur = hid
+        self.headline_changes = [r[1] for r in runs[1:]] if st_flash else []
         for hid, a, b in runs:
             if not hid:
                 continue
@@ -747,6 +901,34 @@ class Composer:
             # tajuk pertama terus kelihatan pada frame 0 (frame pertama = muka depan lalai TikTok/Reels)
             self.elems.append(Element(img, 0, L["headline_y"], a, b, anim="slide_up",
                                       dur_in=0.0 if a <= 0 else 0.4, dur_out=0.18))
+        # giliran penutur -> fokus jubin + jalur nama penutur
+        spans = sot_spans(segs)
+        self.focus_ev = sorted((t, people[w]["tile"]) for t, w, _ in turns if "tile" in people.get(w, {}))
+        quote_iv = [(a, b) for a, b, _, _ in quotes]
+        band_iv = []
+        for j, (t, w, strap) in enumerate(turns):
+            t_next = turns[j + 1][0] if j + 1 < len(turns) else total
+            band_iv.append((t, t_next, w))
+            if strap and w in people:
+                straps_ev.append((t, w, 6.0))
+        for a, b, w in clip_intervals(band_iv, spans, quote_iv):
+            if w not in people:              # giliran tanpa nama (cth penutur tidak pasti) = tiada jalur
+                continue
+            pp = people[w]
+            self.elems.append(Element(g_speaker_band(pp["name"], pp["title"]), 40, L["caption_y"], a, b,
+                                      anim="slide_left", dur_in=0.35, dur_out=0.2))
+        for a, b, txt, w in quotes:
+            self.elems.append(Element(g_quote(txt, people.get(w, {}).get("short", w.upper())), 0, L["caption_y"],
+                                      a, b, anim="fade", dur_in=0.12, dur_out=0.12))
+        for t, w, dur in straps_ev:
+            pp = people[w]
+            self.elems.append(Element(g_strap(pp["name"], pp["title"]), 40, self.win_y + self.win_h - 150,
+                                      t + 0.2, t + dur, anim="slide_left", dur_in=0.45, dur_out=0.25))
+        for a, b, lab, txt, bh in banners:
+            self.elems.append(Element(g_banner(lab, txt, bh), 0, self.win_y, a - 0.35, b + 0.35,
+                                      anim="slide_left", dur_in=0.3, dur_out=0.2))
+        # kilat ringkas pada potongan lompat (jump cut)
+        self.jump_cuts = [sg["start"] for sg in segs[1:] if sg.get("jump") and tl["style"].get("flash_on_cut", False)]
         # elemen setiap segmen
         for s in segs:
             t0, t1 = s["start"], s["start"] + s["dur"]
@@ -759,7 +941,7 @@ class Composer:
             subs = []
             if s["type"] == "sot":
                 subs = [(t0 + a, t0 + b, txt) for a, b, txt in s.get("subs", [])]
-            elif s["type"] == "vo" and s.get("text"):
+            elif s["type"] == "vo" and s.get("text") and ("vo_audio" in s or not s.get("captions_only_with_vo")):
                 chunks = s.get("captions") or split_caption(s["text"])
                 if "vo_audio" in s:
                     a0, a1 = VO_LEAD, VO_LEAD + len(s["vo_audio"]) / SR
@@ -794,6 +976,9 @@ class Composer:
                     for (r, ry), it in zip(rows, times):
                         ta = t0 + it * (s["dur"] if gph.get("rel") else 1)
                         self.elems.append(Element(r, gph["x"], gph["y"] + ry, ta, gb, anim="slide_right", dur_in=0.3, dur_out=0.2))
+                elif gph["type"] == "title":
+                    img = g_titlecard(gph["kicker"], gph["title"], gph.get("sub", ""), gph.get("sub2", ""))
+                    self.elems.append(Element(img, 0, gph["y"], ga, gb, anim="slide_up", dur_in=0.5, dur_out=0.3))
                 elif gph["type"] == "badge":
                     self.elems.append(Element(g_badge(gph["label"], gph["text"]), gph["x"], gph["y"], ga, gb,
                                               anim="slide_left", dur_in=0.4, dur_out=0.2))
@@ -829,8 +1014,16 @@ class Composer:
     def compose(self, s, k, frame):
         t = s["start"] + k / FPS
         tl_local = k / FPS
-        ts = s["src"] + tl_local            # masa sumber
+        # masa sumber bingkai yang dipapar (v_from/v_until: bingkai ditahan di luar julat video yang sah)
+        ts = min(max(s["src"] + tl_local, s.get("v_from", 0.0)), s.get("v_until", 1e9))
         tiles = self.tiles_for(s, tl_local)
+        focus = s.get("focus")
+        if focus is None and len(tiles) > 1 and self.focus_ev and s["type"] == "sot" and not s.get("nomap"):
+            for ft, fi in self.focus_ev:
+                if ft <= t + 1e-6:
+                    focus = fi
+                else:
+                    break
         rendered = []
         for i, tile, (x0, y0, cw, ch) in tiles:
             dx, dy, dw, dh = tile["dst"]
@@ -852,7 +1045,11 @@ class Composer:
                             img[py0:py1, px0:px1] = cv2.GaussianBlur(
                                 cv2.resize(small, (reg.shape[1], reg.shape[0]), interpolation=cv2.INTER_LINEAR), (0, 0), 6)
                             self.blurred_frames = getattr(self, "blurred_frames", 0) + 1
-            if s.get("focus") is not None and s["focus"] != i:
+            if s.get("blur_tiles"):
+                img = cv2.GaussianBlur(img, (0, 0), s["blur_tiles"])
+            if s.get("dim"):
+                img = (img.astype(np.float32) * s["dim"]).astype(np.uint8)
+            if focus is not None and focus != i:
                 img = (img.astype(np.float32) * 0.80).astype(np.uint8)
             rendered.append((tile, img))
         # latar belakang kabur dari kandungan tetingkap
@@ -877,13 +1074,13 @@ class Composer:
             for tile in lay["tiles"][1:]:
                 gx = tile["dst"][0]
                 canvas[wy:wy + self.win_h, gx - 6:gx] = NAVY2
-        if s.get("focus") is not None:
-            tile = lay["tiles"][s["focus"]]
+        if focus is not None:
+            tile = lay["tiles"][focus]
             dx, dy, dw, dh = tile["dst"]
             cv2.rectangle(canvas, (dx + 2, wy + 2), (dx + dw - 3, wy + dh - 3), YELLOW, 5)
         for i, _ in enumerate(lay["tiles"]):
             e = self.tile_labels.get((s["layout"], i))
-            if e:
+            if e and not s.get("hide_labels"):
                 e.draw(canvas, t)
         # grafik
         for e in self.static:
@@ -898,10 +1095,10 @@ class Composer:
         self.tick_label.draw(canvas, t)
         for e in self.elems:
             e.draw(canvas, t)
-        # kilatan ringkas semasa tajuk bertukar
-        for hc in self.headline_changes:
-            if 0 <= t - hc < 0.12:
-                a = 0.35 * (1 - (t - hc) / 0.12)
+        # kilatan ringkas semasa tajuk bertukar / potongan lompat
+        for hc, amp, ln in [(h, 0.35, 0.12) for h in self.headline_changes] + [(j, 0.22, 0.10) for j in self.jump_cuts]:
+            if 0 <= t - hc < ln:
+                a = amp * (1 - (t - hc) / ln)
                 canvas[:] = (canvas.astype(np.float32) * (1 - a) + 255 * a).astype(np.uint8)
         if getattr(self, "endcard", None):
             self.endcard.draw(canvas, t)
@@ -910,15 +1107,65 @@ class Composer:
 
 # ----------------------------------------------------------------------------- audio campuran
 
+def turn_gain(tl, segs, total, dia, n, target):
+    """Gandaan per giliran penutur supaya setiap giliran ~target LUFS (hos & tetamu sama kuat)."""
+    ev = sorted([e for e in tl.get("events", []) if e["type"] == "turn"], key=lambda e: e["src"])
+    tt = [(map_src(segs, e["src"]), e["who"]) for e in ev]
+    tt = [(t, w) for t, w in tt if t is not None]
+    iv = [(t, tt[j + 1][0] if j + 1 < len(tt) else total, w) for j, (t, w) in enumerate(tt)]
+    iv = clip_intervals(iv, sot_spans(segs), min_len=0.25)
+    gains = []
+    for a, b, w in iv:
+        g = None
+        if b - a >= 3.0:
+            lv_ = lufs(dia[int(a * SR):int(b * SR)])
+            if lv_ > -60:
+                g = float(np.clip(target - lv_, -9.0, 9.0))
+        gains.append(g)
+    per = {}
+    for (a, b, w), g in zip(iv, gains):
+        if g is not None:
+            per.setdefault(w, []).append(g)
+    med = {w: float(np.median(v)) for w, v in per.items()}
+    pts, last_b = [(0.0, 0.0)], None
+    for (a, b, w), g in zip(iv, gains):
+        if last_b is not None and a > last_b + 0.02:
+            pts.append((last_b, 0.0))
+        pts.append((a, g if g is not None else med.get(w, 0.0)))
+        last_b = b
+    if last_b is not None:
+        pts.append((last_b, 0.0))
+    dedup = {}
+    for t, db in pts:
+        dedup[round(t, 4)] = db          # titik terakhir pada masa sama menang
+    rep = ", ".join(f"{w}: {v:+.1f} dB" for w, v in med.items())
+    print(f"  normalisasi giliran ({len(iv)} giliran) median gandaan -> {rep}", flush=True)
+    return gain_curve(n, sorted(dedup.items()), ramp=0.25)
+
+
+def ffilter(x, af):
+    """Jalankan penapis audio ffmpeg pada isyarat mono float32."""
+    p = subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-",
+                        "-af", af, "-f", "f32le", "-ar", str(SR), "-ac", "1", "-"],
+                       input=np.ascontiguousarray(x, np.float32).tobytes(), capture_output=True, check=True)
+    y = np.frombuffer(p.stdout, np.float32)
+    return np.pad(y, (0, max(0, len(x) - len(y))))[:len(x)].copy()
+
+
 def build_audio(tl, segs, total, src, workdir):
     n = int(round(total * SR)) + SR // 10
     dia = np.zeros(n, np.float32)
     vo = np.zeros(n, np.float32)
+    lv = tl.get("audio", {})
     for s in segs:
         a = int(round(s["start"] * SR))
         if s["type"] == "sot":
             x = decode_audio(src, s["in"], s["dur"], af="highpass=f=80")
-            x = fade(norm_to(x, -16.0), 0.012, 0.04)
+            if "sot_gain_db" in lv:          # gandaan tetap: elak lonjakan aras pada kepingan pendek
+                x = x * 10 ** (lv["sot_gain_db"] / 20)
+            else:
+                x = norm_to(x, -16.0)
+            x = fade(x, s.get("fade_in", 0.012), s.get("fade_out", 0.04))
             ln = min(len(x), n - a)
             dia[a:a + ln] += x[:ln]
         elif s["type"] == "vo" and "vo_audio" in s:
@@ -926,20 +1173,32 @@ def build_audio(tl, segs, total, src, workdir):
             b = a + int(VO_LEAD * SR)
             ln = min(len(x), n - b)
             vo[b:b + ln] += x[:ln]
-    bed = make_bed.synth_bed(total + 0.1)
-    bed = bed[:n] if len(bed) >= n else np.pad(bed, ((0, n - len(bed)), (0, 0)))
-    bed = norm_to(bed, -20.0, ch=2)
-    lv = tl.get("audio", {})
+    if lv.get("normalize_turns"):
+        dia *= turn_gain(tl, segs, total, dia, n, lv.get("turn_lufs", -16.0))
+    if lv.get("dia_filter"):
+        dia = ffilter(dia, lv["dia_filter"])
     pts = []
     for s in segs:
-        if s["type"] == "sot":
+        if "bed_db" in s:
+            db = s["bed_db"]
+        elif s["type"] == "sot":
             db = lv.get("bed_under_sot_db", -16)
         elif s["type"] == "end":
             db = lv.get("bed_end_db", -2)
         else:
             db = lv.get("bed_under_vo_db", -9) if "vo_audio" in s else lv.get("bed_vo_slot_db", -6)
         pts.append((s["start"], db))
-    bed *= gain_curve(n, pts)[:, None]
+    gc = gain_curve(n, pts)
+    # muzik latar hanya disintesis pada kawasan yang boleh didengar (> -50 dB): jimat masa & memori
+    act = np.concatenate([[0], (gc > 10 ** (-50 / 20)).astype(np.int8), [0]])
+    edges = np.flatnonzero(np.diff(act))
+    bed = np.zeros((n, 2), np.float32)
+    for k, (a0, a1) in enumerate(zip(edges[::2], edges[1::2])):
+        bb = norm_to(make_bed.synth_bed((a1 - a0) / SR + 0.1, seed=7 + k), -20.0, ch=2)
+        ln = min(len(bb), a1 - a0)
+        bed[a0:a0 + ln] = bb[:ln]
+    bed *= gc[:, None]
+    del gc
     mix = bed + (dia + vo)[:, None]
     # SFX
     hit = make_bed.synth_hit() * 10 ** (lv.get("hit_db", -14) / 20)
@@ -949,13 +1208,17 @@ def build_audio(tl, segs, total, src, workdir):
         a = max(0, int(t * SR))
         ln = min(len(x), n - a)
         mix[a:a + ln] += x[:ln]
-    add(hit, 0.0)
+    if lv.get("hit_at", 0.0) is not None:
+        add(hit, lv.get("hit_at", 0.0))
     cur = None
     for s in segs:
-        if s.get("headline") != cur:
-            if cur is not None:
-                add(whoosh, s["start"] - 0.30)
-            cur = s.get("headline")
+        if s.get("hit"):
+            add(hit, s["start"])
+        if s.get("whoosh"):
+            add(whoosh, s["start"] - 0.30)
+        elif lv.get("whoosh_on_headline", True) and s.get("headline") != cur and cur is not None:
+            add(whoosh, s["start"] - 0.30)
+        cur = s.get("headline", cur)
     # normalisasi akhir EBU R128: -14 LUFS, puncak -1.5 dBTP (dua laluan)
     raw = os.path.join(workdir, "mix_raw.f32")
     mix.astype(np.float32).tofile(raw)
@@ -980,6 +1243,9 @@ def main():
     ap.add_argument("--vo-dir", default=None)
     ap.add_argument("--stills", default=None, help="senarai masa timeline (s) untuk PNG semakan, cth 3,20,40")
     ap.add_argument("--audio-only", action="store_true", help="hanya campuran audio -> <out>.wav (untuk semakan/CapCut)")
+    ap.add_argument("--range", default=None, help="render sebahagian sahaja: mula,akhir (saat timeline), cth 0,90")
+    ap.add_argument("--audio-wav", default=None, help="guna campuran audio sedia ada (cth dari --audio-only)")
+    ap.add_argument("--no-audio", action="store_true", help="video sahaja (untuk render selari, dicantum kemudian)")
     ap.add_argument("--crf", default="20")
     ap.add_argument("--preset", default="medium")
     a = ap.parse_args()
@@ -1001,13 +1267,15 @@ def main():
     print("\n".join(rep))
 
     comp = Composer(tl, segs, total, ov)
+    for m in comp.event_warn:
+        print(m)
 
     if a.stills:
         base = os.path.splitext(a.out)[0]
         for tq in [float(v) for v in a.stills.split(",")]:
             s = next(x for x in segs if x["start"] <= tq < x["start"] + x["dur"]) if tq < total else segs[-1]
             k = int(round((tq - s["start"]) * FPS))
-            rd = SourceReader(a.src, s["src"] + k / FPS, 0.2)
+            rd = SourceReader(a.src, min(max(s["src"] + k / FPS, s.get("v_from", 0.0)), s.get("v_until", 1e9)), 0.2)
             fr = rd.read()
             rd.close()
             img = comp.compose(s, k, fr)
@@ -1029,24 +1297,47 @@ def main():
             f.write("\n".join(rep) + "\n")
         return
 
+    r0, r1 = [float(v) for v in a.range.split(",")] if a.range else (0.0, total)
+    r1 = min(r1, total)
     with tempfile.TemporaryDirectory() as wd:
-        print("menyediakan audio ...", flush=True)
-        wav = build_audio(tl, segs, total, a.src, wd)
-        enc = subprocess.Popen([
-            "ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
-            "-i", "-", "-i", wav, "-map", "0:v", "-map", "1:a",
-            "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
-            "-c:v", "libx264", "-preset", a.preset, "-crf", a.crf, "-profile:v", "high", "-level", "4.1",
-            "-g", str(FPS * 2), "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
-            "-color_range", "tv", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
-            "-metadata", f"title={tl['style'].get('title', 'Berita')}", "-movflags", "+faststart", "-shortest", a.out],
-            stdin=subprocess.PIPE)
+        wav = None
+        if not a.no_audio:
+            if a.audio_wav:
+                wav = a.audio_wav
+            else:
+                print("menyediakan audio ...", flush=True)
+                wav = build_audio(tl, segs, total, a.src, wd)
+        cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
+               "-i", "-"]
+        if wav:
+            cmd += ["-ss", f"{r0:.3f}", "-t", f"{r1 - r0:.3f}", "-i", wav, "-map", "0:v", "-map", "1:a"]
+        cmd += ["-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
+                "-c:v", "libx264", "-preset", a.preset, "-crf", a.crf, "-profile:v", "high", "-level", "4.1",
+                "-g", str(FPS * 2), "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+                "-color_range", "tv"]
+        if wav:
+            cmd += ["-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-shortest"]
+        cmd += ["-metadata", f"title={tl['style'].get('title', 'Berita')}", "-movflags", "+faststart", a.out]
+        enc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
         done = 0
-        totfr = sum(s["nfr"] for s in segs)
+        spans = []
         for s in segs:
-            rd = SourceReader(a.src, s["src"], s["dur"])
-            for k in range(s["nfr"]):
-                fr = rd.read()
+            k0 = max(0, int(math.ceil((r0 - s["start"]) * FPS - 1e-6)))
+            k1 = min(s["nfr"], int(math.ceil((r1 - s["start"]) * FPS - 1e-6)))
+            if k0 < k1:
+                spans.append((s, k0, k1))
+        totfr = sum(k1 - k0 for _, k0, k1 in spans)
+        for s, k0, k1 in spans:
+            t_first, vf, vu = s["src"] + k0 / FPS, s.get("v_from"), s.get("v_until")
+            hold = int(math.ceil((vf - t_first) * FPS)) if vf and t_first < vf else 0
+            t_read = vf if hold else t_first
+            if vu and t_read > vu:
+                t_read = vu
+            rd = SourceReader(a.src, t_read, (k1 - k0) / FPS)
+            for i, k in enumerate(range(k0, k1)):
+                # v_from: tahan bingkai sah pertama; v_until: tahan bingkai sah terakhir
+                if i == 0 or (i > hold and not (vu and s["src"] + k / FPS > vu)):
+                    fr = rd.read()
                 enc.stdin.write(comp.compose(s, k, fr).tobytes())
                 done += 1
                 if done % 150 == 0:
