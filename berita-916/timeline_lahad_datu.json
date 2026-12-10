@@ -1,0 +1,434 @@
+{
+  "_nota": "Masa dalam saat (masa video sumber). SOT = petikan suara asal; VO = slot suara latar (ElevenLabs). Teks 'tts' ialah ejaan sebutan untuk AI suara; 'text' dipapar sebagai sari kata.",
+  "style": {
+    "brand": "BERITA SEMASA",
+    "tag": "TERKINI",
+    "date": "10 DIS 2026",
+    "credit": "Sumber video: TikTok LIVE Sinar Harian, 9 Dis 2026",
+    "ticker_label": "TERKINI",
+    "ticker_speed": 115,
+    "title": "Insiden Lahad Datu: 7 individu bersenjata ditahan"
+  },
+  "layout": {
+    "header_y": 150,
+    "win_y": 530,
+    "win_h": 880,
+    "headline_y": 274,
+    "caption_y": 1428,
+    "ticker_y": 1590,
+    "layouts": {
+      "studio": {
+        "tiles": [
+          {
+            "src": [
+              0,
+              330,
+              576,
+              469.33
+            ],
+            "dst": [
+              0,
+              530,
+              1080,
+              880
+            ],
+            "allow": [
+              0,
+              320,
+              576,
+              490
+            ]
+          }
+        ]
+      },
+      "split": {
+        "tiles": [
+          {
+            "src": [
+              13,
+              300,
+              270,
+              442.46
+            ],
+            "dst": [
+              0,
+              530,
+              537,
+              880
+            ],
+            "allow": [
+              13,
+              296,
+              270,
+              456
+            ],
+            "label": "STUDIO"
+          },
+          {
+            "src": [
+              294,
+              300,
+              270,
+              442.46
+            ],
+            "dst": [
+              543,
+              530,
+              537,
+              880
+            ],
+            "allow": [
+              294,
+              296,
+              270,
+              456
+            ],
+            "label": "DALAM TALIAN"
+          }
+        ]
+      }
+    }
+  },
+  "headlines": {
+    "H1": {
+      "kicker": "INSIDEN LAHAD DATU",
+      "title": "7 INDIVIDU *BERSENJATA* DITAHAN DI PERAIRAN *SABAH*"
+    },
+    "H2": {
+      "kicker": "INSIDEN LAHAD DATU",
+      "title": "*TIDAK BOLEH DIPANDANG RINGAN* – AZIS JAMMAN"
+    },
+    "H3": {
+      "kicker": "INSIDEN LAHAD DATU",
+      "title": "“WISMA PUTRA PERLU *MINTA PENJELASAN* TEGAS”"
+    },
+    "H4": {
+      "kicker": "INSIDEN LAHAD DATU",
+      "title": "“BOT ADA, ENJIN ADA, *MINYAK PULA TIADA*”"
+    },
+    "H5": {
+      "kicker": "INSIDEN LAHAD DATU",
+      "title": "KEADAAN DI PANTAI TIMUR SABAH DILAPOR *TERKAWAL*"
+    }
+  },
+  "straps": {
+    "azis": {
+      "name": "DATUK AZIS JAMMAN",
+      "title": "Bekas Timbalan Menteri Dalam Negeri"
+    }
+  },
+  "ticker": [
+    "7 individu bersenjata ditahan di perairan Lahad Datu, Sabah",
+    "2 daripadanya berpakaian menyerupai seragam polis Filipina",
+    "Senjata api M16, M4, pistol dan ves kalis peluru turut dirampas",
+    "Kesemua mereka diserahkan kepada polis untuk siasatan lanjut"
+  ],
+  "endcard": {
+    "cta": "IKUTI KAMI UNTUK BERITA TERKINI",
+    "lines": [
+      "Sumber video: siaran langsung TikTok Sinar Harian (9 Dis 2026)",
+      "Suara latar dijana AI"
+    ]
+  },
+  "audio": {
+    "bed_vo_slot_db": -6,
+    "bed_under_vo_db": -10,
+    "bed_under_sot_db": -17,
+    "bed_end_db": -2,
+    "hit_db": -14,
+    "whoosh_db": -21
+  },
+  "segments": [
+    {
+      "id": "VO1",
+      "type": "vo",
+      "layout": "studio",
+      "src": 2.0,
+      "zoom": [
+        1.0,
+        1.05
+      ],
+      "headline": "H1",
+      "text": "Tujuh individu bersenjata ditahan di perairan Lahad Datu, Sabah.",
+      "tts": "Tujuh individu bersenjata ditahan di perairan Lahad Datu, Sabah."
+    },
+    {
+      "id": "VO2",
+      "type": "vo",
+      "layout": "studio",
+      "src": 56.0,
+      "zoom": [
+        1.16,
+        1.21
+      ],
+      "center": {
+        "0": [
+          235,
+          600
+        ]
+      },
+      "headline": "H1",
+      "text": "Menurut Menteri Pertahanan, Datuk Seri Mohamed Khaled Nordin, dua daripada mereka berpakaian menyerupai seragam polis Filipina. Pemeriksaan turut menemui senjata api dan ves kalis peluru.",
+      "tts": "Menurut Menteri Pertahanan, Datuk Seri Mohamed Khaled Nordin, dua daripada mereka berpakaian menyerupai seragam polis Filipina. Pemeriksaan turut menemui senjata api dan ves kalis peluru.",
+      "graphics": [
+        {
+          "type": "panel",
+          "rel": true,
+          "at": 0.12,
+          "until": 0.5,
+          "x": 610,
+          "y": 560,
+          "width": 440,
+          "title": "INDIVIDU DITAHAN",
+          "big": "7",
+          "lines": [
+            "2 berpakaian menyerupai seragam polis Filipina",
+            "5 berpakaian biasa"
+          ]
+        },
+        {
+          "type": "list",
+          "rel": true,
+          "at": 0.52,
+          "x": 610,
+          "y": 560,
+          "width": 440,
+          "title": "BARANG RAMPASAN",
+          "items": [
+            "Raifal M16",
+            "M4 + pelancar bom tangan",
+            "3 pucuk pistol",
+            "3 ves kalis peluru",
+            "Sebilah parang"
+          ],
+          "item_at": [
+            0.53,
+            0.62,
+            0.71,
+            0.8,
+            0.88
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VO3",
+      "type": "vo",
+      "layout": "studio",
+      "src": 176.0,
+      "zoom": [
+        1.02,
+        1.07
+      ],
+      "headline": "H1",
+      "text": "Kesemua mereka diserahkan kepada polis. Insiden ini mengimbau kembali pencerobohan di Tanduo, Lahad Datu, pada 2013.",
+      "tts": "Kesemua mereka diserahkan kepada polis. Insiden ini mengimbau kembali pencerobohan di Tanduo, Lahad Datu, pada tahun dua ribu tiga belas.",
+      "graphics": [
+        {
+          "type": "badge",
+          "rel": true,
+          "at": 0.4,
+          "x": 40,
+          "y": 570,
+          "label": "IMBAS KEMBALI",
+          "text": "Pencerobohan di Kampung Tanduo, Lahad Datu – Februari 2013"
+        }
+      ],
+      "captions": [
+        "Kesemua mereka diserahkan kepada polis.",
+        "Insiden ini mengimbau kembali",
+        "pencerobohan di Tanduo, Lahad Datu, pada 2013."
+      ]
+    },
+    {
+      "id": "VO4",
+      "type": "vo",
+      "layout": "split",
+      "src": 352.0,
+      "zoom": [
+        1.0,
+        1.03
+      ],
+      "focus": 1,
+      "headline": "H2",
+      "min_dur": 3.0,
+      "text": "Bekas Timbalan Menteri Dalam Negeri, Datuk Azis Jamman, berkata…",
+      "tts": "Bekas Timbalan Menteri Dalam Negeri, Datuk Azis Jamman, berkata,"
+    },
+    {
+      "id": "SOT1",
+      "type": "sot",
+      "layout": "split",
+      "in": 370.813,
+      "out": 387.163,
+      "focus": 1,
+      "zoom": [
+        1.0,
+        1.06
+      ],
+      "zoom_tile": 1,
+      "strap": "azis",
+      "headline": "H2",
+      "subs": [
+        [
+          0.0,
+          2.68,
+          "Insiden ini tidak boleh kita pandang ringan"
+        ],
+        [
+          2.68,
+          7.05,
+          "dan [tidak boleh] dianggap sebagai jenayah"
+        ],
+        [
+          7.05,
+          9.9,
+          "rentas sempadan biasa semata-mata,"
+        ],
+        [
+          9.9,
+          13.12,
+          "khususnya apabila melibatkan rampasan senjata"
+        ],
+        [
+          13.12,
+          16.35,
+          "yang dilaporkan mempunyai keupayaan ketenteraan."
+        ]
+      ]
+    },
+    {
+      "id": "VO5",
+      "type": "vo",
+      "layout": "split",
+      "src": 935.4,
+      "zoom": [
+        1.0,
+        1.03
+      ],
+      "headline": "H3",
+      "text": "Jurucakap kerajaan, Fahmi Fadzil, dilaporkan berkata kerajaan belum bercadang menghantar nota diplomatik kepada Filipina. Bagaimanapun, Azis berkata…",
+      "tts": "Jurucakap kerajaan, Fahmi Fadzil, dilaporkan berkata kerajaan belum bercadang menghantar nota diplomatik kepada Filipina. Bagaimanapun, Azis berkata,"
+    },
+    {
+      "id": "SOT2",
+      "type": "sot",
+      "layout": "split",
+      "in": 793.313,
+      "out": 806.263,
+      "focus": 1,
+      "zoom": [
+        1.0,
+        1.06
+      ],
+      "zoom_tile": 1,
+      "strap": "azis",
+      "headline": "H3",
+      "subs": [
+        [
+          0.0,
+          5.15,
+          "Wisma Putra perlu menulis surat kepada negara jiran kita"
+        ],
+        [
+          5.15,
+          7.62,
+          "ataupun kepada Kedutaan Filipina di Malaysia"
+        ],
+        [
+          7.62,
+          9.0,
+          "untuk minta penjelasan yang tegas."
+        ],
+        [
+          9.0,
+          12.95,
+          "Apa sebab anggota keselamatan mereka berada dalam perairan kita?"
+        ]
+      ]
+    },
+    {
+      "id": "VO6",
+      "type": "vo",
+      "layout": "split",
+      "src": 1508.5,
+      "zoom": [
+        1.0,
+        1.03
+      ],
+      "focus": 1,
+      "headline": "H4",
+      "text": "Azis turut mendakwa, aset keselamatan di pantai timur Sabah masih tidak mencukupi.",
+      "tts": "Azis turut mendakwa, aset keselamatan di pantai timur Sabah masih tidak mencukupi.",
+      "captions": [
+        "Azis turut mendakwa, aset keselamatan",
+        "di pantai timur Sabah masih tidak mencukupi."
+      ]
+    },
+    {
+      "id": "SOT3",
+      "type": "sot",
+      "layout": "split",
+      "in": 1639.943,
+      "out": 1649.083,
+      "focus": 1,
+      "zoom": [
+        1.02,
+        1.08
+      ],
+      "zoom_tile": 1,
+      "strap": "azis",
+      "headline": "H4",
+      "subs": [
+        [
+          0.0,
+          4.65,
+          "Kalau pun ada bot, bot laju, enjin dia rosak."
+        ],
+        [
+          4.65,
+          6.7,
+          "Ada enjin, bot pula tiada."
+        ],
+        [
+          6.7,
+          9.14,
+          "Bila bot ada, enjin ada, minyak pula tiada."
+        ]
+      ],
+      "center": {
+        "1": [
+          429,
+          505
+        ]
+      }
+    },
+    {
+      "id": "VO7",
+      "type": "vo",
+      "layout": "split",
+      "src": 2385.0,
+      "zoom": [
+        1.0,
+        1.04
+      ],
+      "headline": "H5",
+      "text": "Menurut Azis, ESSCOM memaklumkan keadaan di pantai timur Sabah masih terkawal, dan orang ramai diminta tidak panik. Siasatan lanjut sedang dijalankan.",
+      "tts": "Menurut Azis, Eskom memaklumkan keadaan di pantai timur Sabah masih terkawal, dan orang ramai diminta tidak panik. Siasatan lanjut sedang dijalankan.",
+      "captions": [
+        "Menurut Azis, ESSCOM memaklumkan keadaan",
+        "di pantai timur Sabah masih terkawal,",
+        "dan orang ramai diminta tidak panik.",
+        "Siasatan lanjut sedang dijalankan."
+      ]
+    },
+    {
+      "id": "END",
+      "type": "end",
+      "layout": "split",
+      "src": 2395.0,
+      "dur": 2.6,
+      "headline": "H5"
+    }
+  ]
+}

@@ -8,3 +8,10 @@
 output/
 work/
 __pycache__/
+*.mp3
+*.aac
+*.ogg
+*.flac
+# data imbasan notifikasi (masa/kotak notifikasi peribadi) & transkrip: jangan commit
+overlays*.json
+transcript*
