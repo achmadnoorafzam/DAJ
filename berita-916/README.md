@@ -146,6 +146,8 @@ Pilihan `build_news.py`:
 
 - Crop diskala dengan interpolasi bikubik + unsharp ringan. Latar belakang ialah versi kabur jubin dengan rona biru tua.
 - Video: H.264 High, BT.709, yuv420p, GOP 2 s, `+faststart`. CRF 20 (pendek) / 22 (penuh).
+  Saiz diukur: pendek 1:46 = 42 MB; penuh 34:01 = 522 MiB pada CRF 22. Jika ada had muat naik, kod semula
+  dengan `-crf 26` dan audio AAC 128k: 332 MiB, teks grafik masih tajam.
 - Audio: high-pass 80 Hz. SOT dinormalkan ke −16 LUFS setiap kepingan, atau gandaan tetap `sot_gain_db`.
   Versi penuh memakai gandaan tetap kerana aras sumber sudah seragam (−11 hingga −13 LUFS); normalisasi
   setiap kepingan menyebabkan aras melompat pada kepingan pendek.
