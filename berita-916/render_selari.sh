@@ -20,6 +20,7 @@ VO=()
 mkdir -p "$(dirname "$OUT")"
 WORK=$(mktemp -d "${BASE}_bahagian.XXXX")
 trap 'rm -rf "$WORK"' EXIT
+WORK=$(cd "$WORK" && pwd)   # laluan mutlak: senarai concat dibaca relatif kepada foldernya sendiri
 
 TOTAL=$("$PY" -I -c 'import json,sys; sys.path.insert(0,sys.argv[1]); import build_news as b
 tl=json.load(open(sys.argv[2],encoding="utf-8")); print(b.compile_timeline(tl,sys.argv[3] or None)[1])' \
