@@ -6,6 +6,9 @@
   mild FFT noise reduction, two-pass EBU R128 loudness normalisation (-14 LUFS, -1.5 dBTP)
 - final encode: H.264 High 8-bit 4:2:0 (dithered from 10-bit), BT.709, CFR 30 fps, AAC 192k, +faststart
 
+- optional title card: OVERLAY_PNG=title.png (transparent 1080x1920, e.g. from title_overlay.py) shown with
+  0.6 s alpha fades between the times in OVERLAY_T (default "0.6,5.5" seconds)
+
 usage: assemble.py WORKDIR OUT.mp4 ID [ID ...]
 """
 import json, os, subprocess, sys
@@ -71,13 +74,24 @@ for k in range(K):
     segs.append(f"[b{k}]")
     if k < K - 1:
         segs.append(f"[x{k}]")
-v.append("".join(segs) + f"concat=n={len(segs)}:v=1:a=0,"
-         f"fade=t=in:st=0:d={FIN},fade=t=out:st={total - FOUT:.3f}:d={FOUT},"
+OV = os.environ.get("OVERLAY_PNG")
+ov_in = []
+fades = (f"fade=t=in:st=0:d={FIN},fade=t=out:st={total - FOUT:.3f}:d={FOUT},"
          "zscale=rangein=limited:range=limited:dither=error_diffusion,format=yuv420p[vout]")
+if OV:
+    t0, t1 = map(float, os.environ.get("OVERLAY_T", "0.6,5.5").split(","))
+    ov_in = ["-loop", "1", "-framerate", str(FPS), "-t", f"{t1 + 0.7:.3f}", "-i", OV]
+    v.append("".join(segs) + f"concat=n={len(segs)}:v=1:a=0[cat]")
+    v.append(f"[{K + 1}:v]format=rgba,fade=t=in:st={t0}:d=0.6:alpha=1,fade=t=out:st={t1}:d=0.6:alpha=1[ov]")
+    v.append("[cat][ov]overlay=0:0:format=yuv420p10:eof_action=pass," + fades)
+else:
+    v.append("".join(segs) + f"concat=n={len(segs)}:v=1:a=0," + fades)
 na = K
 VBR = os.environ.get("VBITRATE")          # e.g. "6500k" -> two-pass encode to a predictable file size
-rc = (["-b:v", VBR, "-maxrate", "10M", "-bufsize", "20M"] if VBR else ["-crf", "21", "-maxrate", "12M", "-bufsize", "24M"])
-cmd = ["ffmpeg", "-nostdin", "-v", "error", "-stats", "-y", *vin, "-i", f"{work}/program.wav",
+CRF = os.environ.get("CRF", "21"); MAXR = os.environ.get("MAXRATE", "12M")   # single pass: quality + bitrate cap
+rc = (["-b:v", VBR, "-maxrate", "10M", "-bufsize", "20M"] if VBR else
+      ["-crf", CRF, "-maxrate", MAXR, "-bufsize", f"{2 * float(MAXR.rstrip('Mk')):g}{MAXR[-1]}"])
+cmd = ["ffmpeg", "-nostdin", "-v", "error", "-stats", "-y", *vin, "-i", f"{work}/program.wav", *ov_in,
        "-filter_complex", ";".join(v), "-map", "[vout]", "-map", f"{na}:a",
        "-c:v", "libx264", "-preset", "slow", *rc, "-profile:v", "high", "-level:v", "4.1",
        "-g", "60", "-pix_fmt", "yuv420p",

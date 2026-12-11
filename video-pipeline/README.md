@@ -47,6 +47,7 @@ zoom/potong tepi bingkai, jadi ia tidak digunakan.
 
 - FFmpeg ≥ 6 dengan `libzimg` (zscale) dan `libx264`
 - Python 3 + NumPy
+- Untuk privasi/foto/tajuk: OpenCV (`opencv-contrib-python-headless`, versi yang ada `findTransformECCWithMask`) dan Pillow
 
 ## Cara guna
 
@@ -72,10 +73,50 @@ Parameter yang boleh dilaras:
 | `make_schedule.py` | `LEVELS` | ringan/sederhana/kuat | Kekuatan denoise ikut gandaan |
 | `process_clip.sh` | `SHARPEN` (env) | `cas=strength=0.45:planes=1` | Ketajaman |
 | `assemble.py` | `XF`, `FIN`, `FOUT` | 0.4 / 0.6 / 1.0 s | Larut silang, fade masuk, fade keluar |
-| `assemble.py` | `-crf` | 21 | Kualiti/saiz fail akhir (lebih rendah = lebih berkualiti) |
+| `assemble.py` | `CRF` (env) | 21 | Kualiti/saiz fail akhir (lebih rendah = lebih berkualiti) |
+| `assemble.py` | `MAXRATE` (env) | `12M` | Had kadar bit (laluan tunggal); contoh `8M` untuk fail lebih kecil |
+| `assemble.py` | `OVERLAY_PNG`, `OVERLAY_T` (env) | — / `0.6,5.5` | Kad tajuk lutsinar (dari `title_overlay.py`) dipaparkan antara dua masa (saat) |
 | `assemble.py` | `VBITRATE` (env) | — | Contoh `6500k`: encode dua laluan (two-pass) ke saiz fail yang boleh diramal |
 | `assemble.py` | `REUSE_AUDIO=1` (env) | — | Guna semula `program.wav` yang sudah diproses (jimat masa bila encode semula) |
 | `assemble.py` | `TITLE` (env) | `Video gabungan (dibaiki)` | Tajuk metadata fail MP4 |
+
+## Kaburkan wajah & gambar (privasi)
+
+Untuk rakaman sensitif (contoh ziarah kematian): kaburkan wajah orang tertentu dan gambar dalam bingkai
+(potret arwah), secara automatik bagi setiap frame. Tiga peringkat, semuanya sumber terbuka (OpenCV):
+
+| Peringkat | Skrip | Apa yang dibuat |
+|---|---|---|
+| 0 | `face_ref.py` | Simpan "cap wajah" (embedding SFace) orang yang hendak dikaburkan, dari satu imej + satu titik pada wajahnya |
+| 1 | `privacy_track.py` | Bagi setiap frame (nombor frame sama dengan `process_clip.sh`): kesan semua wajah (YuNet) dan kenal pasti siapa (persamaan kosinus SFace); cari 4 bucu gambar dalam bingkai dengan penjajaran ECC (homografi) berbanding imej templat; aliran optik KLT antara frame |
+| 2 | `privacy_regions.py` | Frame yang dikenal pasti = "anchor". Di antara anchor (wajah tertutup tangan, kabur gerakan, separuh di luar frame) kawasan dibawa ke depan & ke belakang dengan aliran optik dan dicampur; semasa masuk/keluar frame ia dibawa sehingga keluar sepenuhnya. Kawasan yang dibawa diperbesar (makin jauh dari anchor, makin besar); kotak wajah yang terpotong di tepi frame diberi saiz sebenar |
+| 3 | `privacy_blur.py` | Dalam paip `process_clip.sh` (selepas pencerahan): kawasan diringkaskan kepada blok (purata — butiran hilang terus, tidak boleh dipulihkan), dibesarkan semula dan dilicinkan (nampak kabur lembut, bukan mozek), tepi dilembutkan |
+
+```bash
+python3 face_ref.py models/ frame.jpg X Y ref_orang.npy                  # titik (X,Y) pada wajah orang itu
+python3 privacy_track.py config.json klip.mp4 kerja/track_klip.npz       # config: model, wajah rujukan, templat bingkai
+python3 privacy_regions.py kerja/track_klip.npz targets.json kerja/regions_klip.json
+BLUR=kerja/regions_klip.json ./process_clip.sh klip.mp4 kerja/luma_klip.json kerja/c_klip
+```
+
+Format `config.json` dan `targets.json` diterangkan di bahagian atas `privacy_track.py` dan `privacy_regions.py`.
+Templat bingkai: satu frame yang menunjukkan bingkai dari depan, 4 bucu gambar di dalamnya, segi empat bertekstur
+yang terletak pada bingkai (`use`) dan benda di hadapannya yang perlu diabaikan (`skip`, contoh salib/bunga).
+
+**Semak hasilnya sendiri sebelum diterbitkan** (helaian kenalan frame, terutama ketika orang/bingkai masuk dan keluar
+frame). Pengecaman wajah boleh tersilap bagi orang lain yang seiras (persamaan ~0.45), jadi hadkan sasaran wajah
+kepada klip yang betul (`frames` dalam `targets.json`) dan biarkan semakan kedudukan menapis anchor yang janggal.
+
+Model (muat turun sekali, cermin Hugging Face organisasi `opencv`): `face_detection_yunet_2023mar.onnx`
+(YuNet) dan `face_recognition_sface_2021dec.onnx` (SFace).
+
+## Foto → klip 9:16 & kad tajuk
+
+- `photo_clip.py CONFIG.json kerja/c_foto` — foto (orientasi EXIF) dicerahkan dengan lengkung yang sama, kawasan
+  privasi dikaburkan (koordinat foto), kemudian gerakan perlahan pan/zoom antara dua tetingkap 9:16 (licin sub-piksel).
+  Hasil `c_foto.mkv` + `c_foto.wav` (senyap) — terus boleh disusun bersama klip video dalam `assemble.py`.
+- `title_overlay.py SPEC.json tajuk.png` — kad tajuk lutsinar 1080×1920 (fon Inter, garis aksen, latar gradien lembut
+  supaya teks jelas), letak di luar zon butang/kapsyen Reels & TikTok. Guna dengan `OVERLAY_PNG=tajuk.png`.
 
 ## Output
 
