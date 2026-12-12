@@ -1,0 +1,64 @@
+{
+ "title": "Contoh video cerita 9:16",
+ "fps": 30,
+ "bpm": 72,
+ "transition": 0.5,
+ "fade_from_black": 0.6,
+ "fade_to_black": 1.4,
+ "fonts": {
+  "serif_semibold": "fonts/CormorantGaramond-SemiBold.ttf",
+  "serif_italic": "fonts/CormorantGaramond-MediumItalic.ttf",
+  "serif_medium": "fonts/CormorantGaramond-Medium.ttf",
+  "script": "fonts/GreatVibes-Regular.ttf"
+ },
+ "scenes": [
+  {
+   "type": "clip", "src": "media/klip_ketibaan.mp4", "in": 0.0, "beats": 8, "trans": 0.4,
+   "captions": [
+    {"lines": [
+      {"text": "Hari, tarikh", "style": "label"},
+      {"text": "Nama Tetamu", "style": "title"},
+      {"text": "Lokasi majlis", "style": "small"}],
+     "y": 400, "t0": 0.8, "t1": 5.6, "stagger": 0.35, "scrim": 0.5}
+   ]
+  },
+  {
+   "type": "stack", "beats": 6,
+   "top":    {"src": "media/gambar_landskap_1.jpg", "kb": {"cx": 0.5, "z0": 1.0, "z1": 1.06}},
+   "bottom": {"src": "media/gambar_landskap_2.jpg", "kb": {"cx": 0.5, "z0": 1.06, "z1": 1.0}},
+   "captions": [
+    {"lines": [{"text": "Ayat cerita baris satu"}, {"text": "baris dua."}], "y": 760, "t0": 0.4, "t1": 4.4}
+   ]
+  },
+  {
+   "type": "photo", "src": "media/gambar_potret_disimpan_mengiring.jpg", "rotate": 90,
+   "kb": {"cx": 0.5, "z0": 1.0, "z1": 1.06}, "beats": 4,
+   "captions": [{"lines": [{"text": "Satu ayat pendek."}], "y": 1450, "t0": 0.4, "t1": 2.8}]
+  },
+  {
+   "type": "clip", "src": "media/klip_nyanyian.mp4", "in": 46.9, "dur": 13.5,
+   "crop": [200, 30, 756, 1344], "sharpen": 0.35, "audio": "live", "lufs": -16.0
+  },
+  {
+   "type": "freeze", "src": "media/klip_akhir.mp4", "at": 14.1, "blur": 22,
+   "grade": {"gain": 0.62, "sat": -0.1, "warm": 0.04}, "zoom": 0.05, "beats": 8,
+   "captions": [
+    {"lines": [
+      {"text": "Ucapan penutup", "style": "label", "size": 38},
+      {"text": "Nama & Nama", "style": "script", "size": 116},
+      {"text": "Doa atau harapan."},
+      {"text": "Lokasi · tarikh", "style": "small", "size": 32}],
+     "y": 930, "t0": 0.6, "t1": 6.2, "stagger": 0.45, "scrim": 0}
+   ]
+  }
+ ],
+ "audio": {
+  "music": [
+   {"file": "work/muzik_utama.wav", "start": 0.0, "end": 15.0, "fade_out": 1.5, "lufs": -17},
+   {"file": "work/muzik_penutup.wav", "start": 28.5, "lufs": -17, "fade_in": 0.25}
+  ],
+  "ambient_lufs": -35,
+  "target_lufs": -14,
+  "fade_out": 1.6
+ }
+}
