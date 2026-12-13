@@ -13,7 +13,7 @@ import difflib, json, re, sys
 
 W, H = 1080, 1920
 SLOT_Y = [1610, 1735]          # dua slot baris (atas/bawah) gaya karaoke klasik
-LEAD = 1.6                      # baris muncul sebelum mula dinyanyikan
+LEAD = 4.0                      # baris seterusnya muncul awal (gaya karaoke)
 TAIL = 0.6
 
 def norm(w):
@@ -99,7 +99,7 @@ def main(lyr, asrp, out):
         if new_section:
             slot = 0
         words, st = word_times(text, s, e, asr_words)
-        show = max(slot_free[slot], s - LEAD, prev_end - 0.2 if not new_section else s - 3.2)
+        show = max(slot_free[slot], s - LEAD)
         if new_section:
             show = s - 3.2
             # titik kiraan detik: 4 titik hilang satu-satu sebelum baris pertama

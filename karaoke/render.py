@@ -13,7 +13,7 @@ def expand(poly, f):
     c = poly.mean(0)
     return c + (poly - c) * f
 
-def blur_regions(img, polys, feather=31):
+def blur_regions(img, polys, person=None, feather=31):
     h, w = img.shape[:2]
     mask = np.zeros((h, w), np.uint8)
     for p in polys:
@@ -29,7 +29,13 @@ def blur_regions(img, polys, feather=31):
     small = cv2.resize(roi, (sw, sh), interpolation=cv2.INTER_AREA)
     bl = cv2.resize(small, (x1 - x0, y1 - y0), interpolation=cv2.INTER_LINEAR)
     bl = cv2.GaussianBlur(bl, (0, 0), 18)
-    m = cv2.GaussianBlur(mask[y0:y1, x0:x1], (feather, feather), 0).astype(np.float32)[..., None] / 255
+    m = cv2.GaussianBlur(mask[y0:y1, x0:x1], (feather, feather), 0).astype(np.float32) / 255
+    if person is not None:
+        # orang di hadapan poster kekal jelas
+        p = cv2.resize(person, (w, h), interpolation=cv2.INTER_LINEAR)[y0:y1, x0:x1]
+        p = cv2.GaussianBlur(cv2.dilate(p, np.ones((15, 15), np.uint8)), (21, 21), 0).astype(np.float32) / 255
+        m = m * (1 - p)
+    m = m[..., None]
     out = img.copy()
     out[y0:y1, x0:x1] = (roi * (1 - m) + bl * m).astype(np.uint8)
     return out
@@ -39,12 +45,14 @@ def main():
     ap.add_argument("src"); ap.add_argument("track"); ap.add_argument("frame"); ap.add_argument("ass"); ap.add_argument("out")
     ap.add_argument("--start", type=float, default=0); ap.add_argument("--dur", type=float, default=0)
     ap.add_argument("--crf", default="20")
+    ap.add_argument("--masks", help="masks.npy dari person_masks.py (pilihan)")
     a = ap.parse_args()
     tr = json.load(open(a.track))
     fps = tr["fps"]
     regs = list(tr["regions"].values())
     W, H = 1080, 1920
     first = int(round(a.start * fps))
+    masks = np.load(a.masks, mmap_mode="r") if a.masks else None
     nmax = int(round(a.dur * fps)) if a.dur else tr["n"] - first
 
     dec = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", str(a.start), "-i", a.src] +
@@ -73,7 +81,11 @@ def main():
         img = np.frombuffer(buf, np.uint8).reshape(H, W, 3)
         idx = min(first + i, tr["n"] - 1)
         polys = [r["corners"][idx] for r in regs if r["corners"][idx] is not None]
-        enc.stdin.write(blur_regions(img, polys).tobytes())
+        person = None
+        if masks is not None and polys:
+            # maks ±1 frame: elak kelipan jika segmentasi terlepas satu frame
+            person = np.max(masks[max(0, idx - 1): idx + 2], axis=0)
+        enc.stdin.write(blur_regions(img, polys, person).tobytes())
         i += 1
         if i % 900 == 0:
             print("frame", i, flush=True)

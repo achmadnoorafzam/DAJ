@@ -16,6 +16,7 @@ FFmpeg (libass, libx264), Python, OpenCV, Pillow, faster-whisper.
 | `track_regions.py` | Jejak kawasan sensitif (SIFT + transformasi keserupaan, beberapa frame rujukan per kawasan; KLT untuk frame tanpa padanan; licin median+purata) → `track.json` |
 | `make_frame.py` | Jana bingkai karaoke PNG (lampu mentol, neon, panel tajuk) |
 | `make_ass.py` | Jana subtitle `.ass` karaoke (`\kf`), dua slot baris berselang, titik ●●●● kiraan detik, "~ muzik ~" semasa instrumental |
+| `person_masks.py` | Topeng orang (MediaPipe selfie-multiclass) supaya penyanyi di hadapan poster tidak ikut kabur |
 | `render.py` | Kabur kawasan dijejak (piksel + Gaussian, tepi lembut) → tindih bingkai → bakar subtitle → x264 + audio asal |
 | `fonts/` | Poppins, Great Vibes (SIL Open Font License) |
 
@@ -34,7 +35,8 @@ python3 track_regions.py src.mp4 regions.json track.json
 
 # 4. Bingkai + render
 python3 make_frame.py frame.png "Tajuk Lagu" "Dipopulerkan oleh ..."
-python3 render.py src.mp4 track.json frame.png lirik.ass hasil.mp4
+python3 person_masks.py src.mp4 selfie_multiclass_256x256.tflite masks.npy
+python3 render.py src.mp4 track.json frame.png lirik.ass hasil.mp4 --masks masks.npy
 #   pratonton pendek: --start 60 --dur 10
 ```
 
