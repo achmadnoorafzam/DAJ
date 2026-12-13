@@ -37,6 +37,7 @@ python3 track_regions.py src.mp4 regions.json track.json
 python3 make_frame.py frame.png "Tajuk Lagu" "Dipopulerkan oleh ..."
 python3 person_masks.py src.mp4 selfie_multiclass_256x256.tflite masks.npy
 python3 render.py src.mp4 track.json frame.png lirik.ass hasil.mp4 --masks masks.npy
+#   tanpa bingkai (video asli + lirik sahaja): ganti frame.png dengan none
 #   pratonton pendek: --start 60 --dur 10
 ```
 

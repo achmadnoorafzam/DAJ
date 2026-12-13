@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Render akhir: kaburkan kawasan dijejak + bingkai karaoke + subtitle .ass + audio asal.
+"""Render akhir: kaburkan kawasan dijejak + bingkai karaoke (pilihan) + subtitle .ass + audio asal.
+
+Beri "none" sebagai frame.png untuk video asli tanpa bingkai.
 
   python3 render.py SRC.mp4 track.json frame.png lirik.ass OUT.mp4 [--start S --dur D]
 """
@@ -60,14 +62,15 @@ def main():
                            ["-f", "rawvideo", "-pix_fmt", "bgr24", "-"], stdout=subprocess.PIPE)
     fontsdir = os.path.join(HERE, "fonts")
     assf = a.ass.replace("\\", "/").replace(":", "\\:")
-    vf = (f"[0:v][1:v]overlay=0:0,subtitles=filename='{assf}':fontsdir='{fontsdir}',"
+    use_frame = a.frame.lower() != "none"
+    vf = (("[0:v][1:v]overlay=0:0," if use_frame else "[0:v]") + f"subtitles=filename='{assf}':fontsdir='{fontsdir}',"
           f"setpts=PTS-STARTPTS,format=yuv420p[v]")
     enc_cmd = ["ffmpeg", "-v", "error", "-y",
                "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(fps), "-i", "-",
-               "-i", a.frame,
+               ] + (["-i", a.frame] if use_frame else []) + [
                "-ss", str(a.start)] + (["-t", str(a.dur)] if a.dur else []) + ["-i", a.src,
                "-filter_complex", vf.replace("[0:v]", f"[0:v]setpts=PTS+{a.start}/TB[base];[base]"),
-               "-map", "[v]", "-map", "2:a",
+               "-map", "[v]", "-map", ("2:a" if use_frame else "1:a"),
                "-c:v", "libx264", "-preset", "medium", "-crf", a.crf, "-profile:v", "high",
                "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
                "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", a.out]
