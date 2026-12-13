@@ -15,7 +15,31 @@ def expand(poly, f):
     c = poly.mean(0)
     return c + (poly - c) * f
 
-def blur_regions(img, polys, person=None, feather=31):
+def keep_real_people(person, blur_mask):
+    """Buang 'orang' yang sebenarnya gambar dalam poster: komponen topeng orang yang
+    hampir seluruhnya berada di dalam kawasan kabur (orang sebenar melintasi tepi
+    kawasan itu - badan/kaki di luar poster)."""
+    pm = (person > 127).astype(np.uint8)
+    bm = cv2.resize(blur_mask, (person.shape[1], person.shape[0]), interpolation=cv2.INTER_NEAREST) > 0
+    n, lab, stats, _ = cv2.connectedComponentsWithStats(pm, connectivity=8)
+    keep = np.zeros_like(pm)
+    for k in range(1, n):
+        comp = lab == k
+        area = stats[k, cv2.CC_STAT_AREA]
+        inside = (comp & bm).sum() / max(1, area)
+        if area >= 2500 and inside < 0.6:   # hanya tubuh manusia sebenar (besar)
+            keep[comp] = 255
+    return keep
+
+def sub_quad(c, u0, v0, u1, v1):
+    """Sub-segiempat dalam poligon 4 sudut (TL,TR,BR,BL) ikut koordinat relatif u,v."""
+    c = np.array(c, np.float32)
+    def at(u, v):
+        top = c[0] + (c[1] - c[0]) * u; bot = c[3] + (c[2] - c[3]) * u
+        return top + (bot - top) * v
+    return np.array([at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)], np.float32)
+
+def blur_regions(img, polys, person=None, feather=31, cores=()):
     h, w = img.shape[:2]
     mask = np.zeros((h, w), np.uint8)
     for p in polys:
@@ -26,16 +50,22 @@ def blur_regions(img, polys, person=None, feather=31):
     x0, x1 = max(0, xs.min() - 60), min(w, xs.max() + 60)
     y0, y1 = max(0, ys.min() - 60), min(h, ys.max() + 60)
     roi = img[y0:y1, x0:x1]
-    # pikselkan kasar + Gaussian: teks & wajah tidak boleh dibaca/dikenali
-    sw, sh = max(1, (x1 - x0) // 28), max(1, (y1 - y0) // 28)
+    # kabur sangat kuat: kecilkan ke grid kasar (~6 blok melintang) lalu licinkan,
+    # supaya bentuk wajah/songkok/teks langsung tidak boleh dicam
+    sw = max(2, (x1 - x0) // 90); sh = max(2, (y1 - y0) // 90)
     small = cv2.resize(roi, (sw, sh), interpolation=cv2.INTER_AREA)
-    bl = cv2.resize(small, (x1 - x0, y1 - y0), interpolation=cv2.INTER_LINEAR)
-    bl = cv2.GaussianBlur(bl, (0, 0), 18)
+    bl = cv2.resize(small, (x1 - x0, y1 - y0), interpolation=cv2.INTER_CUBIC)
+    bl = cv2.GaussianBlur(bl, (0, 0), 45)
     m = cv2.GaussianBlur(mask[y0:y1, x0:x1], (feather, feather), 0).astype(np.float32) / 255
     if person is not None:
-        # orang di hadapan poster kekal jelas
-        p = cv2.resize(person, (w, h), interpolation=cv2.INTER_LINEAR)[y0:y1, x0:x1]
-        p = cv2.GaussianBlur(cv2.dilate(p, np.ones((15, 15), np.uint8)), (21, 21), 0).astype(np.float32) / 255
+        p = keep_real_people(person, mask)
+        p = cv2.resize(p, (w, h), interpolation=cv2.INTER_LINEAR)[y0:y1, x0:x1]
+        p = cv2.erode(p, np.ones((5, 5), np.uint8))
+        # zon teras (cth. wajah dalam poster) SENTIASA kabur walaupun model
+        # tersalah anggap ia sebahagian daripada orang
+        for q in cores:
+            cv2.fillConvexPoly(p, (q - [x0, y0]).astype(np.int32), 0)
+        p = cv2.GaussianBlur(p, (9, 9), 0).astype(np.float32) / 255
         m = m * (1 - p)
     m = m[..., None]
     out = img.copy()
@@ -48,11 +78,17 @@ def main():
     ap.add_argument("--start", type=float, default=0); ap.add_argument("--dur", type=float, default=0)
     ap.add_argument("--crf", default="20")
     ap.add_argument("--fade", type=float, default=0, help="fade masuk/keluar (saat) untuk klip")
+    ap.add_argument("--core", action="append", default=[],
+                    help="NAMA:u0,v0,u1,v1 zon dalam kawasan yang sentiasa kabur (cth. poster:0.25,0.1,1,0.95)")
     ap.add_argument("--masks", help="masks.npy dari person_masks.py (pilihan)")
     a = ap.parse_args()
     tr = json.load(open(a.track))
     fps = tr["fps"]
     regs = list(tr["regions"].values())
+    cores = []
+    for cs in a.core:
+        nm, uv = cs.split(":")
+        cores.append((tr["regions"][nm], [float(x) for x in uv.split(",")]))
     W, H = 1080, 1920
     first = int(round(a.start * fps))
     masks = np.load(a.masks, mmap_mode="r") if a.masks else None
@@ -92,7 +128,8 @@ def main():
         if masks is not None and polys:
             # maks ±1 frame: elak kelipan jika segmentasi terlepas satu frame
             person = np.max(masks[max(0, idx - 1): idx + 2], axis=0)
-        enc.stdin.write(blur_regions(img, polys, person).tobytes())
+        cq = [sub_quad(r["corners"][idx], *uv) for r, uv in cores if r["corners"][idx] is not None]
+        enc.stdin.write(blur_regions(img, polys, person, cores=cq).tobytes())
         i += 1
         if i % 900 == 0:
             print("frame", i, flush=True)
