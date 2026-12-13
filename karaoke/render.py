@@ -47,6 +47,7 @@ def main():
     ap.add_argument("src"); ap.add_argument("track"); ap.add_argument("frame"); ap.add_argument("ass"); ap.add_argument("out")
     ap.add_argument("--start", type=float, default=0); ap.add_argument("--dur", type=float, default=0)
     ap.add_argument("--crf", default="20")
+    ap.add_argument("--fade", type=float, default=0, help="fade masuk/keluar (saat) untuk klip")
     ap.add_argument("--masks", help="masks.npy dari person_masks.py (pilihan)")
     a = ap.parse_args()
     tr = json.load(open(a.track))
@@ -64,7 +65,10 @@ def main():
     assf = a.ass.replace("\\", "/").replace(":", "\\:")
     use_frame = a.frame.lower() != "none"
     vf = (("[0:v][1:v]overlay=0:0," if use_frame else "[0:v]") + f"subtitles=filename='{assf}':fontsdir='{fontsdir}',"
-          f"setpts=PTS-STARTPTS,format=yuv420p[v]")
+          f"setpts=PTS-STARTPTS" +
+          (f",fade=in:d={a.fade},fade=out:st={a.dur - a.fade}:d={a.fade}" if a.fade and a.dur else "") +
+          ",format=yuv420p[v]")
+    af = (["-af", f"afade=in:d={a.fade},afade=out:st={a.dur - a.fade}:d={a.fade}"] if a.fade and a.dur else [])
     enc_cmd = ["ffmpeg", "-v", "error", "-y",
                "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(fps), "-i", "-",
                ] + (["-i", a.frame] if use_frame else []) + [
@@ -73,7 +77,7 @@ def main():
                "-map", "[v]", "-map", ("2:a" if use_frame else "1:a"),
                "-c:v", "libx264", "-preset", "medium", "-crf", a.crf, "-profile:v", "high",
                "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
-               "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", a.out]
+               ] + af + ["-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", a.out]
     enc = subprocess.Popen(enc_cmd, stdin=subprocess.PIPE)
     fsz = W * H * 3
     i = 0

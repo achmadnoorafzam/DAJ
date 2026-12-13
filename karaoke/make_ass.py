@@ -82,7 +82,7 @@ Style: Info,Poppins SemiBold,40,&H00FFF0C8,&H00FFFFFF,&H00501040,&H96000000,0,0,
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
 
-def main(lyr, asrp, out):
+def main(lyr, asrp, out, plain=False):
     lines = []
     for raw in open(lyr, encoding="utf-8"):
         raw = raw.rstrip("\n")
@@ -100,7 +100,7 @@ def main(lyr, asrp, out):
             slot = 0
         words, st = word_times(text, s, e, asr_words)
         show = max(slot_free[slot], s - LEAD)
-        if new_section:
+        if new_section and not plain:
             show = s - 3.2
             # titik kiraan detik: 4 titik hilang satu-satu sebelum baris pertama
             beat = 3.0 / 4
@@ -129,4 +129,6 @@ def main(lyr, asrp, out):
     print("wrote", out, len(ev), "events")
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    # --plain : tanpa titik kiraan detik & "~ muzik ~" (lirik sahaja)
+    args = [x for x in sys.argv[1:] if not x.startswith("--")]
+    main(*args[:3], plain="--plain" in sys.argv)
