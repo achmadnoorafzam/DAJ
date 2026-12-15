@@ -1,0 +1,58 @@
+{
+  "title": "Jasamu Dikenang, Puan Sarifah Hj Bidin",
+  "duration": 53.5,
+  "fade_in": [0.55, 0.9],
+  "fade_out": 1.6,
+  "_shots": "Koordinat foto/crop dalam piksel sumber: [cx, cy, lebar]; tinggi = lebar x 16/9. 'from' -> 'to' = gerakan Ken Burns (ease in-out).",
+  "shots": [
+    {"src": "dji_export_20261214_114818_1797220098852_editor.jpg", "start": 0.0, "end": 7.5,
+     "from": [1900, 1080, 1215], "to": [1905, 1104, 1080], "grade": {"gain": 1.06, "sat": 1.0}},
+    {"src": "dji_export_20261214_114825_1797220105626_editor.jpg", "start": 6.9, "end": 15.6,
+     "from": [1888, 1080, 1215], "to": [2950, 1031, 1160], "grade": {"gain": 1.06, "sat": 1.0}},
+    {"src": "dji_export_20261213_171556_1797220370412_editor.mp4", "in": 0.0, "start": 15.0, "end": 18.9},
+    {"src": "dji_export_20261214_115237_1797220357901_editor.jpg", "start": 18.3, "end": 24.2,
+     "from": [2050, 1080, 1215], "to": [2800, 1080, 1215], "grade": {"gain": 1.04, "sat": 1.0}},
+    {"src": "dji_export_20261213_172942_1797220207092_editor.mp4", "in": 21.6, "start": 23.6, "end": 32.5,
+     "from": [1404, 540, 608], "to": [1430, 522, 572], "grade": {"gamma": 1.08}},
+    {"src": "dji_export_20261213_172104_1797220331815_editor.mp4", "in": 53.0, "start": 31.9, "end": 39.6, "grade": {"gamma": 1.05}},
+    {"src": "dji_export_20261213_172942_1797220207092_editor.mp4", "in": 54.2, "start": 39.0, "end": 44.8,
+     "from": [1404, 540, 608], "to": [1418, 528, 584], "grade": {"gamma": 1.08}},
+    {"src": "dji_export_20261214_114832_1797220112293_editor.jpg", "start": 44.2, "end": 53.5,
+     "from": [1820, 1080, 1215], "to": [1830, 1133, 1100], "grade": {"gain": 1.06, "sat": 1.0}}
+  ],
+  "_cards": "Teks dalam {kurungan} diwarnakan emas. \\u00a0 = jarak tidak putus (perkataan kekal sebaris).",
+  "cards": [
+    {"start": 0.5, "end": 6.9, "y": 1235, "stagger": 0.16, "blocks": [
+      {"divider": 220, "gap_after": 26},
+      {"text": "{Jasamu Dikenang,}", "font": "script", "size": 128, "max_width": 860, "gap_after": 4},
+      {"text": "Puan Sarifah Hj\u00a0Bidin", "font": "serif", "weight": 700, "size": 84, "max_width": 860}
+    ]},
+    {"start": 7.6, "end": 15.1, "y": 1260, "blocks": [
+      {"text": "Saya menghargai segala {jasa dan bakti} Puan sepanjang memimpin {Wanita Warisan Keningau.}",
+       "font": "sans", "weight": 500, "gold_weight": 700, "size": 54}
+    ]},
+    {"start": 15.7, "end": 23.6, "y": 1260, "blocks": [
+      {"text": "Terima kasih atas {masa, tenaga dan kasih} yang Puan curahkan kepada {rakan seperjuangan} selama ini.",
+       "font": "sans", "weight": 500, "gold_weight": 700, "size": 54}
+    ]},
+    {"start": 24.2, "end": 32.0, "y": 1260, "blocks": [
+      {"text": "Saya doakan semoga Allah\u00a0SWT mengurniakan Puan {kesembuhan, kekuatan dan kesihatan} yang baik.",
+       "font": "sans", "weight": 500, "gold_weight": 700, "size": 54}
+    ]},
+    {"start": 32.6, "end": 39.1, "y": 1260, "blocks": [
+      {"text": "Semoga setiap hari membawa sedikit {kelegaan} dan {semangat baharu} buat Puan.",
+       "font": "sans", "weight": 500, "gold_weight": 700, "size": 54}
+    ]},
+    {"start": 39.7, "end": 44.4, "y": 1250, "stagger": 0.12, "blocks": [
+      {"text": "Doa saya sentiasa {mengiringi Puan.}", "font": "serif_italic", "weight": 500, "size": 84,
+       "max_width": 820}
+    ]},
+    {"start": 45.0, "end": 999, "y": 1240, "stagger": 0.11, "blocks": [
+      {"text": "Ikhlas daripada,", "font": "serif_italic", "weight": 400, "size": 52, "gap_after": 22},
+      {"text": "{Datuk Mohd Azis Bin Hj\u00a0Jamman}", "font": "serif", "weight": 700, "size": 70, "max_width": 860,
+       "gap_after": 30},
+      {"divider": 160, "gap_after": 30},
+      {"text": "Naib Presiden Parti Warisan", "font": "sans", "weight": 600, "size": 42, "tracking": 2.5}
+    ]}
+  ]
+}
