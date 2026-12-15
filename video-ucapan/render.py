@@ -3,14 +3,17 @@
 
 Latar : klip video (potong + crop) dan foto (gerakan Ken Burns sub-piksel), larut silang 0.6 s,
         gred warna lembut, vignette dan gradien gelap di bahagian bawah supaya teks mudah dibaca.
+Privasi: kawasan 'blur' per syot (poligon tetap, keyframe atau dijejak) dikaburkan sebelum crop.
 Teks  : kad beranimasi perkataan demi perkataan (fade + naik), bayang lembut, frasa {emas}.
 Output: H.264 High 8-bit 4:2:0 BT.709 (dither dari 16-bit), AAC 192k, +faststart.
 
 usage:
   render.py STORYBOARD.json SRC_DIR FONT_DIR MUSIC.wav OUT.mp4
   render.py STORYBOARD.json SRC_DIR FONT_DIR --preview 3,12.5,40 OUT_PREFIX   # PNG untuk semakan
+  render.py STORYBOARD.json SRC_DIR FONT_DIR --preview 20,36 OUT_PREFIX --show-blur  # + sempadan kabur
 """
 import argparse
+import bisect
 import json
 import math
 import os
@@ -50,6 +53,76 @@ def smoothstep(e0, e1, x):
     return t * t * (3 - 2 * t)
 
 
+# ------------------------------------------------------------------ privacy blur
+SHOW_BLUR = False                  # --show-blur: outline the blur polygons in previews
+
+
+def gauss(a, sigma):
+    """Gaussian blur (float32, axes 0 and 1) through the FFT, zero-padded so nothing wraps around."""
+    pad = int(3 * sigma) + 2
+    h, w = a.shape[:2]
+    hp, wp = h + 2 * pad, w + 2 * pad
+    big = np.zeros((hp, wp) + a.shape[2:], np.float32)
+    big[pad:pad + h, pad:pad + w] = a
+    g = np.exp(-2 * (np.pi * sigma) ** 2 * (np.fft.fftfreq(hp)[:, None] ** 2 + np.fft.rfftfreq(wp)[None, :] ** 2))
+    if a.ndim == 3:
+        g = g[..., None]
+    out = np.fft.irfft2(np.fft.rfft2(big, axes=(0, 1)) * g, s=(hp, wp), axes=(0, 1))
+    return out[pad:pad + h, pad:pad + w].astype(np.float32)
+
+
+def at_time(keys, t):
+    """keys: [[t, value], ...] (value: number or nested number list) -> value at t, linear in between,
+    held before the first and after the last key."""
+    ts = [k[0] for k in keys]
+    if t <= ts[0]:
+        return np.asarray(keys[0][1], np.float64)
+    if t >= ts[-1]:
+        return np.asarray(keys[-1][1], np.float64)
+    i = bisect.bisect_right(ts, t)
+    u = (t - ts[i - 1]) / (ts[i] - ts[i - 1])
+    return np.asarray(keys[i - 1][1], np.float64) * (1 - u) + np.asarray(keys[i][1], np.float64) * u
+
+
+def region_poly(region, t):
+    """Polygon of a blur region at source time t: fixed 'poly' or keyframed 'keys' ([[t, poly], ...], same
+    vertex count), plus an optional camera-motion 'track' ([[t, dx, dy], ...]) added on top."""
+    poly = np.asarray(region["poly"], np.float64) if "poly" in region else at_time(region["keys"], t)
+    if "track" in region:
+        poly = poly + at_time([[k[0], k[1:]] for k in region["track"]], t)
+    return poly.tolist()
+
+
+def apply_blur(img, regions, t=0.0):
+    """Privacy blur. Each polygon is replaced by a Gaussian blur of what lies inside it (normalised
+    convolution: pixels outside never smear in, so a face next to the polygon stays clean), blended
+    in with a soft edge. img: HxWx3 uint8 in source pixels; returns a new array (the input is untouched)."""
+    out = img.copy()
+    for r in regions:
+        pts = region_poly(r, t)
+        sigma, feather = float(r.get("sigma", 20)), float(r.get("feather", 3))
+        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        m = int(3 * max(sigma, feather)) + 2
+        x0, y0 = max(int(min(xs)) - m, 0), max(int(min(ys)) - m, 0)
+        x1, y1 = min(int(max(xs)) + m + 1, img.shape[1]), min(int(max(ys)) + m + 1, img.shape[0])
+        if x0 >= x1 or y0 >= y1:
+            continue
+        s = 4                         # supersampled mask: smooth edges that move by fractions of a pixel
+        mk = Image.new("L", ((x1 - x0) * s, (y1 - y0) * s), 0)
+        ImageDraw.Draw(mk).polygon([((x - x0) * s, (y - y0) * s) for x, y in pts], fill=255)
+        hard = np.asarray(mk.resize((x1 - x0, y1 - y0), Image.Resampling.BOX), np.float32) / 255
+        patch = out[y0:y1, x0:x1].astype(np.float32)
+        blurred = gauss(patch * hard[..., None], sigma) / np.maximum(gauss(hard, sigma), 1e-3)[..., None]
+        alpha = (np.clip(gauss(hard, feather), 0, 1) if feather > 0 else hard)[..., None]
+        res = patch + (blurred - patch) * alpha
+        out[y0:y1, x0:x1] = np.clip(res + 0.5, 0, 255).astype(np.uint8)
+        if SHOW_BLUR:
+            dbg = Image.fromarray(out)
+            ImageDraw.Draw(dbg).line([tuple(p) for p in pts] + [tuple(pts[0])], fill=(255, 0, 0), width=2)
+            out = np.array(dbg)
+    return out
+
+
 # ------------------------------------------------------------------ background shots
 class Shot:
     def __init__(self, spec, src_dir):
@@ -59,6 +132,7 @@ class Shot:
         g = spec.get("grade", {})
         self.gain, self.gamma, self.sat = g.get("gain", 1.0), g.get("gamma", 1.0), g.get("sat", 1.0)
         self.kb = (spec["from"], spec["to"]) if "from" in spec else None
+        self.blur = spec.get("blur", [])  # privacy regions, in source pixels (see apply_blur)
 
     def box(self, t):
         """Source rectangle (x0, y0, x1, y1) for the Ken Burns move at timeline time t."""
@@ -88,6 +162,8 @@ class PhotoShot(Shot):
     def __init__(self, spec, src_dir):
         super().__init__(spec, src_dir)
         self.img = Image.open(self.path).convert("RGB")
+        if self.blur:                     # a still: blur once, at full resolution
+            self.img = Image.fromarray(apply_blur(np.asarray(self.img), self.blur))
         self.src_size = self.img.size
 
     def frame(self, t):
@@ -134,6 +210,8 @@ class VideoShot(Shot):
             self.last = np.frombuffer(buf, np.uint8).reshape(self.sh, self.sw, 3)
             self.next_idx += 1
         fr = self.last
+        if self.blur:                     # keyframes are in source time
+            fr = apply_blur(fr, self.blur, self.src_in + idx / FPS)
         if self.kb:
             box = self.box(t)
             im = Image.fromarray(fr).resize((W, H), Image.Resampling.LANCZOS, box=box)
@@ -448,7 +526,13 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--preview", help="comma-separated times (s): write PNGs OUT_PREFIX_<t>.png instead of a video")
     ap.add_argument("--crf", default="18")
+    ap.add_argument("--show-blur", action="store_true", help="outline blur regions in red (previews only)")
     a = ap.parse_args()
+    global SHOW_BLUR
+    if a.show_blur:
+        if not a.preview:
+            raise SystemExit("--show-blur hanya untuk --preview")
+        SHOW_BLUR = True
     sb = json.load(open(a.storyboard, encoding="utf-8"))
     tl = Timeline(sb, a.src_dir, a.font_dir)
 

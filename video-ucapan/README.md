@@ -11,7 +11,7 @@ lesen **SIL Open Font License** (Playfair Display, Montserrat, Great Vibes).
 
 | Fail | Fungsi |
 |---|---|
-| `storyboard.json` | Susunan syot (klip/foto, masa, crop, gerakan kamera, gred warna) dan kad teks |
+| `storyboard.json` | Susunan syot (klip/foto, masa, crop, gerakan kamera, gred warna, kawasan kabur) dan kad teks |
 | `render.py` | Enjin render: latar + larut silang + gred + teks beranimasi → MP4 |
 | `music.py` | Muzik latar piano lembut (D major, 70 BPM), disintesis dengan NumPy |
 | `fetch_fonts.sh` | Muat turun fon OFL dari repo rasmi `google/fonts` |
@@ -40,10 +40,34 @@ Google Drive yang dimuat turun.
   Klip mendatar (1920×1080) **wajib** ada `from`/`to` supaya dipotong ke 9:16.
 - **Gred**: `grade: {gain, gamma, sat}` per syot (contoh `gamma: 1.08` = midtone lebih pekat).
 - **Kad teks**: `start`/`end`, `y` (kedudukan tengah blok), `stagger` (sela antara perkataan).
-  Teks dalam `{kurungan}` diwarnakan **emas**; ` ` = jarak tidak putus (contoh `Allah SWT`).
+  Teks dalam `{kurungan}` diwarnakan **emas**; `\u00a0` = jarak tidak putus (contoh `Allah\u00a0SWT`).
   Baris dibalut automatik supaya panjang baris seimbang.
 - **Fon**: `serif` (Playfair Display), `serif_italic`, `sans` (Montserrat), `script` (Great Vibes);
   `weight` 100–900 untuk fon berubah (variable font).
+
+## Mengaburkan kawasan (privasi)
+
+Setiap syot boleh ada senarai `blur`: kawasan yang dikaburkan **sebelum** crop, dalam piksel sumber
+(contoh: kain di ampaian, nombor plat, dokumen).
+
+- `poly`: poligon tetap `[[x, y], ...]`, sesuai untuk foto.
+- `track`: `[[masa, dx, dy], ...]`, gerakan kamera yang dijejak, ditambah pada poligon. Untuk klip video,
+  `masa` ialah saat dalam klip **asal** (bukan masa dalam video siap), jadi `in`/`start` boleh diubah tanpa
+  mengubah data kabur.
+- `keys`: `[[masa, poligon], ...]` jika bentuk perlu berubah, contohnya mengikut garis rambut orang yang
+  bergerak di hadapan kawasan itu. Bilangan bucu mesti sama dalam setiap key; nilai di antara key
+  diinterpolasi secara linear.
+- `sigma`: kekuatan kabur dalam piksel sumber. Kira-kira 25 px selepas diskala ke lebar 1080 sudah cukup
+  untuk menyembunyikan butiran (klip 1920×1080 yang di-crop 608 px lebar: `13.5`; foto 4K: `27`).
+- `feather`: kelembutan tepi (piksel sumber). Kecilkan (2–3) jika sempadan rapat dengan wajah atau rambut.
+
+Kabur menggunakan *normalised convolution*: hanya piksel di dalam poligon dipuratakan, jadi warna wajah atau
+rambut di sebelahnya tidak tercalit masuk ke kawasan kabur. Semak sempadan sebelum render penuh:
+
+```bash
+python3 video-ucapan/render.py video-ucapan/storyboard.json FOLDER_SUMBER work/fonts \
+        --preview 20,28,36 work/prev/b --show-blur        # garis merah = sempadan poligon
+```
 
 ## Output
 
