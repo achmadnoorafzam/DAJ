@@ -515,8 +515,18 @@ def whisper_outputs(path_base, segs, voiced, det, enh, start_clock, src):
     if not ev:
         log("tiada bisikan dikesan - fail bisikan tidak dihasilkan")
         return []
-    sel = [i for i, s in enumerate(segs)
-           if any(s["end"] > t0 - WH_CTX and s["start"] < t1 + WH_CTX for t0, t1, *_ in ev)]
+    win = []  # tetingkap +-WH_CTX sekitar bisikan, dicantum jika jaraknya < WH_CTX
+    for t0, t1, *_ in ev:
+        if win and t0 - WH_CTX - win[-1][1] < WH_CTX:
+            win[-1][1] = t1 + WH_CTX
+        else:
+            win.append([t0 - WH_CTX, t1 + WH_CTX])
+    sel = [i for i, s in enumerate(segs) if any(s["end"] > w0 and s["start"] < w1 for w0, w1 in win)]
+    rng, r0 = [], sel[0]   # julat nombor segmen, cth. "2-48" atau "2-18, 30-48"
+    for i, j in zip(sel, sel[1:] + [None]):
+        if j != i + 1:
+            rng.append(f"{r0 + 1}" if r0 == i else f"{r0 + 1}-{i + 1}")
+            r0 = j
     hp = butter(2, 150, "highpass", fs=SR, output="sos")
     lp = butter(6, NARROW_LP, "lowpass", fs=SR, output="sos")
     pk = peaking_sos(2500, 4.0, 0.7)   # jalur kejelasan bisikan
@@ -544,7 +554,7 @@ def whisper_outputs(path_base, segs, voiced, det, enh, start_clock, src):
         f.write(f"Fail asal  : {os.path.basename(src)}\n")
         f.write(f"Bisikan    : {len(ev)} kejadian, {hms(ev[0][0])} - {hms(ev[-1][1])}\n")
         f.write(f"Fail audio : {os.path.basename(f_wav)} = {len(sel)} segmen suara dalam +-{WH_CTX:.0f} s dari\n"
-                f"             bisikan (segmen {sel[0] + 1}-{sel[-1] + 1} dalam senarai suara), disambung dengan\n"
+                f"             bisikan (segmen {', '.join(rng)} dalam senarai suara), disambung dengan\n"
                 "             jeda 0.8 s; setiap segmen diseragamkan dan bahagian perlahan dinaikkan.\n\n")
         hdr = f"{'No':>3}  {'Mula':>10} - {'Tamat':<10} {'Tempoh':>6}  {'Jam':8}  {'Dlm fail':8}  {'Segmen':>6}  p(asal/bersih)  Catatan segmen\n"
         f.write(hdr + "-" * (len(hdr) + 20) + "\n")
