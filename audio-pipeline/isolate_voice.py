@@ -498,7 +498,9 @@ def main():
                     f"{r['jam_anggaran']:8}  {r['mula_ringkas']:8}  {r['keyakinan']:9}  {r['jenis']}{note}\n")
         f.write("\nKeyakinan: tinggi = pengesan sangat pasti ada suara manusia; sederhana = mungkin;\n"
                 "rendah = lemah/samar - sila dengar sendiri. Pengesan tidak boleh membezakan suara orang\n"
-                "di lokasi dengan suara dari TV/telefon/radio; lihat lajur catatan.\n")
+                "di lokasi dengan suara dari TV/telefon/radio; lihat lajur catatan.\n"
+                "Label 'Suara lelaki/perempuan/kanak-kanak' hanya anggaran lemah pengesan (dinamakan\n"
+                f"apabila kebarangkalian >= {LABEL_MIN}); ia tidak cukup untuk menentukan jantina penutur.\n")
     done = [f_full, f_short, f_txt, f_csv]
     if a.bisikan:
         done += whisper_outputs(os.path.join(a.outdir, base), segs, voiced, det, enh, start_clock, a.input)

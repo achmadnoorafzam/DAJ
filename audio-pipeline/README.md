@@ -140,7 +140,9 @@ Masa pemprosesan pada VPS/CPU 4 teras untuk rakaman 1 jam: MossFormer2 ≈ 18 mi
   tidak boleh dipulihkan — suara mungkin kedengaran "tersekat" walaupun bersih.
 - Jantina penutur **tidak** ditentukan: kelas *Male/Female speech* PANNs jarang aktif pada suara
   jauh/jalur sempit, anggaran nada (pitch) terganggu oleh muzik dan oleh jalur telefon yang membuang
-  frekuensi asas, dan bisikan tiada nada langsung.
+  frekuensi asas, dan bisikan tiada nada langsung. Label *Suara lelaki/perempuan/kanak-kanak* dalam
+  senarai hanya muncul apabila kebarangkalian >= `LABEL_MIN` (0.15) dan senarai menyatakan ia anggaran
+  lemah (contoh rakaman ujian: "lelaki" maksimum 0.25, ~4 s sahaja; "perempuan" tidak melebihi 0.06).
 - Transkripsi automatik (ASR) **tidak** dibuat: pada bisikan yang samar ia cenderung "mereka" perkataan.
 - Suara yang jauh lebih perlahan daripada hingar mungkin tidak dikesan. Segmen berkeyakinan
   *rendah* patut didengar sendiri sebelum membuat kesimpulan. Bunyi kucing boleh menyerupai suara
