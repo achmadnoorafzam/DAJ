@@ -55,6 +55,19 @@ Diukur pada rakaman perakam suara 1 jam (mono 48 kHz, IMA ADPCM):
    dekat. Jeda tanpa suara dalam segmen panjang tidak dikira, dan gandaan dihadkan supaya hingar baki
    dalam segmen (persentil-10) tidak melebihi −40 dBFS — segmen yang bising kekal lebih perlahan.
 7. **Kenyaringan** ITU-R BS.1770 → −16 LUFS, had puncak −2 dBFS; AAC 96 kbps.
+8. **Lebar jalur setiap segmen** diukur pada rakaman asal (tenaga di atas lantai hingar setempat
+   dalam jalur 0.3–1, 1–2.5, 2.5–4, 4–5.5, 5.5–8 kHz). Suara yang jelas pada 2.5–4 kHz tetapi tiada
+   langsung di atas 5.5 kHz ditanda **"jalur terhad ≤4 kHz"**: ciri audio telefon / pembesar suara kecil,
+   atau bunyi dari jauh / di sebalik dinding. Suara yang dekat dengan perakam biasanya berjalur
+   penuh (diuji: suara di awal rakaman +26 dB hingga 12 kHz; bunyi pintu/menaip +5…+30 dB di atas 4 kHz).
+9. **`--bisikan`** (pilihan): fail khas untuk bisikan. Bisikan = PANNs *Whispering* ≥ 0.03 (asal) atau
+   ≥ 0.05 (bersih). Semua segmen dalam ±60 s dari bisikan disambung; setiap segmen diseragamkan
+   penuh (tanpa had hingar baki), EQ 150 Hz–(4.5 kHz jika jalur terhad) dengan +4 dB pada 2.5 kHz,
+   kemudian **pemampatan ke atas** 8:1 (bahagian perlahan ditarik ke aras p95 − 2 dB, maks +30 dB;
+   bingkai yang hampir dengan lantai hingar tidak dinaikkan). Diuji: bisikan naik daripada median
+   −10 dB kepada −4 dB berbanding bahagian paling kuat, lantai hingar tidak berubah (−27.6 dB).
+   Bahagian di luar segmen kekal senyap — model pembersih boleh "mencipta" bunyi seakan bisikan
+   daripada hingar, jadi celah antara segmen tidak dikuatkan.
 
 ### Kenapa bukan DeepFilterNet3?
 
@@ -83,6 +96,7 @@ pip install -r audio-pipeline/requirements.txt
 python audio-pipeline/isolate_voice.py rakaman.WAV hasil/ --name rakaman
 #   --start auto                    jam mula dibaca dari nama fail "R20260101-203000..." (lalai)
 #   --start "2026-01-01 20:30:00"   atau tetapkan sendiri;  --start none untuk tiada lajur jam
+#   --bisikan                       hasilkan juga fail bisikan dikuatkan + senarai bisikan
 ```
 
 Langkah berat (MossFormer2, pengesanan) disimpan dalam `hasil/kerja/` — jika skrip dijalankan semula
@@ -97,7 +111,9 @@ Masa pemprosesan pada VPS/CPU 4 teras untuk rakaman 1 jam: MossFormer2 ≈ 18 mi
 | `NAMA_suara_sahaja.m4a` | Tempoh penuh, **garis masa sama** dengan rakaman asal; selain suara = senyap |
 | `NAMA_suara_ringkas.m4a` | Segmen suara sahaja disambung (jeda 0.8 s) — cepat untuk didengar |
 | `NAMA_senarai_suara.txt` | Senarai segmen: masa mula/tamat, tempoh, anggaran jam, kedudukan dalam versi ringkas, jenis bunyi, keyakinan, catatan |
-| `NAMA_senarai_suara.csv` | Sama, untuk Excel/Sheets (dengan kebarangkalian setiap pengesan) |
+| `NAMA_senarai_suara.csv` | Sama, untuk Excel/Sheets (dengan kebarangkalian setiap pengesan dan lajur `jalur`) |
+| `NAMA_bisikan_dikuatkan.m4a` | (`--bisikan`) Segmen sekitar bisikan, bahagian perlahan dikuatkan |
+| `NAMA_senarai_bisikan.txt` | (`--bisikan`) Setiap bisikan: masa asal, anggaran jam, kedudukan dalam fail bisikan |
 
 ## Parameter yang boleh dilaras (`isolate_voice.py`)
 
@@ -112,6 +128,8 @@ Masa pemprosesan pada VPS/CPU 4 teras untuk rakaman 1 jam: MossFormer2 ≈ 18 mi
 | `NONVERBAL_KEEP`, `QUIET_DB` | 0.30, −50 dBFS | Bahagian isyarat asal dalam segmen vokal bukan perkataan; hanya jika latar belakang lebih senyap daripada `QUIET_DB` |
 | `MAX_GAIN`, `TARGET_DB` | +40 dB, −16 dBFS | Had penguatan suara perlahan, aras sasaran segmen |
 | `FLOOR_MAX` | −40 dBFS | Had hingar baki dalam segmen selepas penguatan |
+| `WH_O`, `WH_E`, `WH_CTX` | 0.03, 0.05, 60 s | Ambang bisikan (asal, bersih) dan konteks fail bisikan |
+| `UP_THR`, `UP_RATIO`, `UP_MAX` | 2 dB, 8:1, +30 dB | Pemampatan ke atas dalam fail bisikan |
 | `TARGET_LUFS`, `PEAK_DB` | −16 LUFS, −2 dBFS | Kenyaringan akhir dan had puncak |
 
 ## Had & amaran
@@ -120,6 +138,10 @@ Masa pemprosesan pada VPS/CPU 4 teras untuk rakaman 1 jam: MossFormer2 ≈ 18 mi
   Segmen yang ada muzik/TV serentak ditanda dalam lajur *catatan*.
 - Frekuensi yang tiada dalam rakaman (contoh > 4 kHz apabila perakam di dalam poket/beg atau jauh)
   tidak boleh dipulihkan — suara mungkin kedengaran "tersekat" walaupun bersih.
+- Jantina penutur **tidak** ditentukan: kelas *Male/Female speech* PANNs jarang aktif pada suara
+  jauh/jalur sempit, anggaran nada (pitch) terganggu oleh muzik dan oleh jalur telefon yang membuang
+  frekuensi asas, dan bisikan tiada nada langsung.
+- Transkripsi automatik (ASR) **tidak** dibuat: pada bisikan yang samar ia cenderung "mereka" perkataan.
 - Suara yang jauh lebih perlahan daripada hingar mungkin tidak dikesan. Segmen berkeyakinan
   *rendah* patut didengar sendiri sebelum membuat kesimpulan. Bunyi kucing boleh menyerupai suara
   manusia (ditanda jika dikesan).

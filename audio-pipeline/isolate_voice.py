@@ -21,9 +21,14 @@ muzik di luar segmen suara) dibuang dan bahagian tanpa suara dijadikan senyap.
      hingga +40 dB, diukur pada bingkai bersuara sahaja, dan dihadkan supaya hingar baki
      dalam segmen tidak melebihi -40 dBFS
   7. kenyaringan BS.1770 -16 LUFS, had puncak -2 dBFS, AAC 96 kbps
-  8. senarai masa (txt + csv) dan versi "ringkas" (segmen suara sahaja, disambung)
+  8. senarai masa (txt + csv) dan versi "ringkas" (segmen suara sahaja, disambung); setiap segmen
+     diuji lebar jalurnya pada rakaman asal (jalur terhad <= 4 kHz = mungkin dari pembesar suara
+     telefon/TV atau dari jauh, bukan bercakap dekat perakam)
+  9. --bisikan: fail khas bisikan - segmen dalam +-60 s dari bisikan (PANNs "Whispering"),
+     diseragamkan penuh + pemampatan ke atas 8:1 supaya bisikan hampir sekuat suara biasa
 
 guna:  python isolate_voice.py INPUT OUTDIR [--name NAMA] [--start auto|"YYYY-mm-dd HH:MM:SS"|none]
+                              [--bisikan]
 """
 import argparse
 import csv
@@ -63,6 +68,14 @@ QUIET_DB = -50.0                # ... hanya jika latar belakang asal lebih senya
 TARGET_DB, MAX_GAIN, MIN_GAIN = -16.0, 40.0, -12.0   # persentil-95 RMS 50 ms bingkai bersuara
 FLOOR_MAX = -40.0               # had hingar baki (persentil-10) dalam segmen selepas gandaan
 TARGET_LUFS, PEAK_DB = -16.0, -2.0
+# ---- lebar jalur & pilihan --bisikan
+BANDS = [(300, 1000), (1000, 2500), (2500, 4000), (4000, 5500), (5500, 8000)]  # Hz
+WH_O, WH_E = 0.03, 0.05         # PANNs "Whispering" (asal, bersih): ambang menanda bisikan
+WH_CTX = 60.0                   # segmen dalam +-60 s dari bisikan dimasukkan ke fail bisikan
+WH_GAIN_MAX = 45.0              # had gandaan aras fail bisikan (tanpa had hingar baki)
+UP_THR, UP_RATIO, UP_MAX = 2.0, 8.0, 30.0  # pemampatan ke atas: bahagian perlahan ditarik ke
+                                # (p95 - 2 dB) dengan nisbah 8:1, maks +30 dB; hingar baki tidak
+NARROW_LP = 4500                # LPF fail bisikan untuk segmen berjalur terhad (buang desis sahaja)
 
 
 def log(msg):
@@ -134,6 +147,122 @@ def peak_limit(y, ceiling_db, attack=0.005):
     g = minimum_filter1d(need, size=2 * w + 1)
     g = uniform_filter1d(g, size=w)  # licin; masih <= keperluan kerana tetingkap min 2x lebih lebar
     return (y * g).astype(np.float32)
+
+
+def finalize(y):
+    """Kenyaringan -> TARGET_LUFS + had puncak (penghad kurangkan kenyaringan -> ulang)."""
+    lufs0 = lufs = loudness_lufs(y)
+    for _ in range(4):
+        y = peak_limit(y * np.float32(10 ** ((TARGET_LUFS - lufs) / 20)), PEAK_DB)
+        lufs = loudness_lufs(y)
+        if abs(lufs - TARGET_LUFS) < 0.3:
+            break
+    return y, lufs0, lufs
+
+
+FR = int(0.05 * SR)  # bingkai aras 50 ms
+
+
+def frame_db(sig):
+    """RMS setiap 50 ms (dB)."""
+    m = len(sig) // FR
+    if m == 0:
+        return np.array([20 * np.log10(np.sqrt(np.mean(sig.astype(np.float64) ** 2)) + 1e-9)])
+    return 20 * np.log10(np.sqrt((sig[:m * FR].astype(np.float64).reshape(m, FR) ** 2).mean(1)) + 1e-9)
+
+
+# ----------------------------------------------------------------------------- lebar jalur
+def band_db(x):
+    """Kuasa purata setiap jalur BANDS (dB), bingkai 10 ms, dilicinkan 50 ms."""
+    nfft, hop = 1024, SR // FPS
+    m = (len(x) - nfft) // hop + 1
+    if m < 1:
+        return np.zeros((0, len(BANDS)), np.float32)
+    win = np.hanning(nfft).astype(np.float32)
+    freqs = np.fft.rfftfreq(nfft, 1 / SR)
+    sel = [(freqs >= lo) & (freqs < hi) for lo, hi in BANDS]
+    out = np.empty((m, len(BANDS)), np.float32)
+    for c0 in range(0, m, 2048):
+        c1 = min(m, c0 + 2048)
+        S = np.abs(np.fft.rfft(x[np.arange(nfft)[None, :] + hop * np.arange(c0, c1)[:, None]] * win, axis=1)) ** 2
+        out[c0:c1] = np.stack([10 * np.log10(S[:, b].mean(1) + 1e-14) for b in sel], 1)
+    return uniform_filter1d(out, 5, axis=0)
+
+
+def narrowband(x, a, b):
+    """Adakah bunyi segmen [a, b] pada rakaman ASAL terhad <= ~4 kHz?
+    True  = tenaga jelas pada 2.5-4 kHz tetapi tiada di atas 5.5 kHz (ciri audio telefon / pembesar
+            suara kecil / bunyi dari jauh atau di sebalik dinding);
+    False = jalur penuh (biasa bagi suara dekat perakam);  None = tidak dapat dipastikan."""
+    c0, c1 = max(0, int((a - 20) * SR)), min(len(x), int((b + 20) * SR))
+    P = band_db(x[c0:c1])
+    s0, s1 = int((a * SR - c0) * FPS // SR), int((b * SR - c0) * FPS // SR)
+    if len(P) < 100 or s1 - s0 < 10:
+        return None
+    e = P[s0:s1] - np.percentile(P, 20, axis=0)        # lebihan atas lantai hingar setempat
+    act = np.maximum(e[:, 1], e[:, 2]) > 6
+    if act.sum() < 10:
+        return None
+    v = 10 * np.log10(np.mean(10 ** (e[act] / 10), 0))
+    if v[2] < 5:
+        return None
+    return bool(v[4] <= 1.5 and v[2] - max(v[3], v[4]) >= 4)
+
+
+# ----------------------------------------------------------------------------- bisikan
+def peaking_sos(f0, gain_db, q):
+    """Penapis puncak (RBJ) sebagai satu baris sos."""
+    A, w = 10 ** (gain_db / 40), 2 * np.pi * f0 / SR
+    al = np.sin(w) / (2 * q)
+    b = np.array([1 + al * A, -2 * np.cos(w), 1 - al * A])
+    a = np.array([1 + al / A, -2 * np.cos(w), 1 - al / A])
+    return np.r_[b / a[0], a / a[0]][None, :]
+
+
+def upward_compress(seg, i0, voiced):
+    """Naikkan bahagian perlahan (bisikan) ke arah aras suara terkuat segmen. Bingkai 30 ms / 10 ms;
+    bingkai yang hampir dengan lantai hingar baki tidak dinaikkan (get 4-12 dB di atas lantai)."""
+    hop, win = SR // FPS, 3 * SR // FPS
+    n = len(seg)
+    nf = max(1, (n - win) // hop + 1)
+    idx = np.minimum(np.arange(win)[None, :] + hop * np.arange(nf)[:, None], n - 1)
+    L = 10 * np.log10((seg[idx].astype(np.float64) ** 2).mean(1) + 1e-12)
+    act = voiced[np.minimum((i0 + np.arange(nf) * hop + win // 2) * FPS // SR, len(voiced) - 1)]
+    floor = np.percentile(L, 10)
+    thr = np.percentile(L[act] if act.sum() >= 10 else L, 95) - UP_THR
+    G = np.minimum(np.clip(thr - L, 0, None) * (1 - 1 / UP_RATIO), UP_MAX)
+    G *= np.clip((L - floor - 4.0) / 8.0, 0, 1)
+    G = uniform_filter1d(minimum_filter1d(G, 3), 6)   # turun cepat sebelum bunyi kuat, licin 60 ms
+    g = np.interp(np.arange(n), np.arange(nf) * hop + win / 2, G)
+    return (seg * 10 ** (g / 20)).astype(np.float32)
+
+
+def fade_env(n):
+    """Sampul get: naik 60 ms, turun 150 ms (kosinus)."""
+    g = np.ones(n, np.float32)
+    k_in, k_out = min(int(0.06 * SR), n // 2), min(int(0.15 * SR), n // 2)
+    if k_in:
+        g[:k_in] = 0.5 - 0.5 * np.cos(np.linspace(0, np.pi, k_in))
+    if k_out:
+        g[-k_out:] = np.minimum(g[-k_out:], 0.5 + 0.5 * np.cos(np.linspace(0, np.pi, k_out)))
+    return g
+
+
+def find_whispers(det):
+    """Kejadian bisikan (PANNs Whispering) - dicantum jika jarak < 1 s, minimum 0.2 s."""
+    k = vm.VOCAL_LABELS_MS.index("Bisikan")
+    po, pe = det["sed_orig"], det["sed_enh"]
+    n = min(len(po), len(pe))
+    w = (po[:n, k] >= WH_O) | (pe[:n, k] >= WH_E)
+    d = np.diff(np.r_[0, w.astype(np.int8), 0])
+    ev = []
+    for s, e in zip(np.where(d == 1)[0], np.where(d == -1)[0]):
+        if ev and s - ev[-1][1] < FPS:
+            ev[-1][1] = e
+        else:
+            ev.append([s, e])
+    return [(s / FPS, e / FPS, float(po[s:e, k].max()), float(pe[s:e, k].max()))
+            for s, e in ev if e - s >= 0.2 * FPS]
 
 
 # ----------------------------------------------------------------------------- detection -> segments
@@ -224,6 +353,8 @@ def main():
                     help='jam mula rakaman: "auto" (dari nama fail RYYYYMMDD-HHMMSS), '
                          '"YYYY-mm-dd HH:MM:SS", atau "none"')
     ap.add_argument("--work", help="folder kerja/cache (lalai: OUTDIR/kerja)")
+    ap.add_argument("--bisikan", action="store_true",
+                    help="hasilkan juga NAMA_bisikan_dikuatkan.m4a + NAMA_senarai_bisikan.txt")
     a = ap.parse_args()
 
     base = a.name or re.sub(r"\s+", "_", os.path.splitext(os.path.basename(a.input))[0]).strip("_")
@@ -263,6 +394,13 @@ def main():
     segs, voiced, rejected = find_segments(det, dur)
     tot = sum(s["end"] - s["start"] for s in segs)
     log(f"{len(segs)} segmen suara, jumlah {hms(tot)} ({rejected} calon ditolak sebagai suara palsu)")
+    for s in segs:  # lebar jalur pada rakaman asal: petunjuk sumber suara
+        s["narrow"] = narrowband(x, s["start"], s["end"])
+        if s["narrow"]:
+            s["notes"] = "; ".join(filter(None, [s["notes"], "jalur terhad <=4 kHz - mungkin dari "
+                                                 "pembesar suara telefon/TV atau dari jauh"]))
+    log(f"jalur terhad <= 4 kHz: {sum(1 for s in segs if s['narrow'])} segmen, "
+        f"jalur penuh: {sum(1 for s in segs if s['narrow'] is False)} segmen")
 
     # ---- get + campuran + EQ
     eq = np.vstack([butter(2, 80, "highpass", fs=SR, output="sos"),
@@ -270,15 +408,6 @@ def main():
     clean = sosfiltfilt(eq, enh).astype(np.float32)
     raw = sosfiltfilt(eq, x_hp).astype(np.float32)
     y = np.zeros_like(clean)
-    fi, fo = int(0.06 * SR), int(0.15 * SR)
-    fr = int(0.05 * SR)
-
-    def frame_db(sig):  # RMS setiap 50 ms (dB)
-        m = len(sig) // fr
-        if m == 0:
-            return np.array([20 * np.log10(np.sqrt(np.mean(sig.astype(np.float64) ** 2)) + 1e-9)])
-        return 20 * np.log10(np.sqrt((sig[:m * fr].astype(np.float64).reshape(m, fr) ** 2).mean(1)) + 1e-9)
-
     for s in segs:
         i0, i1 = int(s["start"] * SR), min(len(y), int(s["end"] * SR))
         seg = clean[i0:i1]
@@ -287,40 +416,30 @@ def main():
             bg = np.percentile(frame_db(raw[max(0, i0 - 5 * SR):min(len(raw), i1 + 5 * SR)]), 20)
             if bg < QUIET_DB:
                 seg = seg + NONVERBAL_KEEP * (raw[i0:i1] - seg)
-        g = np.ones(i1 - i0, np.float32)
-        k_in, k_out = min(fi, len(g) // 2), min(fo, len(g) // 2)
-        if k_in:
-            g[:k_in] = 0.5 - 0.5 * np.cos(np.linspace(0, np.pi, k_in))
-        if k_out:
-            g[-k_out:] = np.minimum(g[-k_out:], 0.5 + 0.5 * np.cos(np.linspace(0, np.pi, k_out)))
+        g = fade_env(i1 - i0)
         # ---- aras: blok ~4 s, persentil-95 RMS 50 ms bingkai BERSUARA -> TARGET_DB, gandaan
         #      diinterpolasi linear. Persentil tinggi: bunyi pendek seperti "emmm" tidak membuat
         #      hingar dikuatkan berlebihan; bingkai bersuara sahaja: jeda dalam segmen panjang tidak
         #      dikuatkan seperti suara; FLOOR_MAX: segmen yang bising tidak menjadi hingar yang kuat.
         db = frame_db(seg)
-        fc = (i0 + np.arange(len(db)) * fr + fr // 2) * FPS // SR
+        fc = (i0 + np.arange(len(db)) * FR + FR // 2) * FPS // SR
         act = voiced[np.minimum(fc, len(voiced) - 1)]
         gmax = max(MIN_GAIN, min(MAX_GAIN, FLOOR_MAX - np.percentile(db, 10)))
         lvl_seg = np.percentile(db[act] if act.sum() >= 4 else db, 95)
-        nb = max(1, int(round(len(db) * fr / (4 * SR))))
+        nb = max(1, int(round(len(db) * FR / (4 * SR))))
         edges = np.linspace(0, len(db), nb + 1).astype(int)
         cen, gains = [], []
         for b0, b1 in zip(edges[:-1], edges[1:]):
             sel = act[b0:b1]
             lvl = np.percentile(db[b0:b1][sel], 95) if sel.sum() >= 6 else lvl_seg
             gains.append(np.clip(TARGET_DB - lvl, MIN_GAIN, gmax))
-            cen.append((b0 + b1) / 2 * fr)
+            cen.append((b0 + b1) / 2 * FR)
         gdb = np.interp(np.arange(len(seg)), cen, gains)
         s["gain_db"] = float(np.mean(gains))
         y[i0:i1] = seg * g * (10 ** (gdb / 20)).astype(np.float32)
 
     # ---- kenyaringan akhir + had puncak
-    lufs0 = lufs = loudness_lufs(y)
-    for _ in range(4):  # penghad mengurangkan kenyaringan sedikit -> ulang hingga hampir sasaran
-        y = peak_limit(y * np.float32(10 ** ((TARGET_LUFS - lufs) / 20)), PEAK_DB)
-        lufs = loudness_lufs(y)
-        if abs(lufs - TARGET_LUFS) < 0.3:
-            break
+    y, lufs0, lufs = finalize(y)
     log(f"kenyaringan {lufs0:.1f} -> {lufs:.1f} LUFS, puncak {20*np.log10(np.abs(y).max()+1e-12):.1f} dBFS")
 
     os.makedirs(a.outdir, exist_ok=True)
@@ -355,7 +474,9 @@ def main():
             "keyakinan": s["conf"], "disahkan_asal": "ya" if s["orig"] else "tidak",
             "p_ucapan": round(s["speech"], 2),
             "p_vokal_lain": round(s["nonverbal"], 2), "p_vad": round(s["vad"], 2),
-            "gandaan_db": round(s["gain_db"], 1), "catatan": s["notes"],
+            "gandaan_db": round(s["gain_db"], 1),
+            "jalur": {True: "terhad<=4kHz", False: "penuh", None: ""}[s["narrow"]],
+            "catatan": s["notes"],
         })
     with open(f_csv, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()) if rows else ["no"])
@@ -378,7 +499,66 @@ def main():
         f.write("\nKeyakinan: tinggi = pengesan sangat pasti ada suara manusia; sederhana = mungkin;\n"
                 "rendah = lemah/samar - sila dengar sendiri. Pengesan tidak boleh membezakan suara orang\n"
                 "di lokasi dengan suara dari TV/telefon/radio; lihat lajur catatan.\n")
-    log("siap: " + ", ".join(os.path.basename(p) for p in (f_full, f_short, f_txt, f_csv)))
+    done = [f_full, f_short, f_txt, f_csv]
+    if a.bisikan:
+        done += whisper_outputs(os.path.join(a.outdir, base), segs, voiced, det, enh, start_clock, a.input)
+    log("siap: " + ", ".join(os.path.basename(p) for p in done))
+
+
+def whisper_outputs(path_base, segs, voiced, det, enh, start_clock, src):
+    """Fail bisikan: segmen dalam +-WH_CTX s dari bisikan, aras penuh + pemampatan ke atas."""
+    ev = []
+    for t0, t1, p_o, p_e in find_whispers(det):
+        k = next((i for i, s in enumerate(segs) if t0 < s["end"] and t1 > s["start"]), None)
+        if k is not None:  # hanya bisikan dalam segmen yang diterima
+            ev.append((t0, t1, p_o, p_e, k))
+    if not ev:
+        log("tiada bisikan dikesan - fail bisikan tidak dihasilkan")
+        return []
+    sel = [i for i, s in enumerate(segs)
+           if any(s["end"] > t0 - WH_CTX and s["start"] < t1 + WH_CTX for t0, t1, *_ in ev)]
+    hp = butter(2, 150, "highpass", fs=SR, output="sos")
+    lp = butter(6, NARROW_LP, "lowpass", fs=SR, output="sos")
+    pk = peaking_sos(2500, 4.0, 0.7)   # jalur kejelasan bisikan
+    gap = np.zeros(int(0.8 * SR), np.float32)
+    parts, pos, where = [], 0.0, {}
+    for i in sel:
+        s = segs[i]
+        i0, i1 = int(s["start"] * SR), min(len(enh), int(s["end"] * SR))
+        eq = np.vstack([hp, pk] + ([lp] if s["narrow"] else []))
+        seg = sosfiltfilt(eq, enh[i0:i1].astype(np.float64)).astype(np.float32)
+        db = frame_db(seg)  # aras penuh: persentil-95 bingkai bersuara -> TARGET_DB (tanpa FLOOR_MAX)
+        act = voiced[np.minimum((i0 + np.arange(len(db)) * FR + FR // 2) * FPS // SR, len(voiced) - 1)]
+        lvl = np.percentile(db[act] if act.sum() >= 4 else db, 95)
+        seg = seg * np.float32(10 ** (np.clip(TARGET_DB - lvl, MIN_GAIN, WH_GAIN_MAX) / 20))
+        seg = upward_compress(seg, i0, voiced) * fade_env(len(seg))
+        where[i] = pos
+        parts += [seg, gap]
+        pos += (len(seg) + len(gap)) / SR
+    z, _, lufs = finalize(np.concatenate(parts))
+    f_wav, f_txt = path_base + "_bisikan_dikuatkan.m4a", path_base + "_senarai_bisikan.txt"
+    log(f"tulis {f_wav} ({len(sel)} segmen, {hms(len(z) / SR)}, {lufs:.1f} LUFS)")
+    encode(z, f_wav, "Bisikan dikuatkan")
+    with open(f_txt, "w", encoding="utf-8") as f:
+        f.write("SENARAI BISIKAN YANG DIKESAN\n")
+        f.write(f"Fail asal  : {os.path.basename(src)}\n")
+        f.write(f"Bisikan    : {len(ev)} kejadian, {hms(ev[0][0])} - {hms(ev[-1][1])}\n")
+        f.write(f"Fail audio : {os.path.basename(f_wav)} = {len(sel)} segmen suara dalam +-{WH_CTX:.0f} s dari\n"
+                f"             bisikan (segmen {sel[0] + 1}-{sel[-1] + 1} dalam senarai suara), disambung dengan\n"
+                "             jeda 0.8 s; setiap segmen diseragamkan dan bahagian perlahan dinaikkan.\n\n")
+        hdr = f"{'No':>3}  {'Mula':>10} - {'Tamat':<10} {'Tempoh':>6}  {'Jam':8}  {'Dlm fail':8}  {'Segmen':>6}  p(asal/bersih)  Catatan segmen\n"
+        f.write(hdr + "-" * (len(hdr) + 20) + "\n")
+        for j, (t0, t1, p_o, p_e, k) in enumerate(ev, 1):
+            s = segs[k]
+            clock = (start_clock + dt.timedelta(seconds=t0)).strftime("%H:%M:%S") if start_clock else ""
+            f.write(f"{j:>3}  {hms(t0, True):>10} - {hms(t1, True):<10} {t1 - t0:5.1f}s  {clock:8}  "
+                    f"{hms(where[k] + max(0.0, t0 - s['start'])):8}  {k + 1:>6}  {p_o:4.2f} / {p_e:4.2f}     "
+                    f"{s['notes']}\n")
+        f.write("\nBisikan dikesan oleh PANNs (kelas AudioSet 'Whispering'); kebarangkalian rendah adalah biasa\n"
+                "bagi bisikan. Pengesan TIDAK dapat mengenal pasti siapa yang berbisik atau jantinanya (bisikan\n"
+                "tiada nada suara). Bahagian perlahan dikuatkan - hingar dalam segmen turut menjadi lebih jelas.\n"
+                "Dengar sendiri sebelum membuat kesimpulan.\n")
+    return [f_wav, f_txt]
 
 
 if __name__ == "__main__":
