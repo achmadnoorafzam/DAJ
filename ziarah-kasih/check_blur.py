@@ -39,6 +39,10 @@ from detect_faces import SCRFD  # noqa: E402
 DET_W = 720
 MIN_COVER = 0.9
 ORDER = ("ok", "kabur", "BOCOR", "?")
+# Keutamaan semasa larut silang (dua segmen aktif): padanan trek "ok" menang, kemudian kabur,
+# BOCOR, ?. Muka daripada segmen tanpa data kaburan / foto tidak dapat disahkan dengan trek,
+# jadi ia paling rendah supaya tidak menyembunyikan kebocoran segmen yang satu lagi.
+P_UNVERIFIED = 9
 
 
 def blurred_ids(labels):
@@ -175,11 +179,11 @@ def main():
                 elif any(in_ellipse(px, py, e) for e in s["ell"]):
                     labs.append(("BOCOR", f"foto s{i} liputan {cov:.0%}"))
                 else:  # satu contoh bagi setiap kedudukan dalam foto
-                    labs.append(("ok", f"foto s{i} @{int(px) // 150},{int(py) // 150}"))
+                    labs.append(("ok", f"foto s{i} @{int(px) // 150},{int(py) // 150}", P_UNVERIFIED))
                 continue
             key = d.get("blur")
             if not key:
-                labs.append(("ok", f"s{i} tanpa-kabur"))
+                labs.append(("ok", f"s{i} tanpa-kabur", P_UNVERIFIED))
                 continue
             ell, byf, bl = data[key]
             sf = d["in"] + min(k, d["out"] - d["in"] - 1)
@@ -200,11 +204,10 @@ def main():
                 labs.append(("BOCOR" if bt in bl else "ok", f"{key}#{bt}"))
             else:
                 labs.append(("?", f"{key}:{sf}"))
-        for c in ORDER:
-            for lab in labs:
-                if lab[0] == c:
-                    return lab
-        return ("?", "tiada-segmen")
+        if not labs:
+            return ("?", "tiada-segmen")
+        best = min(labs, key=lambda lab: lab[2] if len(lab) > 2 else ORDER.index(lab[0]))
+        return best[0], best[1]
 
     det = SCRFD(a.model, a.threads)
     dh = int(round(H * DET_W / W / 2)) * 2
