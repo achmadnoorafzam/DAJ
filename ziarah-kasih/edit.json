@@ -1,0 +1,38 @@
+{
+  "title": "Ziarah Kasih DAJ - Datuk Mohd Azis Bin Hj Jamman",
+  "xfade": 15,
+  "fade_in": 12,
+  "fade_out": 40,
+  "segments": [
+    {"src": "VID_20261206_161439.mp4", "in": 12,   "out": 150,  "blur": "161439"},
+    {"src": "VID_20261206_161439.mp4", "in": 205,  "out": 345,  "blur": "161439"},
+    {"src": "VID_20261206_161439.mp4", "in": 520,  "out": 760,  "blur": "161439"},
+    {"photo": "IMG_20261206_161503.jpg", "frames": 108, "base_w": 1840,
+     "kb": [[920, 1965, 1.0], [930, 1800, 1.08]],
+     "blur_boxes": [[624.4, 2380.4, 920.5, 2792.6], [495.3, 1151.8, 642.6, 1349.6]]},
+    {"src": "VID_20261206_161617.mp4", "in": 700,  "out": 940,  "blur": "161617"},
+    {"src": "VID_20261206_161617.mp4", "in": 60,   "out": 185,  "blur": "161617"},
+    {"src": "VID_20261206_161617.mp4", "in": 1250, "out": 1400, "blur": "161617"},
+    {"src": "VID_20261206_161617.mp4", "in": 1560, "out": 1650, "blur": "161617"},
+    {"src": "VID_20261206_164348.mp4", "in": 0,    "out": 130},
+    {"src": "VID_20261206_161617.mp4", "in": 1757, "out": 1886, "blur": "161617", "hold": 36}
+  ],
+  "texts": [
+    {"type": "title", "seg": 0, "from": 10, "to": 128,
+     "kicker": "DAJ  \u00b7  6 DISEMBER 2026", "title": "ZIARAH KASIH",
+     "subtitle": "Datuk Mohd Azis Bin Hj Jamman"},
+    {"type": "lower", "seg": 2, "from": 20, "to": 205, "bottom": 1440,
+     "name": "Datuk Mohd Azis Bin Hj Jamman",
+     "lines": ["Ketua Bahagian Warisan Sepanggar", "merangkap Naib Presiden Parti Warisan"]},
+    {"type": "caption", "seg": 4, "from": 25, "to": 205,
+     "lines": ["Menyampaikan salam takziah", "kepada keluarga yang berduka"]},
+    {"type": "caption", "seg": 8, "from": 12, "to": 118,
+     "lines": ["Turut beramah mesra", "bersama hadirin"]},
+    {"type": "closing", "seg": 9, "from": 8, "to": 165, "y": 300, "fade": 18,
+     "head": "Salam Takziah",
+     "lines": ["Semoga keluarga yang ditinggalkan", "tabah dan diberi kekuatan."],
+     "sign": "Ikhlas daripada,",
+     "name": "Datuk Mohd Azis Bin Hj Jamman",
+     "roles": ["Ketua Bahagian Warisan Sepanggar", "Naib Presiden Parti Warisan"]}
+  ]
+}

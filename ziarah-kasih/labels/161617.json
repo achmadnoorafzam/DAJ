@@ -1,0 +1,6 @@
+{
+  "_nota": "VID_20261206_161617: wanita duduk = 0, 47+62, 79, 86; potret mendiang = 1, 44, 87, 98. Potret 87 keluar bingkai di tepi kiri selepas frame 1624 tetapi separuh muka masih kelihatan hingga ~1668, jadi kaburan dilanjutkan 50 frame. Datuk & rombongan berdiri tidak dikaburkan.",
+  "blur": [0, 1, 44, [47, 62], 79, 86, {"ids": [87], "extend": 50, "scale": 1.25}, 98],
+  "extend": 15,
+  "max_gap": 150
+}
