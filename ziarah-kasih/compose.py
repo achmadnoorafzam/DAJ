@@ -145,6 +145,9 @@ class CardSeg:
         self.z0, self.z1 = d.get("zoom", [1.0, 1.03])
         self.zmax = max(self.z0, self.z1)
         self.cy = d.get("cy", H / 2)
+        # [mula, panjang]: imej muncul perlahan di atas latar selepas larut silang tamat,
+        # supaya kad tidak bertindih dengan syot sebelumnya ("dip" ke warna latar)
+        self.reveal = d.get("reveal", [0, 0])
         k = d.get("width", W) * self.zmax / img.shape[1]  # saiz terbesar yang diperlukan
         self.img = cv2.resize(img, None, fx=k, fy=k,
                               interpolation=cv2.INTER_AREA if k < 1 else cv2.INTER_CUBIC).astype(np.float32) / 255
@@ -157,14 +160,16 @@ class CardSeg:
     def frames(self):
         h, w = self.img.shape[:2]
         bgv = tuple(float(v) for v in self.bg)
+        r0, r1 = self.reveal
         for i in range(self.n):
+            a = smooth(min(1.0, max(0.0, (i - r0) / r1))) if r1 > 0 else float(i >= r0)
             z = self.z0 + (self.z1 - self.z0) * smooth(i / max(1, self.n - 1))
             r = z / self.zmax
             M = np.float32([[r, 0, W / 2 - r * w / 2], [0, r, self.cy - r * h / 2]])
             im = cv2.warpAffine(self.img, M, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT,
                                 borderValue=bgv)
             m = cv2.warpAffine(self.mask, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT,
-                               borderValue=0)[..., None]
+                               borderValue=0)[..., None] * a
             yield np.clip(self.bg * (1 - m) + im * m, 0, 1)
 
 
@@ -386,7 +391,8 @@ def main():
                 "-tune", "film", "-g", "60", "-colorspace", "bt709", "-color_primaries", "bt709",
                 "-color_trc", "bt709", "-color_range", "tv"]
         if a.audio:
-            cmd += ["-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-shortest"]
+            # apad: audio yang lebih pendek sedikit tidak boleh memotong frame video terakhir
+            cmd += ["-af", "apad", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-shortest"]
         cmd += ["-movflags", "+faststart", "-metadata", f"title={E.get('title', '')}", a.out]
         enc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
 

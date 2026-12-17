@@ -116,6 +116,7 @@ tetap wajib sebelum menerbitkan video.
 | `photo`, `frames`, `base_w`, `kb` | foto pegun dengan gerakan Ken Burns `[[cx, cy, zum], [cx, cy, zum]]` dalam koordinat foto |
 | `blur_boxes` | kotak muka `[x1, y1, x2, y2]` yang dikaburkan pada foto |
 | `card`, `frames`, `width`, `cy`, `zoom`, `bg`, `feather` | kad imej pegun, contohnya **branding di hujung video**: imej selebar `width` px berpusat pada ketinggian `cy`, zum perlahan `[mula, akhir]`, latar `bg` (RGB, padankan dengan warna latar imej) dan tepi dilembutkan `feather` px. Tiada gred warna, jadi warna jenama kekal tepat |
+| `reveal` (pada kad) | `[mula, panjang]` dalam frame: imej muncul perlahan di atas latar **selepas** larut silang tamat. Syot sebelumnya pudar ke warna latar dahulu, jadi grafik branding tidak bertindih dengan keranda atau potret mendiang |
 | `xfade` (pada segmen) | panjang larut silang **ke dalam** segmen itu, menggantikan nilai global (contoh: 24 frame dari syot gelap ke kad putih) |
 
 Imej branding diletakkan dalam folder sumber bersama rakaman, bukan dalam repo.
