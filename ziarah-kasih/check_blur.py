@@ -207,6 +207,11 @@ def main():
         if not labs:
             return ("?", "tiada-segmen")
         best = min(labs, key=lambda lab: lab[2] if len(lab) > 2 else ORDER.index(lab[0]))
+        other = [lab for lab in labs if len(lab) > 2]
+        if best[0] == "BOCOR" and other:
+            # larut silang: muka daripada segmen yang satu lagi mungkin kebetulan bertindih
+            # dengan elips kaburan - tidak dapat dipastikan secara automatik, semak dengan mata
+            return "?", f"{best[1]} / silang {other[0][1]}"
         return best[0], best[1]
 
     det = SCRFD(a.model, a.threads)
