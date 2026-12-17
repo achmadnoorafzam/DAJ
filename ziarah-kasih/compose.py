@@ -131,6 +131,43 @@ class PhotoSeg:
                                        borderMode=cv2.BORDER_REFLECT), **self.g)
 
 
+class CardSeg:
+    """Kad imej pegun (contoh: branding di hujung video) di atas latar sewarna, dengan zum
+    perlahan. Tepi imej dilembutkan supaya bercantum dengan latar. Tiada gred warna supaya
+    warna jenama kekal tepat."""
+
+    def __init__(self, d, srcdir):
+        img = cv2.imread(os.path.join(srcdir, d["card"]))
+        if img is None:
+            raise SystemExit(f"tidak dapat membaca {d['card']}")
+        self.n = d["frames"]
+        self.bg = np.array(d.get("bg", [255, 255, 255])[::-1], np.float32) / 255  # RGB -> BGR
+        self.z0, self.z1 = d.get("zoom", [1.0, 1.03])
+        self.zmax = max(self.z0, self.z1)
+        self.cy = d.get("cy", H / 2)
+        k = d.get("width", W) * self.zmax / img.shape[1]  # saiz terbesar yang diperlukan
+        self.img = cv2.resize(img, None, fx=k, fy=k,
+                              interpolation=cv2.INTER_AREA if k < 1 else cv2.INTER_CUBIC).astype(np.float32) / 255
+        h, w = self.img.shape[:2]
+        fe = max(1.0, d.get("feather", 36) * self.zmax)
+        rx = np.clip(np.minimum(np.arange(w), w - 1 - np.arange(w)) / fe, 0, 1)
+        ry = np.clip(np.minimum(np.arange(h), h - 1 - np.arange(h)) / fe, 0, 1)
+        self.mask = (smooth(ry)[:, None] * smooth(rx)[None, :]).astype(np.float32)
+
+    def frames(self):
+        h, w = self.img.shape[:2]
+        bgv = tuple(float(v) for v in self.bg)
+        for i in range(self.n):
+            z = self.z0 + (self.z1 - self.z0) * smooth(i / max(1, self.n - 1))
+            r = z / self.zmax
+            M = np.float32([[r, 0, W / 2 - r * w / 2], [0, r, self.cy - r * h / 2]])
+            im = cv2.warpAffine(self.img, M, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT,
+                                borderValue=bgv)
+            m = cv2.warpAffine(self.mask, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT,
+                               borderValue=0)[..., None]
+            yield np.clip(self.bg * (1 - m) + im * m, 0, 1)
+
+
 # ---------------------------------------------------------------- teks
 def font(name, size):
     return ImageFont.truetype(FONT + name, size)
@@ -312,12 +349,14 @@ def main():
     a = ap.parse_args()
     E = json.load(open(a.edit))
     xf = E.get("xfade", 15)
-    segs = [PhotoSeg(d, a.srcdir, a.workdir) if "photo" in d else VideoSeg(d, a.srcdir, a.workdir)
-            for d in E["segments"]]
+    segs = [PhotoSeg(d, a.srcdir, a.workdir) if "photo" in d else CardSeg(d, a.srcdir) if "card" in d
+            else VideoSeg(d, a.srcdir, a.workdir) for d in E["segments"]]
+    # panjang larut silang KE DALAM segmen i ("xfade" pada segmen itu, lalai: global)
+    xfs = [0] + [E["segments"][i].get("xfade", xf) for i in range(1, len(segs))]
     starts, t = [], 0
     for i, s in enumerate(segs):
         starts.append(t)
-        t += s.n - (xf if i < len(segs) - 1 else 0)
+        t += s.n - (xfs[i + 1] if i < len(segs) - 1 else 0)
     total = t
     print(f"jumlah {total} frame = {total / FPS:.2f} s")
     for i, s in enumerate(segs):
@@ -370,7 +409,7 @@ def main():
             frame = layers[0][1].copy()
         else:
             (i0, A), (i1, B) = layers[0], layers[1]
-            w = smooth((f - starts[i1] + 1) / (xf + 1))
+            w = smooth((f - starts[i1] + 1) / (xfs[i1] + 1))
             frame = A * (1 - w) + B * w
         # teks
         for s0, s1, layer, td in texts:

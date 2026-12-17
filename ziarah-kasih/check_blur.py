@@ -137,12 +137,15 @@ def main():
             ps = PhotoSeg(d, a.src, a.work)
             segs.append({"d": d, "n": ps.n, "photo": ps,
                          "ell": [box_to_ellipse(b, d.get("blur_scale", 1.15)) for b in d.get("blur_boxes", [])]})
+        elif "card" in d:
+            segs.append({"d": d, "n": d["frames"], "card": True})
         else:
             segs.append({"d": d, "n": d["out"] - d["in"] + d.get("hold", 0)})
+    xfs = [0] + [segs[i]["d"].get("xfade", xf) for i in range(1, len(segs))]
     starts, t = [], 0
     for i, s in enumerate(segs):
         starts.append(t)
-        t += s["n"] - (xf if i < len(segs) - 1 else 0)
+        t += s["n"] - (xfs[i + 1] if i < len(segs) - 1 else 0)
     total = t
 
     data = {}
@@ -166,6 +169,9 @@ def main():
             if not 0 <= k < s["n"]:
                 continue
             d = s["d"]
+            if "card" in s:  # kad branding: tiada orang sebenar untuk dikaburkan
+                labs.append(("ok", f"kad s{i}", P_UNVERIFIED))
+                continue
             if "photo" in s:
                 x0, y0, sc = photo_xform(s["photo"], k)
                 kk = s["photo"].k
