@@ -4,15 +4,19 @@
 Pengesan muka (SCRFD) dijalankan semula pada video keluaran. Setiap muka yang dikesan
 dipetakan kembali ke frame sumber mengikut garis masa edit.json, lalu dikelaskan:
 
-  BOCOR  muka masih dapat dikesan di dalam elips kaburan, atau sepadan dengan trek yang
-         sepatutnya dikaburkan (label "blur")
+  BOCOR  muka yang sepatutnya kabur tetapi sebahagiannya di luar elips kaburan, atau
+         sepadan dengan trek berlabel "blur" yang langsung tidak dilitupi
+  kabur  >= 90% kotak muka berada di dalam elips kaburan. Pengesan masih boleh "nampak"
+         bentuk kepala yang telah dikaburkan (skor rendah), tetapi butiran muka sudah tiada.
   ok     sepadan dengan trek yang memang tidak dikaburkan (Datuk, rombongan, dll.)
-  ?      tiada padanan trek - semak sendiri dalam helaian kenalan
+  ?      tiada padanan trek (contoh: gambar/patung di dinding, tekstur) - semak dengan mata
 
 Laporan: ringkasan dalam terminal + helaian kenalan JPEG dalam folder --report:
-  bocor_dan_tidak_pasti.jpg  semua muka BOCOR / ? (sepatutnya kosong)
-  trek_ok.jpg                satu contoh bagi setiap trek "ok" untuk disahkan dengan mata
+  bocor_dan_tidak_pasti.jpg  semua muka BOCOR (dahulu) dan ? (ikut skor)
+  kabur_contoh.jpg           sampel muka "kabur" - sahkan tiada identiti yang terlihat
+  trek_ok.jpg                satu contoh bagi setiap trek "ok"
 Folder laporan mengandungi muka orang: simpan di luar repo, jangan kongsi.
+Kod keluar 1 jika ada BOCOR.
 
 Guna:
   python3 check_blur.py keluaran.mp4 edit.json --src SUMBER --work KERJA --tracks TREK \\
@@ -33,6 +37,8 @@ from compose import PhotoSeg, smooth, W, H  # noqa: E402
 from detect_faces import SCRFD  # noqa: E402
 
 DET_W = 720
+MIN_COVER = 0.9
+ORDER = ("ok", "kabur", "BOCOR", "?")
 
 
 def blurred_ids(labels):
@@ -50,6 +56,20 @@ def blurred_ids(labels):
 def in_ellipse(x, y, e, grow=1.15):
     cx, cy, ax, ay = e
     return ((x - cx) / (ax * grow)) ** 2 + ((y - cy) / (ay * grow)) ** 2 <= 1.0
+
+
+def coverage(box, ells, to_src=None, n=12):
+    """Pecahan titik grid dalam 80% tengah kotak muka yang terletak di dalam elips kaburan."""
+    if not ells:
+        return 0.0
+    x1, y1, x2, y2 = box
+    mx, my = 0.1 * (x2 - x1), 0.1 * (y2 - y1)
+    hit = 0
+    for v in np.linspace(y1 + my, y2 - my, n):
+        for u in np.linspace(x1 + mx, x2 - mx, n):
+            px, py = to_src(u, v) if to_src else (u, v)
+            hit += any(in_ellipse(px, py, e, grow=1.0) for e in ells)
+    return hit / (n * n)
 
 
 def iou(a, b):
@@ -144,11 +164,18 @@ def main():
             d = s["d"]
             if "photo" in s:
                 x0, y0, sc = photo_xform(s["photo"], k)
-                px, py = (x / sc + x0) / s["photo"].k, (y / sc + y0) / s["photo"].k
-                if any(in_ellipse(px, py, e) for e in s["ell"]):
-                    labs.append(("BOCOR", f"foto s{i}"))
-                else:
-                    labs.append(("ok", f"foto s{i}"))
+                kk = s["photo"].k
+
+                def to_src(u, v):
+                    return (u / sc + x0) / kk, (v / sc + y0) / kk
+                cov = coverage(box, s["ell"], to_src)
+                px, py = to_src(x, y)
+                if cov >= MIN_COVER:
+                    labs.append(("kabur", f"foto s{i}"))
+                elif any(in_ellipse(px, py, e) for e in s["ell"]):
+                    labs.append(("BOCOR", f"foto s{i} liputan {cov:.0%}"))
+                else:  # satu contoh bagi setiap kedudukan dalam foto
+                    labs.append(("ok", f"foto s{i} @{int(px) // 150},{int(py) // 150}"))
                 continue
             key = d.get("blur")
             if not key:
@@ -156,8 +183,13 @@ def main():
                 continue
             ell, byf, bl = data[key]
             sf = d["in"] + min(k, d["out"] - d["in"] - 1)
-            if any(in_ellipse(x, y, e) for e in ell.get(str(sf), [])):
-                labs.append(("BOCOR", f"{key}:{sf} dlm-elips"))
+            ells = ell.get(str(sf), [])
+            cov = coverage(box, ells)
+            if cov >= MIN_COVER:
+                labs.append(("kabur", f"{key}:{sf}"))
+                continue
+            if any(in_ellipse(x, y, e) for e in ells):
+                labs.append(("BOCOR", f"{key}:{sf} liputan {cov:.0%}"))
                 continue
             best, bt = 0.0, None
             for tid, b in byf.get(sf, []):
@@ -168,11 +200,11 @@ def main():
                 labs.append(("BOCOR" if bt in bl else "ok", f"{key}#{bt}"))
             else:
                 labs.append(("?", f"{key}:{sf}"))
-        if any(c == "ok" for c, _ in labs):
-            return [lab for lab in labs if lab[0] == "ok"][0]
-        if any(c == "BOCOR" for c, _ in labs):
-            return [lab for lab in labs if lab[0] == "BOCOR"][0]
-        return labs[0] if labs else ("?", "tiada-segmen")
+        for c in ORDER:
+            for lab in labs:
+                if lab[0] == c:
+                    return lab
+        return ("?", "tiada-segmen")
 
     det = SCRFD(a.model, a.threads)
     dh = int(round(H * DET_W / W / 2)) * 2
@@ -180,8 +212,8 @@ def main():
     p = subprocess.Popen(["ffmpeg", "-v", "error", "-i", a.video, "-f", "rawvideo", "-pix_fmt", "bgr24", "-"],
                          stdout=subprocess.PIPE)
     fs = W * H * 3
-    counts = {"ok": 0, "BOCOR": 0, "?": 0}
-    flagged, ok_tracks = [], {}
+    counts = {c: 0 for c in ORDER}
+    flagged, blurred, ok_tracks = [], [], {}
     f = 0
     while True:
         buf = p.stdout.read(fs)
@@ -201,19 +233,25 @@ def main():
                 x2, y2 = int(min(W, box[2] + pad)), int(min(H, box[3] + pad))
                 crop = img[y1:y2, x1:x2].copy()
                 tag = f"{f} {c} {r[4]:.2f} {lab}"
-                if c != "ok":
-                    flagged.append((crop, tag))
+                if c in ("BOCOR", "?"):
+                    flagged.append((crop, tag, c, float(r[4])))
+                elif c == "kabur":
+                    blurred.append((crop, tag))
                 elif lab not in ok_tracks:
                     ok_tracks[lab] = (crop, tag)
         f += 1
     p.wait()
     print(f"{f} frame dibaca (jangkaan {total}); disemak setiap {a.every} frame")
-    print(f"muka dikesan: ok={counts['ok']}  BOCOR={counts['BOCOR']}  tidak-pasti={counts['?']}")
-    for crop, tag in flagged[:60]:
+    print("muka dikesan: " + "  ".join(f"{c}={counts[c]}" for c in ORDER))
+    flagged.sort(key=lambda it: (it[2] != "BOCOR", -it[3]))
+    for _, tag, _, _ in flagged[:60]:
         print("  ", tag)
-    sheet(flagged, os.path.join(a.report, "bocor_dan_tidak_pasti.jpg"))
+    sheet([(c, t) for c, t, _, _ in flagged], os.path.join(a.report, "bocor_dan_tidak_pasti.jpg"))
+    if blurred:
+        idx = np.linspace(0, len(blurred) - 1, min(40, len(blurred))).round().astype(int)
+        sheet([blurred[i] for i in sorted(set(idx))], os.path.join(a.report, "kabur_contoh.jpg"))
     sheet(list(ok_tracks.values()), os.path.join(a.report, "trek_ok.jpg"))
-    print(f"trek ok ({len(ok_tracks)}): " + ", ".join(sorted(ok_tracks)))
+    print(f"ok ({len(ok_tracks)}): " + ", ".join(sorted(ok_tracks)))
     sys.exit(1 if counts["BOCOR"] else 0)
 
 

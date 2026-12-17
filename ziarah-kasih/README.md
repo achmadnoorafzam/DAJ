@@ -29,7 +29,7 @@ labels ──► blur_faces.py --dump ell_<id>.json ──► compose.py (+ make
 | 5 | `blur_faces.py` | Gabung trek, isi jurang pengesanan mengikut gerakan kamera, lanjutkan sebelum/selepas, keluarkan elips kaburan bagi setiap frame |
 | 6 | `make_music.py` | Muzik piano + pad yang tenang, disintesis dengan NumPy (**bebas hak cipta**) |
 | 7 | `compose.py` | Potong, kabur, gred warna, larut silang, teks, muzik, dan enkod H.264 + AAC |
-| 8 | `check_blur.py` | Kesan muka semula pada video **akhir**; gagal jika ada muka yang patut kabur masih dapat dikesan |
+| 8 | `check_blur.py` | Kesan muka semula pada video **akhir**; gagal jika muka yang patut kabur tidak dilitupi sepenuhnya oleh kaburan |
 
 ### Kaburan
 
@@ -86,14 +86,22 @@ ffmpeg -i $K/muzik_mentah.wav -af loudnorm=I=-16:TP=-1.5:LRA=11 -ar 48000 $K/muz
 python3 compose.py edit.json $SRC $K/work $K/pratonton --preview 10
 python3 compose.py edit.json $SRC $K/work hasil.mp4 --audio $K/muzik.wav
 
-# 8. semakan kebocoran (kod keluar 1 jika ada muka yang patut kabur masih dikesan)
+# 8. semakan kebocoran (kod keluar 1 jika ada BOCOR)
 python3 check_blur.py hasil.mp4 edit.json --src $SRC --work $K/work --tracks $K/trk \
     --labels labels --model det_10g.onnx --report $K/laporan
 ```
 
-Semak `$K/laporan/bocor_dan_tidak_pasti.jpg` (sepatutnya kosong atau hanya pengesanan palsu) dan
-`$K/laporan/trek_ok.jpg` (sepatutnya hanya orang yang memang boleh ditunjukkan). Pemeriksaan mata tetap wajib
-sebelum menerbitkan video.
+Setiap muka yang dikesan pada video akhir dikelaskan:
+
+| Kelas | Maksud |
+|---|---|
+| `BOCOR` | muka yang patut kabur tetapi sebahagiannya di luar elips kaburan, atau langsung tidak dikaburkan. **Mesti dibetulkan** (`labels`: `extend`, `scale`, ID trek) |
+| `kabur` | ≥ 90% kotak muka berada di dalam elips. Pengesan masih "nampak" bentuk kepala yang dikaburkan (skor rendah), tetapi butiran muka sudah tiada |
+| `ok` | orang yang memang tidak dikaburkan (contoh: Datuk dan rombongan yang berdiri) |
+| `?` | tiada padanan trek: biasanya gambar/patung di dinding, tekstur, kerusi |
+
+Semak `bocor_dan_tidak_pasti.jpg`, `kabur_contoh.jpg` dan `trek_ok.jpg` dalam `$K/laporan`. Pemeriksaan mata
+tetap wajib sebelum menerbitkan video.
 
 ## Format `edit.json`
 
