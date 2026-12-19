@@ -559,6 +559,7 @@ def build_audio(music_wav, out_wav):
     mix[:m] += music[:m] * gain[:m, None]
     tmp = os.path.join(SCRATCH, 'nat')
     os.makedirs(tmp, exist_ok=True)
+    nat = np.zeros((n, 2), np.float32)          # location sound bus
     for i, (src, a, b, out_t, gdb) in enumerate(edl.NAT):
         p = os.path.join(tmp, f'nat_{i}.wav')
         extract_audio(src, a, b, p)
@@ -570,7 +571,14 @@ def build_audio(music_wav, out_wav):
         x[-fade:] *= np.linspace(1, 0, fade)[:, None]
         s0 = int(out_t * sr)
         e = min(n, s0 + len(x))
-        mix[s0:e] += x[:e - s0]
+        nat[s0:e] += x[:e - s0]
+    mute_from = getattr(edl, 'NAT_MUTE_FROM', None)
+    if mute_from is not None:                   # hard mute of all location sound from this time on
+        cut = int(mute_from * sr)
+        fade = int(0.05 * sr)
+        nat[cut - fade:cut] *= np.linspace(1, 0, fade)[:, None]
+        nat[cut:] = 0
+    mix += nat
     # end fade
     fade = int(1.4 * sr)
     end = int(edl.DURATION * sr)

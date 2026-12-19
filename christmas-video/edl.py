@@ -178,8 +178,9 @@ NAT = [
     ('V13', 0.0, 3.2, 84.0, -3.0),            # "Wow!" as the tree lights come on
     ('V24', 31.55, 33.25, gbar(2) + 0.75, 0.0),  # "Merry Christmas!"
     ('V28', 0.0, 7.75, gbar(12), 0.0),       # "Merry Christmas! Happy New Year!..."
-    ('V33', 0.0, 17.5, H0 + 3.0, -11.0),     # fireworks under the music
 ]
+# no location sound at all from 2:30 to the end (music only), at the owner's request
+NAT_MUTE_FROM = 150.0
 # music ducking: (t0, t1, depth_db)
 DUCK = [
     (84.5, 85.6, -5.0),                       # let the "Wow!" through
