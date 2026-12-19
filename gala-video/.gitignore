@@ -1,0 +1,12 @@
+# media, fon & hasil: jangan commit (repo awam)
+media/
+fonts/
+work/
+output/
+pratonton/
+*.jpg
+*.jpeg
+*.png
+*.mid
+*.f32
+venv/
