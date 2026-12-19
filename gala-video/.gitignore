@@ -1,5 +1,7 @@
 # media, fon & hasil: jangan commit (repo awam)
 media/
+media2/
+ucapan*.json
 fonts/
 work/
 output/
@@ -10,3 +12,4 @@ pratonton/
 *.mid
 *.f32
 venv/
+__pycache__/

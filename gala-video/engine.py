@@ -495,3 +495,96 @@ def decode_clip(path, start, dur, w, h, fps=30, vf_extra=''):
                           '-an', '-vf', vf, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True, check=True).stdout
     n = len(raw) // (w * h * 3)
     return np.frombuffer(raw, np.uint8)[: n * w * h * 3].reshape(n, h, w, 3)
+
+
+# ---------------------------------------------------------------- paragraphs (speech cards)
+def _para_tokens(text):
+    """'*...*' marks highlighted (gold) words; '\\n' forces a line break.  Returns paragraphs of (word, hl)."""
+    paras = []
+    for para in text.split('\n'):
+        toks, hl = [], False
+        for raw in para.split(' '):
+            if not raw:
+                continue
+            w = raw
+            if w.startswith('*'):
+                hl, w = True, w[1:]
+            end = w.endswith('*')
+            if end:
+                w = w[:-1]
+            toks.append((w, hl))
+            if end:
+                hl = False
+        paras.append(toks)
+    return paras
+
+
+def _balanced_breaks(widths, space, max_w):
+    """Minimum-raggedness line breaking (all lines count, single-word last line discouraged)."""
+    n = len(widths)
+    best = [0.0] * (n + 1)
+    nxt = [n] * (n + 1)
+    for i in range(n - 1, -1, -1):
+        best[i] = float('inf')
+        w = 0.0
+        for j in range(i, n):
+            w += widths[j] + (space if j > i else 0)
+            if w > max_w and j > i:
+                break
+            cost = (max_w - w) ** 2
+            if j == n - 1 and j == i and n > 1:
+                cost += max_w ** 2
+            c = cost + best[j + 1]
+            if c < best[i]:
+                best[i], nxt[i] = c, j + 1
+    out, i = [], 0
+    while i < n:
+        out.append((i, nxt[i]))
+        i = nxt[i]
+    return out
+
+
+def paragraph_layers(text, fontpath, size, max_w, wght=None, index=0, fill='#f5ecd9', shadow=0.6):
+    """Centre-aligned paragraph as one Layer per line; highlighted words get the gold gradient."""
+    f = font(fontpath, size, wght, index)
+    pad = int(size * 0.6) + 8
+    asc, desc = f.getmetrics()
+    space = f.getlength(' ')
+    hb = f.getbbox('Hg')
+    g0, g1 = pad + hb[1], pad + hb[3]
+    lines = []
+    for toks in _para_tokens(text):
+        widths = [f.getlength(w) for w, _ in toks]
+        for i, j in _balanced_breaks(widths, space, max_w):
+            lines.append(toks[i:j])
+    base = hex_rgb(fill)
+    grad = gold_gradient(max(2, g1 - g0 + 1))
+    out = []
+    for toks in lines:
+        words = [w for w, _ in toks]
+        total = f.getlength(' '.join(words))
+        W, H = int(math.ceil(total)) + 2 * pad, asc + desc + 2 * pad
+        mn, mh = Image.new('L', (W, H), 0), Image.new('L', (W, H), 0)
+        dn, dh = ImageDraw.Draw(mn), ImageDraw.Draw(mh)
+        for k, (w, hl) in enumerate(toks):
+            x = f.getlength(' '.join(words[:k]) + (' ' if k else ''))
+            (dh if hl else dn).text((pad + round(x), pad), w, font=f, fill=255)
+        an = np.asarray(mn, np.float32)[..., None] / 255.0
+        ah = np.asarray(mh, np.float32)[..., None] / 255.0
+        col = np.empty((H, 1, 3), np.float32)
+        col[:g0] = grad[0]
+        col[g0:g1 + 1] = grad[:g1 - g0 + 1]
+        col[g1 + 1:] = grad[-1]
+        a = np.clip(an + ah, 0, 1)
+        rgb = an * base + ah * col
+        if shadow:
+            m = a[..., 0]
+            sh = cv2.GaussianBlur(m, (0, 0), max(1.0, size * 0.08))
+            sh = np.roll(sh, int(round(size * 0.05)), axis=0)[..., None] * shadow
+            out_a = a + sh * (1 - a)
+        else:
+            out_a = a
+        L = Layer(rgb, out_a)
+        L.padx = pad
+        out.append(L)
+    return out

@@ -5,7 +5,8 @@ import cv2
 import numpy as np
 
 from engine import (CREAM, CRIMSON, DEEP, GOLD, KB, Bokeh, Layer, Particles, card_layer, clamp, ease_in, ease_io,
-                    ease_out, hex_rgb, kb_render, lerp, light_leak, ornament, screen, smooth, text_layer)
+                    ease_out, hex_rgb, kb_render, lerp, light_leak, ornament, paragraph_layers, screen, smooth, text_layer,
+                    unsharp)
 
 
 def gradient_bg(W, H, inner=CRIMSON, outer=DEEP, cy=0.45):
@@ -28,6 +29,9 @@ class Scene:
 
     def render(self, t):
         raise NotImplementedError
+
+    def release(self):
+        """Drop cached pixels once the scene is behind the playhead."""
 
 
 # ------------------------------------------------------------------ photo scenes
@@ -137,7 +141,7 @@ class CardScene(Scene):
                  elements=None, photo_card=None, burst_at=None, dust=1.0, bokeh_alpha=0.10):
         super().__init__(t0, t1)
         self.W, self.H = W, H
-        self._bg = bg
+        self._bg_src, self._bg = bg, None
         self.bg_zoom = bg_zoom
         self.parts = Particles(W, H, n=particles, seed=seed) if particles else None
         self.bok = Bokeh(W, H, n=bokeh, seed=seed + 7, alpha=bokeh_alpha) if bokeh else None
@@ -157,10 +161,12 @@ class CardScene(Scene):
     @property
     def bg(self):
         if self._bg is None:
-            self._bg = gradient_bg(self.W, self.H)
-        elif callable(self._bg):
-            self._bg = self._bg()
+            src = self._bg_src
+            self._bg = gradient_bg(self.W, self.H) if src is None else src() if callable(src) else src
         return self._bg
+
+    def release(self):
+        self._bg = None
 
     def background(self, t):
         u = self.u(t)
@@ -293,6 +299,9 @@ class ClipScene(Scene):
         if self._frames is None:
             self._frames = self.loader(self.v1 - self.v0)
         return self._frames
+
+    def release(self):
+        self._frames = None
 
     def render(self, t):
         idx = int(clamp((t - self.v0) * self.fps, 0, len(self.frames) - 1))
@@ -494,3 +503,152 @@ class Timeline:
         if t > self.end - self.fade_out:
             f = f * (1 - ease_io((t - (self.end - self.fade_out)) / self.fade_out))
         return f
+
+
+# ------------------------------------------------------------------ uncropped photo cards (portrait canvas)
+def fit_size(iw, ih, max_w, max_h):
+    """Largest even-sized w x h with the photo's aspect ratio inside max_w x max_h (no cropping)."""
+    s = min(max_w / iw, max_h / ih)
+    w, h = int(round(iw * s)), int(round(ih * s))
+    return w - w % 2, h - h % 2
+
+
+def photo_card(assets, key, w, h, sharpen=0.30):
+    img = cv2.resize(assets.photo(key), (w, h), interpolation=cv2.INTER_AREA)
+    return card_layer(unsharp(img, 0.8, sharpen))
+
+
+class Gallery(CardScene):
+    """Whole photos (never cropped) as gold-framed cards over a blurred copy of the first one.
+
+    slots: dicts with key, cx, cy, w, h (card centre and photo size in px) and optional ex, ey (entrance offset).
+    Cards slide in staggered, then breathe (slow zoom about their own centre) and drift apart slightly."""
+
+    def __init__(self, t0, t1, assets, slots, W, H, bg_key=None, bg_dark=0.30, zoom=(1.0, 1.03), enter=0.95,
+                 stagger=0.15, lead=0.35, drift=12, elements=None, seed=5, **kw):
+        bg_key = bg_key or slots[0]['key']
+        super().__init__(t0, t1, W, H, bg=lambda: assets.blurred_cover(bg_key, W, H, dark=bg_dark),
+                         particles=kw.pop('particles', 45), bokeh=kw.pop('bokeh', 8), seed=seed, elements=elements,
+                         dust=kw.pop('dust', 0.55), **kw)
+        self.assets, self.slots = assets, slots
+        self.zoom, self.enter, self.stagger, self.lead, self.drift = zoom, enter, stagger, lead, drift
+        self._cards = None
+        self.photo_card = self._draw_cards
+
+    @property
+    def cards(self):
+        if self._cards is None:
+            zm = max(self.zoom)
+            self._cards = [photo_card(self.assets, s['key'], int(round(s['w'] * zm)), int(round(s['h'] * zm)))
+                           for s in self.slots]
+        return self._cards
+
+    def release(self):
+        super().release()
+        self._cards = None
+
+    def _draw_cards(self, frame, t):
+        u = self.u(t)
+        zm = max(self.zoom)
+        z = lerp(self.zoom[0], self.zoom[1], 0.5 * u + 0.5 * ease_io(u))
+        n = len(self.slots)
+        for k, (s, L) in enumerate(zip(self.slots, self.cards)):
+            p = ease_out((t - (self.t0 - self.lead) - k * self.stagger) / self.enter)
+            if p <= 0:
+                continue
+            side = -1 if k % 2 == 0 else 1
+            ex, ey = s.get('ex', 90 * side), s.get('ey', 0)
+            dx = (u - 0.5) * self.drift * (side if n > 1 else 0)
+            L.draw(frame, s['cx'] + (1 - p) * ex + dx, s['cy'] + (1 - p) * ey, opacity=smooth(p * 1.35),
+                   scale=(z / zm) * lerp(0.965, 1.0, p))
+
+
+def stack(assets, keys, W=1080, cy=None, gap=44, max_w=(900, 900), max_h=(700, 700), label_gap=None, top=None):
+    """Vertical stack of whole photos; returns slots plus the y centre of the gap (for a label)."""
+    sizes = [fit_size(*assets.size(k), mw, mh) for k, mw, mh in zip(keys, max_w, max_h)]
+    g = label_gap if label_gap is not None else gap
+    total = sum(h for _, h in sizes) + g * (len(keys) - 1)
+    y = (cy - total / 2) if top is None else top
+    slots, gaps = [], []
+    for i, (k, (w, h)) in enumerate(zip(keys, sizes)):
+        slots.append(dict(key=k, cx=W / 2, cy=y + h / 2, w=w, h=h))
+        y += h
+        if i < len(keys) - 1:
+            gaps.append(y + g / 2)
+            y += g
+    return slots, gaps
+
+
+class QuoteCard(CardScene):
+    """One passage of the speech: whole photo as a framed card above, the words revealed line by line below."""
+
+    def __init__(self, t0, t1, assets, key, W, H, text, fontpath, size=50, wght=None, max_w=900,
+                 box=(540, 650, 900, 660), text_cy=1255, text_top=None, line_h=None, lead=0.35, text_in=0.40,
+                 text_out=0.55,
+                 line_stagger=0.16, zoom=(1.0, 1.025), seed=21, bg_dark=0.24, **kw):
+        super().__init__(t0, t1, W, H, bg=lambda: assets.blurred_cover(key, W, H, dark=bg_dark),
+                         particles=kw.pop('particles', 34), bokeh=kw.pop('bokeh', 6), seed=seed,
+                         dust=kw.pop('dust', 0.45), **kw)
+        self.assets, self.key = assets, key
+        iw, ih = assets.size(key)
+        self.bx, self.by, mw, mh = box
+        self.cw, self.ch = fit_size(iw, ih, mw, mh)
+        self.text, self.fontpath, self.size, self.wght, self.max_w = text, fontpath, size, wght, max_w
+        self.text_cy, self.text_top, self.line_h = text_cy, text_top, line_h or round(size * 1.36)
+        self.lead, self.text_in, self.text_out, self.line_stagger, self.zoom = lead, text_in, text_out, line_stagger, zoom
+        self._card, self._shade = None, None
+        self.photo_card = self._draw_card
+
+    def build_text(self):
+        lines = paragraph_layers(self.text, self.fontpath, self.size, self.max_w, wght=self.wght)
+        n, lh = len(lines), self.line_h
+        top = self.text_top if self.text_top is not None else self.text_cy - n * lh / 2
+        self.elements = [dict(layer=L, x=self.W / 2, y=top + (k + 0.5) * lh, t_in=self.t0 + self.text_in + k * self.line_stagger,
+                              dur=0.85, kind='rise', dy=16, blur0=3, t_out=self.t1 - self.text_out, out_dur=0.42, out_dy=10)
+                         for k, L in enumerate(lines)]
+        return n
+
+    @property
+    def card(self):
+        if self._card is None:
+            zm = max(self.zoom)
+            self._card = photo_card(self.assets, self.key, int(round(self.cw * zm)), int(round(self.ch * zm)))
+        return self._card
+
+    def release(self):
+        super().release()
+        self._card, self._shade, self.elements = None, None, []
+
+    def background(self, t):
+        f = super().background(t)
+        if self._shade is None:       # deeper tone behind the words (and a touch under the header)
+            y = np.arange(self.H, dtype=np.float32)
+            v = np.clip((y - 930) / 260, 0, 1)
+            v = v * v * (3 - 2 * v) * 0.40 + np.clip((300 - y) / 260, 0, 1) ** 2 * 0.25
+            self._shade = (1 - v)[:, None, None].astype(np.float32)
+        return f * self._shade
+
+    def render(self, t):
+        if not self.elements:
+            self.build_text()
+        return super().render(t)
+
+    def _draw_card(self, frame, t):
+        zm = max(self.zoom)
+        u = self.u(t)
+        p = ease_out((t - (self.t0 - self.lead)) / 0.95)
+        if p <= 0:
+            return
+        z = lerp(self.zoom[0], self.zoom[1], u)
+        self.card.draw(frame, self.bx, self.by + (1 - p) * 28, opacity=smooth(p * 1.3), scale=(z / zm) * lerp(0.975, 1.0, p))
+
+
+class Overlay:
+    """Elements drawn above everything (survive scene transitions), e.g. a running header."""
+
+    def __init__(self, elements):
+        self.elements = elements
+
+    def draw(self, frame, t):
+        for e in self.elements:
+            draw_element(frame, e, t)

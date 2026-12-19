@@ -13,6 +13,9 @@ FPS = 30
 
 
 def build(layout):
+    if layout == '916v2':
+        import gala_v2
+        return gala_v2.build()
     return gala.build_169() if layout == '169' else gala.build_916()
 
 
@@ -54,10 +57,11 @@ def main():
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     t0 = time.time()
     for i in range(a.f0, f1):
-        if i % 30 == 0:  # drop decoded clip frames once their scene is behind us
+        if i % 30 == 0:  # drop decoded clip frames, cards and backdrops once their scene is behind us
             for sc in tl.scenes:
-                if getattr(sc, '_frames', None) is not None and sc.v1 < i / FPS - 0.1:
-                    sc._frames = None
+                if sc.v1 < i / FPS - 0.1 and not getattr(sc, '_released', False):
+                    sc.release()
+                    sc._released = True
         f = fin(tl.frame(i / FPS), i)
         p.stdin.write(to_u8(f, rng).tobytes())
         if (i - a.f0) % 150 == 0:
