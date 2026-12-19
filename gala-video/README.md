@@ -79,6 +79,47 @@ Teks ucapan dibaca daripada fail JSON tempatan, sama seperti gambar: `media2/uca
 - `teks`: petikan kata demi kata. `*...*` = warna emas, `\n` = baris baharu. Untuk bacaan yang selesa, beri
   setiap petikan masa yang cukup: lebih kurang 12–16 aksara sesaat.
 
+## Bingkai foto (4:5 untuk Facebook/Instagram)
+
+`bingkai_foto.py` membaiki gambar majlis dan meletakkannya dalam bingkai yang sama tema dengan video: latar maroon
+(CRIMSON → DEEP), teks emas bergradien, bokeh dan debu emas, garis bingkai berganda dengan hiasan berlian.
+Bingkai memaparkan nama majlis (MAJLIS MAKAN MALAM AMAL · 慈善有爱 · 荣耀绽放 2.0), tagline, tarikh dan tempat.
+
+| Output | Saiz | Catatan |
+|---|---|---|
+| `Bingkai_NN_<nama>.jpg` (potret) | 2160×2700 (4:5) | 2× saiz suapan Facebook/Instagram (1080×1350), gambar 3:4 penuh tanpa crop |
+| `Bingkai_NN_<nama>.jpg` (landskap) | 2700×2160 (5:4) | gambar 4:3 penuh tanpa crop |
+| `Foto_Dibaiki_<nama>.jpg` | resolusi asal | gambar dibaiki tanpa bingkai |
+| `Templat_Bingkai_4x5_2160x2700.png` | 2160×2700 | templat kosong; tingkap lutsinar **x=330 y=350, 1500×2000** (3:4) |
+
+- **Pilih gambar unik dahulu.** `tools/dedupe.py` (hash persepsi) mengumpulkan gambar yang hampir sama.
+  Kemudian semak dengan mata: detik yang sama boleh dirakam beberapa kali dari sudut atau orientasi lain (contohnya
+  versi landskap), dan hash tidak mengesannya. Dalam setiap kumpulan, pilih yang paling tajam dan yang ekspresinya
+  terbaik.
+- **Pembaikan klasik sahaja** (tiada AI generatif; wajah tidak diubah atau "dicantikkan"):
+  - kurangkan hingar dan artifak JPEG (NLM; kroma pada separuh resolusi);
+  - imbangan putih separa, 30% ke arah neutral, supaya suasana hangat dewan kekal;
+  - dedahan dalam cahaya linear secara teredam (maksimum +0.5 EV) dengan bahu sorotan, supaya lampu dan skrin
+    tidak terbakar;
+  - CLAHE lembut, *clarity*, lengkung S ringan;
+  - *vibrance* yang melindungi warna kulit;
+  - penajaman berambang pada saiz akhir.
+- **Fail output:**
+  - JPEG q95, kroma 4:4:4, profil sRGB;
+  - tiada metadata EXIF (GPS dan maklumat telefon dibuang);
+  - boleh dihasilkan semula bait demi bait pada versi pustaka yang sama.
+  - Latar (kedudukan bokeh) berbeza sedikit ikut urutan gambar dalam arahan.
+- **Guna templat** dalam Canva atau Photoshop: letak gambar 3:4 di bawah templat, pada x=330 y=350 dengan saiz
+  1500×2000.
+
+```bash
+venv/bin/python -I bingkai_foto.py bingkai/ --templat foto1.jpg foto2.jpg   # bingkai + foto dibaiki + templat
+venv/bin/python -I bingkai_foto.py bingkai/ --sebelum-selepas foto1.jpg     # foto dibaiki sahaja
+```
+
+Untuk majlis lain, ubah teks di bahagian atas `bingkai_foto.py`: `LABEL`, `TITLE_ZH`, `TITLE_V`, `SUBTITLE`,
+`DATE_SHORT` dan `VENUE`.
+
 ## Fail
 
 | Fail | Fungsi |
@@ -98,6 +139,7 @@ Teks ucapan dibaca daripada fail JSON tempatan, sama seperti gambar: `media2/uca
 | `buat_video.sh` | Jalankan semua langkah dari awal |
 | `buat_video_v2.sh` | Jalankan semua langkah versi 2 |
 | `fetch_fonts.sh` | Muat turun fon OFL (Cinzel, Cormorant Garamond, Playfair Display) |
+| `bingkai_foto.py` | Baiki gambar + bingkai foto bertema video (4:5 / 5:4) dan templat PNG ([Bingkai foto](#bingkai-foto-45-untuk-facebookinstagram)) |
 | `tools/dedupe.py` | Cari gambar pendua (WhatsApp selalu hantar gambar sama beberapa kali) guna hash persepsi |
 | `tools/gridthumb.py` | Gambar kecil bergrid 10% untuk memilih titik fokus crop (`KB(fx, fy, …)`) |
 | `tools/audio_report.py` | Graf kenyaringan + spektrogram untuk menyemak campuran audio |
