@@ -30,6 +30,7 @@ import fx
 W, H, FPS = fx.W, fx.H, edl.FPS
 SCRATCH = fx.WORK_DIR            # working folder (default: ./work, ignored by git)
 SRC_DIR = os.environ.get('XMAS_SRC', os.path.join(SCRATCH, 'src'))
+SRC2_DIR = os.environ.get('XMAS_SRC2', os.path.join(SCRATCH, 'src2'))   # second folder (Canon photos)
 cv2.setNumThreads(1)
 
 
@@ -38,7 +39,13 @@ def sources():
     imgs = sorted(glob.glob(os.path.join(SRC_DIR, '*.jpg')))
     m = {f'V{i:02d}': p for i, p in enumerate(vids)}
     m.update({f'I{i:02d}': p for i, p in enumerate(imgs)})
+    imgs2 = sorted(glob.glob(os.path.join(SRC2_DIR, '*.JPG')) + glob.glob(os.path.join(SRC2_DIR, '*.jpg')))
+    m.update({f'P{i:02d}': p for i, p in enumerate(imgs2)})
     return m
+
+
+def is_video(src):
+    return SRC[src].lower().endswith(('.mp4', '.mov'))
 
 
 SRC = sources()
@@ -88,9 +95,18 @@ class VideoReader:
 _PHOTO_CACHE = {}
 
 
+PHOTO_MAX = 3200   # longest side kept in memory (bands are at most ~1340 px tall)
+
+
 def photo(path):
     if path not in _PHOTO_CACHE:
-        im = ImageOps.exif_transpose(Image.open(path)).convert('RGB')
+        im = Image.open(path)
+        if max(im.size) >= 2 * PHOTO_MAX:
+            im.draft('RGB', (im.width // 2, im.height // 2))     # fast JPEG decode at half size
+        im = ImageOps.exif_transpose(im).convert('RGB')
+        if max(im.size) > PHOTO_MAX:
+            s = PHOTO_MAX / max(im.size)
+            im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
         _PHOTO_CACHE[path] = np.asarray(im)
     return _PHOTO_CACHE[path]
 
@@ -163,7 +179,7 @@ def _sample_frames(shot):
     """Small RGB frames at 25/50/75 % of the shot, read independently of the render order
     so that every worker computes exactly the same exposure for a shot."""
     path = SRC[shot['src']]
-    if shot['src'].startswith('I'):
+    if not is_video(shot['src']):
         return [cv2.resize(photo(path), (192, 192), interpolation=cv2.INTER_AREA)]
     out = []
     dur = shot['t1'] - shot['t0']
@@ -233,7 +249,7 @@ class ShotRenderer:
                 del self.readers[idx]
 
     def source_frame(self, shot, t):
-        if shot['src'].startswith('V'):
+        if is_video(shot['src']):
             t_src = shot.get('inp', 0.0) + (t - shot['t0'])
             return self.reader(shot, max(0.0, shot.get('inp', 0.0) - shot['pre'])).get(t_src)
         return photo(SRC[shot['src']])
@@ -269,7 +285,7 @@ class ShotRenderer:
         return f
 
     def _full(self, shot, frame, u, punch):
-        if shot['src'].startswith('I'):
+        if not is_video(shot['src']):
             key = ('full', shot['src'])
             if key not in self.full_cache:
                 img = photo(SRC[shot['src']])
@@ -282,7 +298,7 @@ class ShotRenderer:
         sh, sw = frame.shape[:2]
         cover = max(W / sw, H / sh)
         z0, z1 = shot.get('zoom', (1.0, 1.0))
-        z = z0 + (z1 - z0) * fx.ease_in_out(u) if shot['src'].startswith('I') else z0 + (z1 - z0) * u
+        z = z0 + (z1 - z0) * fx.ease_in_out(u) if not is_video(shot['src']) else z0 + (z1 - z0) * u
         s = cover * z * punch
         (cx0, cy0), (cx1, cy1) = shot.get('center', ((0.5, 0.5), (0.5, 0.5)))
         e = fx.ease_in_out(u)
@@ -297,7 +313,7 @@ class ShotRenderer:
 
     def _band(self, shot, frame, t, u, punch):
         bh = shot.get('band_h', 1300)
-        is_photo = shot['src'].startswith('I')
+        is_photo = not is_video(shot['src'])
         if is_photo:
             key = ('band', shot['src'], bh)
             if key not in self.band_cache:

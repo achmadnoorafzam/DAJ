@@ -492,20 +492,28 @@ def build():
     beat = jingle_section(C0, 0)
     sections.append(('C_jingle', C0, beat))
 
-    # ============================================================ D: DECK THE HALLS (C major, 16 bars)
+    # ============================================================ D: DECK THE HALLS (C major, 16 bars + 4-bar tag)
     D0 = beat
     semis = 5  # G -> C
+    # the last phrase ("Troll the ancient Yuletide carol...") is repeated as a 4-bar tag, giving the
+    # hall / speeches part of the video 8 more seconds
+    dh = DH + seq_from(DH, 48, 64)
+    dh_ch = DH_CH + DH_CH[12:16]
+    d_bars = len(dh_ch)
     s.program(D0, CH_LEAD, GM['flute'])
     s.program(D0, CH_DBL, GM['celesta'])
     s.program(D0, CH_STR, GM['strings'])
     s.program(D0, CH_HARP, GM['harp'])
     s.note(D0, 2, CH_DRUM, DR['belltree'], 72)
     s.note(D0, 1.5, CH_DRUM, DR['crash'], 70)
-    chords = chord_timeline(DH_CH, semis)
-    play_seq(s, D0, DH, CH_LEAD, 86, legato=0.88, semis=semis)            # flute, bright register
-    play_seq(s, D0, DH, CH_DBL, 46, octave=1, legato=0.5, semis=semis)
+    chords = chord_timeline(dh_ch, semis)
+    play_seq(s, D0, dh, CH_LEAD, 86, legato=0.88, semis=semis)            # flute, bright register
+    play_seq(s, D0, dh, CH_DBL, 46, octave=1, legato=0.5, semis=semis)
     # second half: strings take the melody an octave lower, flute stays
-    play_seq(s, D0 + 32, seq_from(DH, 32), CH_STR, 72, legato=0.95, semis=semis - 12)
+    play_seq(s, D0 + 32, seq_from(dh, 32), CH_STR, 72, legato=0.95, semis=semis - 12)
+    # soft cymbal + bell tree marking the start of the tag
+    s.note(D0 + 64, 1.5, CH_DRUM, DR['crash'], 62)
+    s.note(D0 + 64, 2, CH_DRUM, DR['belltree'], 60)
     # pizzicato bass + offbeat pizz chords, harp arps
     for off, d, sym in chords:
         t = 0.0
@@ -527,7 +535,7 @@ def build():
             t += 0.5
             k += 1
     # light percussion: sleigh bells on beats, triangle on 2 & 4, soft kick
-    for bar in range(16):
+    for bar in range(d_bars):
         b0 = D0 + bar * 4
         for bt in range(4):
             s.note(b0 + bt, 0.4, CH_DRUM, DR['jingle'], 64 if bt % 2 == 0 else 50)
@@ -535,11 +543,12 @@ def build():
                 s.note(b0 + bt, 0.5, CH_DRUM, DR['tri_mute'], 40)
             if bt == 0 and bar >= 8:
                 s.note(b0 + bt, 0.5, CH_DRUM, DR['kick'], 70)
-    # horn countermelody on the second half (sustained chord tones)
-    for off, d, sym in chords[len(chords) // 2:]:
-        for p in close_voicing(sym, n('G3'), 2):
-            s.note(D0 + off, d * 0.95, CH_HORN, p, 56)
-    beat = D0 + 64
+    # horn countermelody from the second verse on (sustained chord tones)
+    for off, d, sym in chords:
+        if off >= 32 - 1e-6:
+            for p in close_voicing(sym, n('G3'), 2):
+                s.note(D0 + off, d * 0.95, CH_HORN, p, 56)
+    beat = D0 + 4 * d_bars
     sections.append(('D_deck', D0, beat))
 
     # ============================================================ E: BUILD (4 bars on A7)
