@@ -33,6 +33,9 @@ LABEL = 'MAJLIS MAKAN MALAM AMAL'
 TITLE_ZH = gala.T_ZH                       # 慈善有爱 · 荣耀绽放
 TITLE_V = '2.0'
 SUBTITLE = 'Charity with Love · Glory in Bloom'
+DEDIC = 'SEMPENA SAMBUTAN HARI LAHIR'           # sama seperti kad tajuk video dan kain rentang pentas
+HONOREE = 'YM Tengku Puteri Rosmawini'
+AWARDS = '& MAJLIS ANUGERAH KEHORMATAN ANTARABANGSA'
 DATE_SHORT = '19 DISEMBER 2026'
 VENUE = 'HXC GRAND BALLROOM  ·  UNITED POINT KL'
 
@@ -154,8 +157,8 @@ def baiki(path):
 
 # ------------------------------------------------------------------ bingkai
 W4, H4 = 2160, 2700                  # 4:5, 2x saiz suapan Facebook/Instagram (1080x1350)
-WIN = (330, 350, 1500, 2000)         # tingkap gambar 3:4: x, y, lebar, tinggi
-WIN_L = (350, 330, 2000, 1500)       # gambar landskap: tingkap 4:3 pada kanvas 5:4 (2700x2160)
+WIN = (360, 390, 1440, 1920)         # tingkap gambar 3:4: x, y, lebar, tinggi
+WIN_L = (430, 390, 1840, 1380)       # gambar landskap: tingkap 4:3 pada kanvas 5:4 (2700x2160)
 INSET = 60                           # garis bingkai dalam
 
 
@@ -276,37 +279,61 @@ def photo_shadow(fr, win, strength=0.70, r=34, dy=18):
     fr *= (1 - m)
 
 
+def ink_h(L):
+    return L.ink[1] - L.ink[0]
+
+
+def stack(rows, top, bottom):
+    """rows: [(lapisan, jarak sebelum)]. Pusat dakwat setiap baris, blok berpusat menegak antara top & bottom."""
+    total = sum(g + ink_h(L) for L, g in rows) - rows[0][1]
+    yy = (top + bottom) / 2 - total / 2 - rows[0][1]
+    out = []
+    for L, g in rows:
+        out.append(yy + g + ink_h(L) / 2)
+        yy += g + ink_h(L)
+    return out
+
+
+def header_rows(w):
+    """Nama majlis dalam BM, 中文 dan English (tagline rasmi pada kain rentang), seperti kad tajuk video."""
+    return [(T(LABEL, 'sans_semibold', 40, tracking=14, fill='gold', shadow=0.6), 0),
+            (T(TITLE_ZH, 'cjk', 104, fill='gold', glow=0.22, shadow=0.6), 24),
+            (fit(SUBTITLE, 'serif_italic', 54, w - 40, wght=500, fill='#f5ecd9', shadow=0.6), 22)]
+
+
+def footer_rows(w):
+    """Sempena hari lahir YM Tengku Puteri Rosmawini & majlis anugerah, kemudian tarikh dan tempat."""
+    return [(fit(DEDIC, 'sans_semibold', 30, w - 80, tracking=9, fill='#f5ecd9', shadow=0.6), 0),
+            (fit(HONOREE, 'cinzel', 62, w - 80, wght=700, tracking=2, fill='gold', glow=0.18, shadow=0.6), 20),
+            (fit(AWARDS, 'sans_semibold', 28, w - 80, tracking=8, fill='#f5ecd9', shadow=0.6), 18),
+            (T(DATE_SHORT, 'cinzel', 44, wght=600, tracking=5, fill='gold', shadow=0.6), 30),
+            (fit(VENUE, 'sans_semibold', 32, w - 60, tracking=7, fill='#f5ecd9', shadow=0.6), 22)]
+
+
 def texts(fr, W, H, win):
     x, y, w, h = win
     cx = W / 2
-    # kepala: nama majlis
-    top0, top1 = INSET + 12, y - 18                     # antara garis dalam & garis halus gambar
-    kick = T(LABEL, 'sans_semibold', 40, tracking=14, fill='gold', shadow=0.6)
-    zh = T(TITLE_ZH, 'cjk', 104, fill='gold', glow=0.22, shadow=0.6)
-    v2 = T(TITLE_V, 'cinzel', 40, wght=700, fill='gold', glow=0.15, shadow=0.5)
-    hk, hz, gap = kick.ink[1] - kick.ink[0], zh.ink[1] - zh.ink[0], 30
-    yb = (top0 + top1) / 2 - (hk + gap + hz) / 2
-    place(fr, kick, cx, yb + hk / 2)
+    # kepala: antara garis dalam & garis halus gambar
+    rows = header_rows(w)
+    (kick, _), (zh, _), (sub, _) = rows
+    yk, yz, ys = stack(rows, INSET + 12, y - 18)
+    place(fr, kick, cx, yk)
     zx = cx - 22
-    place(fr, zh, zx, yb + hk + gap + hz / 2)
-    place(fr, v2, zx + (zh.w - 2 * zh.padx) / 2 + 36, yb + hk + gap + hz * 0.18)
-    # kaki: tagline, tarikh, tempat
-    bot0, bot1 = y + h + 18, H - INSET - 12
-    sub = fit(SUBTITLE, 'serif_italic', 62, w - 40, wght=500, fill='#f5ecd9', shadow=0.6)
-    date = T(DATE_SHORT, 'cinzel', 44, wght=600, tracking=5, fill='gold', shadow=0.6)
-    venue = fit(VENUE, 'sans_semibold', 34, w - 60, tracking=7, fill='#f5ecd9', shadow=0.6)
-    hs, hd, hv = sub.ink[1] - sub.ink[0], date.ink[1] - date.ink[0], venue.ink[1] - venue.ink[0]
-    g1, g2 = 30, 30
-    yb = (bot0 + bot1) / 2 - (hs + g1 + hd + g2 + hv) / 2
-    place(fr, sub, cx, yb + hs / 2)
-    yd = yb + hs + g1 + hd / 2
-    place(fr, date, cx, yd)
+    place(fr, zh, zx, yz)
+    v2 = T(TITLE_V, 'cinzel', 40, wght=700, fill='gold', glow=0.15, shadow=0.5)
+    place(fr, v2, zx + (zh.w - 2 * zh.padx) / 2 + 36, yz - ink_h(zh) * 0.32)
+    place(fr, sub, cx, ys)
+    # kaki
+    rows = footer_rows(w)
+    centres = stack(rows, y + h + 18, H - INSET - 12)
+    for (L, _), c in zip(rows, centres):
+        place(fr, L, cx, c)
+    date, yd = rows[3][0], centres[3]
     dw = (date.w - 2 * date.padx) / 2 + 30              # garis emas pudar di kiri & kanan tarikh
     for sgn in (-1, 1):
         a, b = sorted((cx + sgn * (dw + 16), cx + sgn * (dw + 210)))
         hline_fade(fr, a, b, yd, GOLD, 0.85, 2.0, fade_to='right' if sgn > 0 else 'left')
         diamond(fr, cx + sgn * dw, yd, 7, hex_rgb('#e9c979'), 0.95)
-    place(fr, venue, cx, yd + hd / 2 + g2 + hv / 2)
 
 
 def hline_fade(frame, x0, x1, y, col, alpha, th=2.0, fade_to='right'):

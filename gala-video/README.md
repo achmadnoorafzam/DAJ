@@ -83,14 +83,18 @@ Teks ucapan dibaca daripada fail JSON tempatan, sama seperti gambar: `media2/uca
 
 `bingkai_foto.py` membaiki gambar majlis dan meletakkannya dalam bingkai yang sama tema dengan video: latar maroon
 (CRIMSON → DEEP), teks emas bergradien, bokeh dan debu emas, garis bingkai berganda dengan hiasan berlian.
-Bingkai memaparkan nama majlis (MAJLIS MAKAN MALAM AMAL · 慈善有爱 · 荣耀绽放 2.0), tagline, tarikh dan tempat.
+Teks bingkai ikut susunan kad tajuk video dan kain rentang pentas:
+- **Atas:** nama majlis dalam BM, 中文 dan English (MAJLIS MAKAN MALAM AMAL · 慈善有爱 · 荣耀绽放 2.0 ·
+  *Charity with Love · Glory in Bloom*).
+- **Bawah:** sempena Sambutan Hari Lahir **YM Tengku Puteri Rosmawini** & Majlis Anugerah Kehormatan
+  Antarabangsa, diikuti tarikh dan tempat.
 
 | Output | Saiz | Catatan |
 |---|---|---|
 | `Bingkai_NN_<nama>.jpg` (potret) | 2160×2700 (4:5) | 2× saiz suapan Facebook/Instagram (1080×1350), gambar 3:4 penuh tanpa crop |
 | `Bingkai_NN_<nama>.jpg` (landskap) | 2700×2160 (5:4) | gambar 4:3 penuh tanpa crop |
 | `Foto_Dibaiki_<nama>.jpg` | resolusi asal | gambar dibaiki tanpa bingkai |
-| `Templat_Bingkai_4x5_2160x2700.png` | 2160×2700 | templat kosong; tingkap lutsinar **x=330 y=350, 1500×2000** (3:4) |
+| `Templat_Bingkai_4x5_2160x2700.png` | 2160×2700 | templat kosong; tingkap lutsinar **x=360 y=390, 1440×1920** (3:4) |
 
 - **Pilih gambar unik dahulu.** `tools/dedupe.py` (hash persepsi) mengumpulkan gambar yang hampir sama.
   Kemudian semak dengan mata: detik yang sama boleh dirakam beberapa kali dari sudut atau orientasi lain (contohnya
@@ -109,8 +113,8 @@ Bingkai memaparkan nama majlis (MAJLIS MAKAN MALAM AMAL · 慈善有爱 · 荣�
   - tiada metadata EXIF (GPS dan maklumat telefon dibuang);
   - boleh dihasilkan semula bait demi bait pada versi pustaka yang sama.
   - Latar (kedudukan bokeh) berbeza sedikit ikut urutan gambar dalam arahan.
-- **Guna templat** dalam Canva atau Photoshop: letak gambar 3:4 di bawah templat, pada x=330 y=350 dengan saiz
-  1500×2000.
+- **Guna templat** dalam Canva atau Photoshop: letak gambar 3:4 di bawah templat, pada x=360 y=390 dengan saiz
+  1440×1920.
 
 ```bash
 venv/bin/python -I bingkai_foto.py bingkai/ --templat foto1.jpg foto2.jpg   # bingkai + foto dibaiki + templat
@@ -118,7 +122,7 @@ venv/bin/python -I bingkai_foto.py bingkai/ --sebelum-selepas foto1.jpg     # fo
 ```
 
 Untuk majlis lain, ubah teks di bahagian atas `bingkai_foto.py`: `LABEL`, `TITLE_ZH`, `TITLE_V`, `SUBTITLE`,
-`DATE_SHORT` dan `VENUE`.
+`DEDIC`, `HONOREE`, `AWARDS`, `DATE_SHORT` dan `VENUE`.
 
 ## Fail
 
