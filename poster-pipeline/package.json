@@ -1,0 +1,12 @@
+{
+  "name": "poster-pipeline",
+  "private": true,
+  "description": "Tukar laporan video kepada siri poster 4:5 (HTML/CSS -> PNG)",
+  "scripts": {
+    "render": "node render.js ../output/posters"
+  },
+  "dependencies": {
+    "@fontsource/anton": "^5.0.0",
+    "@fontsource/poppins": "^5.0.0"
+  }
+}

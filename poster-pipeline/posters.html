@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>Laporan Khas: Kebakaran Kayu Madang (siri poster)</title>
+<style>
+/* Fon sumber terbuka (SIL OFL) dipasang melalui npm: @fontsource/anton, @fontsource/poppins */
+@font-face { font-family: "Anton"; font-weight: 400; src: url("node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-weight: 400; src: url("node_modules/@fontsource/poppins/files/poppins-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-weight: 500; src: url("node_modules/@fontsource/poppins/files/poppins-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-weight: 600; src: url("node_modules/@fontsource/poppins/files/poppins-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-weight: 700; src: url("node_modules/@fontsource/poppins/files/poppins-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-weight: 800; src: url("node_modules/@fontsource/poppins/files/poppins-latin-800-normal.woff2") format("woff2"); }
+
+:root {
+  --navy-950: #061229;
+  --navy-900: #0a1a38;
+  --navy-800: #0e2550;
+  --navy-700: #143268;
+  --blue-500: #2563b8;
+  --sky: #3fa9f5;
+  --red: #d6262f;
+  --yellow: #ffd23f;
+  --white: #ffffff;
+  --muted: rgba(255, 255, 255, .74);
+  --faint: rgba(255, 255, 255, .58);
+  --pad: 64px;
+  --photos: "../work/posters/photos";
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #222; padding: 40px; display: flex; flex-direction: column; gap: 40px; align-items: center; }
+
+.poster {
+  position: relative; width: 1080px; height: 1350px; overflow: hidden;
+  background: var(--navy-950); color: var(--white);
+  font-family: "Poppins", "Inter", sans-serif; font-weight: 500;
+  -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision;
+}
+.anton { font-family: "Anton", "Inter", sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: .4px; }
+
+/* latar grid seperti video */
+.grid-bg {
+  background:
+    radial-gradient(1100px 650px at 85% -8%, rgba(63, 169, 245, .20), transparent 62%),
+    radial-gradient(900px 620px at -12% 108%, rgba(214, 38, 47, .12), transparent 60%),
+    linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px) 0 0 / 54px 54px,
+    linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px) 0 0 / 54px 54px,
+    linear-gradient(180deg, #12306a 0%, #0c2148 52%, #081733 100%);
+}
+/* tekstur bijian halus (menyembunyikan kelembutan gambar video) */
+.grain::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: .10; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+.layer { position: absolute; z-index: 2; }
+
+/* gambar */
+.photo { position: absolute; left: 0; right: 0; top: 0; background-size: cover; background-repeat: no-repeat; z-index: 0; }
+.photo::after { content: ""; position: absolute; inset: 0; }
+.credit {
+  position: absolute; z-index: 3; right: var(--pad); padding: 6px 12px; border-radius: 4px;
+  background: rgba(6, 18, 41, .72); color: var(--muted); font-size: 17px; font-weight: 500; letter-spacing: .2px;
+}
+
+/* jenama atas */
+.brand { position: absolute; z-index: 5; top: 56px; left: 0; height: 70px; display: flex; align-items: stretch; }
+.brand .name { background: var(--white); color: var(--navy-900); font-size: 44px; padding: 0 26px 0 var(--pad); display: flex; align-items: center; }
+.brand .tag { background: var(--red); color: var(--white); font-size: 31px; padding: 0 38px 0 24px; display: flex; align-items: center;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 20px) 100%, 0 100%); margin-left: -1px; }
+.brand .date { color: rgba(255, 255, 255, .9); font-weight: 700; font-size: 21px; letter-spacing: .5px; display: flex; align-items: center; padding-left: 14px;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .55); }
+.pager { position: absolute; z-index: 5; top: 56px; right: var(--pad); height: 70px; display: flex; flex-direction: column; justify-content: center; align-items: flex-end; gap: 8px; }
+.pager .n { font-size: 30px; line-height: 1; text-shadow: 0 1px 6px rgba(0, 0, 0, .5); }
+.pager .n span { color: rgba(255, 255, 255, .55); }
+.pager .bar { display: flex; gap: 5px; }
+.pager .bar i { width: 16px; height: 5px; background: rgba(255, 255, 255, .28); border-radius: 1px; }
+.pager .bar i.on { background: var(--yellow); }
+
+/* label bahagian */
+.tag-red { display: inline-block; background: var(--red); color: var(--white); font-weight: 700; font-size: 22px; letter-spacing: 2.4px;
+  text-transform: uppercase; padding: 7px 16px 6px; line-height: 1.2; }
+.pill { display: inline-flex; align-items: center; gap: 12px; padding: 10px 18px 9px; border-radius: 999px; background: rgba(6, 18, 41, .72);
+  font-weight: 700; font-size: 22px; letter-spacing: 1.2px; text-transform: uppercase; border: 1px solid rgba(255, 255, 255, .16); }
+.pill .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 5px rgba(214, 38, 47, .28); }
+
+/* tajuk */
+.hl { font-size: 120px; line-height: .98; }
+.hl .y { color: var(--yellow); }
+.hl .s { color: var(--sky); }
+
+/* sumber + kaki */
+.src { position: absolute; z-index: 4; left: var(--pad); right: var(--pad); bottom: 100px; padding-top: 13px; border-top: 1px solid rgba(255, 255, 255, .16);
+  font-size: 18.5px; line-height: 1.4; color: var(--faint); }
+.src b { color: rgba(255, 255, 255, .8); font-weight: 600; }
+.foot { position: absolute; z-index: 4; left: var(--pad); right: var(--pad); bottom: 42px; height: 40px; display: flex; align-items: center; justify-content: space-between; }
+.foot .team { display: flex; align-items: center; gap: 14px; font-weight: 600; font-size: 23px; }
+.foot .team::before { content: ""; width: 6px; height: 32px; background: var(--yellow); border-radius: 1px; }
+.foot .url { font-weight: 600; font-size: 22px; color: var(--sky); letter-spacing: .3px; }
+.foot .swipe { font-weight: 700; font-size: 22px; color: var(--yellow); letter-spacing: .6px; display: flex; align-items: center; gap: 10px; }
+.foot .swipe svg { width: 26px; height: 26px; }
+
+/* kotak tajuk gaya video (putih + jalur biru muda) */
+.titlebox { display: inline-block; background: var(--white); color: var(--navy-900); padding: 22px 44px 18px var(--pad); border-right: 14px solid var(--sky);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .35); }
+.titlebox .l2 { color: var(--blue-500); }
+
+/* jubin statistik */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.stat { background: rgba(255, 255, 255, .07); border-left: 6px solid var(--yellow); padding: 16px 18px 15px 20px; }
+.stat .v { font-size: 64px; line-height: 1; color: var(--yellow); }
+.stat .v small { font-size: 30px; color: var(--white); margin-left: 6px; letter-spacing: .6px; }
+.stat .l { margin-top: 8px; font-weight: 600; font-size: 21px; line-height: 1.28; color: rgba(255, 255, 255, .88); }
+
+.icon { width: 1em; height: 1em; flex: none; }
+.ico-stroke { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ===== P2 ===== */
+.bignum { display: flex; align-items: flex-end; gap: 26px; }
+.bignum .v { font-size: 262px; line-height: .86; color: var(--yellow); }
+.bignum .u { padding-bottom: 10px; }
+.bignum .u .t { font-size: 96px; line-height: .92; }
+.bignum .u .d { font-weight: 600; font-size: 30px; color: var(--muted); margin-top: 10px; }
+.card { border-radius: 6px; padding: 24px 28px; display: flex; gap: 24px; align-items: center; }
+.card .ic { width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.card .ic svg { width: 40px; height: 40px; }
+.card .t { font-size: 44px; line-height: 1; }
+.card .d { font-weight: 600; font-size: 27px; margin-top: 8px; color: rgba(255, 255, 255, .92); }
+.card.red { background: linear-gradient(90deg, #d6262f, #b81d27); box-shadow: 0 14px 40px rgba(214, 38, 47, .28); }
+.card.red .ic { background: rgba(255, 255, 255, .16); }
+.card.navy { background: rgba(14, 37, 80, .78); border: 1px solid rgba(255, 255, 255, .14); align-items: flex-start; }
+.card.navy .ic { background: rgba(63, 169, 245, .16); color: var(--sky); }
+.chips { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px 8px 14px; border-radius: 999px; background: rgba(255, 255, 255, .12);
+  font-weight: 600; font-size: 25px; }
+.chip svg { width: 24px; height: 24px; color: var(--yellow); }
+
+/* ===== P3 ===== */
+.quote-xl { font-size: 128px; line-height: .97; }
+.quote-xl .qm { color: var(--yellow); }
+.attrib { font-size: 28.5px; line-height: 1.42; color: rgba(255, 255, 255, .9); border-left: 6px solid var(--yellow); padding-left: 22px; }
+.attrib b { color: var(--white); font-weight: 700; }
+.strip3 { display: flex; align-items: center; gap: 24px; background: rgba(6, 18, 41, .78); border: 1px solid rgba(255, 255, 255, .14); padding: 14px 26px 14px 22px; border-radius: 6px; }
+.strip3 .n { font-size: 118px; line-height: .9; color: var(--red); text-shadow: 0 6px 24px rgba(214, 38, 47, .35); }
+.strip3 .t { font-size: 44px; line-height: 1; }
+.strip3 .t .y { color: var(--yellow); }
+.strip3 .d { font-size: 20px; color: var(--muted); margin-top: 8px; }
+
+/* ===== P4 ===== */
+.hazards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+.hz { display: flex; align-items: center; gap: 14px; background: rgba(14, 37, 80, .85); border-left: 5px solid var(--yellow); padding: 14px 14px 13px 16px; }
+.hz svg { width: 50px; height: 50px; flex: none; }
+.hz .t { font-size: 44px; line-height: 1; }
+.hz .d { font-size: 18.5px; font-weight: 600; color: var(--muted); margin-top: 4px; line-height: 1.2; }
+
+/* ===== P5 ===== */
+.country { position: relative; background: rgba(8, 23, 51, .78); border: 1px solid rgba(255, 255, 255, .12); border-radius: 8px; padding: 22px 30px 20px; overflow: hidden; }
+.country .head { display: flex; align-items: center; gap: 18px; }
+.country .flag { width: 66px; height: 44px; border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255, 255, 255, .25); flex: none; }
+.country .flag svg { display: block; width: 100%; height: 100%; }
+.country .name { font-size: 50px; line-height: 1; }
+.country .since { margin-left: auto; font-weight: 700; font-size: 21px; color: var(--yellow); letter-spacing: 1px; text-transform: uppercase; }
+.country .row { display: flex; gap: 34px; margin-top: 16px; align-items: flex-end; }
+.country .kv { display: flex; align-items: flex-end; gap: 14px; }
+.country .kv .v { font-size: 84px; line-height: .9; color: var(--yellow); }
+.country .kv .v small { font-size: 40px; margin-left: 4px; }
+.country .kv .l { font-weight: 600; font-size: 22.5px; line-height: 1.25; color: rgba(255, 255, 255, .9); padding-bottom: 6px; }
+.country .s { margin-top: 12px; font-size: 16.5px; color: var(--faint); }
+.country .s::before { content: "Sumber: "; font-weight: 600; color: rgba(255, 255, 255, .7); }
+
+/* ===== P6 ===== */
+.tl { position: relative; padding-left: 58px; }
+.tl::before { content: ""; position: absolute; left: 13px; top: 18px; bottom: 30px; width: 4px; background: linear-gradient(180deg, var(--sky), var(--red)); border-radius: 2px; }
+.tl .node { position: relative; }
+.tl .node + .node { margin-top: 40px; }
+.tl .node::before { content: ""; position: absolute; left: -58px; top: 10px; width: 30px; height: 30px; border-radius: 50%; border: 6px solid var(--navy-900); }
+.tl .node.a::before { background: var(--sky); box-shadow: 0 0 0 4px rgba(63, 169, 245, .35); }
+.tl .node.b::before { background: var(--red); box-shadow: 0 0 0 4px rgba(214, 38, 47, .35); }
+.tl .date { font-size: 58px; line-height: 1; }
+.tl .what { font-weight: 700; font-size: 25px; color: var(--yellow); margin-top: 8px; letter-spacing: .3px; }
+.parties { display: flex; align-items: center; margin-top: 14px; }
+.parties .p { background: #1f4f99; padding: 10px 18px 9px; font-size: 30px; line-height: 1; border-radius: 4px; }
+.parties .link { width: 34px; height: 4px; background: var(--yellow); }
+.tl .desc { font-size: 24px; line-height: 1.4; color: var(--muted); margin-top: 12px; }
+.status { display: flex; align-items: baseline; gap: 14px; margin-top: 6px; }
+.status .k { font-size: 54px; }
+.status .q { font-size: 118px; line-height: .9; color: var(--red); }
+.calendar { width: 320px; border-radius: 10px; overflow: hidden; background: var(--white); color: var(--navy-900); text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, .4); }
+.calendar .top { background: var(--red); color: var(--white); font-size: 40px; padding: 12px 0 10px; position: relative; }
+.calendar .num { font-size: 184px; line-height: .95; padding-top: 14px; }
+.calendar .unit { font-size: 48px; line-height: 1; margin-top: 2px; }
+.calendar .cap { font-weight: 600; font-size: 19px; color: #42557a; padding: 10px 14px 18px; }
+.mw { width: 320px; margin-top: 20px; background: rgba(8, 23, 51, .78); border: 1px solid rgba(255, 255, 255, .14); border-radius: 10px; padding: 20px 22px; display: flex; gap: 18px; align-items: center; }
+.mw .batt { width: 44px; height: 70px; border-radius: 8px; background: linear-gradient(180deg, #34d399, #10b981); position: relative; flex: none; }
+.mw .batt::before { content: ""; position: absolute; left: 13px; top: -7px; width: 18px; height: 8px; border-radius: 3px 3px 0 0; background: #10b981; }
+.mw .v { font-size: 66px; line-height: 1; color: var(--yellow); }
+.mw .l { font-weight: 600; font-size: 17px; line-height: 1.3; color: var(--muted); margin-top: 4px; }
+
+/* ===== P7 ===== */
+.steps { display: flex; flex-direction: column; gap: 9px; }
+.step { display: flex; align-items: stretch; height: 76px; }
+.step .no { width: 76px; flex: none; background: var(--yellow); color: var(--navy-900); display: grid; place-items: center; font-size: 50px; line-height: 1; }
+.step .tx { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 0 22px 0 24px; background: rgba(255, 255, 255, .075);
+  font-weight: 600; font-size: 29px; line-height: 1.15; }
+.step .tx svg { width: 44px; height: 44px; color: var(--sky); flex: none; }
+.callout { display: flex; align-items: center; gap: 22px; background: rgba(6, 18, 41, .7); border: 1px solid rgba(63, 169, 245, .45); border-radius: 8px; padding: 14px 24px; }
+.callout svg { width: 96px; height: 60px; flex: none; }
+.callout .t { font-weight: 600; font-size: 24.5px; line-height: 1.35; }
+.callout .t b { color: var(--yellow); font-weight: 700; }
+
+/* ===== P8 ===== */
+.bigquote { font-weight: 700; font-size: 45px; line-height: 1.3; letter-spacing: -.2px; }
+.bigquote .y { color: var(--yellow); }
+.bigquote .qm { font-family: "Anton", sans-serif; color: var(--yellow); font-size: 1.35em; line-height: 0; vertical-align: -.12em; margin-right: 4px; }
+.sources { background: rgba(6, 18, 41, .82); border-left: 6px solid var(--sky); padding: 22px 28px 20px; border-radius: 0 8px 8px 0; }
+.sources .h { font-size: 34px; line-height: 1; }
+.sources .h span { color: var(--sky); }
+.sources ul { list-style: none; margin-top: 14px; display: grid; gap: 5px; }
+.sources li { font-size: 19.5px; line-height: 1.35; color: rgba(255, 255, 255, .86); padding-left: 20px; position: relative; }
+.sources li::before { content: ""; position: absolute; left: 0; top: .55em; width: 8px; height: 8px; background: var(--sky); border-radius: 1px; }
+</style>
+</head>
+<body>
+
+<!-- Ikon SVG (stroke) yang diguna semula -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path class="ico-stroke" d="M12 2.8s-6.6 7.3-6.6 11.9a6.6 6.6 0 0 0 13.2 0C18.6 10.1 12 2.8 12 2.8z"/><path class="ico-stroke" d="M8.7 15.2a3.4 3.4 0 0 0 3 3"/></symbol>
+    <symbol id="i-smoke" viewBox="0 0 24 24"><path class="ico-stroke" d="M6.8 18.5h10.4a4.1 4.1 0 0 0 .5-8.15 5.9 5.9 0 0 0-11.4-1.1 4.6 4.6 0 0 0 .5 9.25z"/><path class="ico-stroke" d="M8 21.5h8"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 22s-7-6-7-11.6a7 7 0 0 1 14 0C19 16 12 22 12 22z" fill="currentColor"/><circle cx="12" cy="10.3" r="2.6" fill="#0a1a38"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 2.6 1.6 20.8h20.8L12 2.6z" fill="#ffd23f" stroke="#ffd23f" stroke-width="1.2" stroke-linejoin="round"/><rect x="10.85" y="8.6" width="2.3" height="6.6" rx="1.1" fill="#0a1a38"/><circle cx="12" cy="17.6" r="1.35" fill="#0a1a38"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path class="ico-stroke" d="M13.2 2.5 4.6 13.6h6.6l-1 7.9 8.6-11.1h-6.6l1-7.9z"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path class="ico-stroke" d="M12 2.6c.9 3.6 5.3 5.4 5.3 10.6a5.3 5.3 0 0 1-10.6 0c0-2.3 1-3.9 2.3-5.1.2 1.7 1.2 2.9 2.4 3.1-.6-2.9-.1-5.8.6-8.6z"/></symbol>
+    <symbol id="i-recycle" viewBox="0 0 24 24"><path class="ico-stroke" d="M7.2 19.5H4.6a1.6 1.6 0 0 1-1.4-2.4l2.3-4"/><path class="ico-stroke" d="m9.9 6.2 1.3-2.2a1.6 1.6 0 0 1 2.7 0l2.4 4.1"/><path class="ico-stroke" d="M14.4 19.5h5a1.6 1.6 0 0 0 1.4-2.4l-1.3-2.2"/><path class="ico-stroke" d="m12 17 2.4 2.5L12 22"/><path class="ico-stroke" d="m3.4 9.4 2.1 3.7 3.5-1.3"/><path class="ico-stroke" d="m20.6 11.6-1.3-3.5 -3.6 0"/></symbol>
+    <symbol id="i-wind" viewBox="0 0 24 24"><path class="ico-stroke" d="M3 8.2h10.4a2.9 2.9 0 1 0-2.9-2.9"/><path class="ico-stroke" d="M3 15.8h13.8a2.9 2.9 0 1 1-2.9 2.9"/><path class="ico-stroke" d="M3 12h17.6a2.4 2.4 0 1 0-2.4-2.4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path class="ico-stroke" d="M12 2.8 4.6 5.8v5.9c0 4.6 3.1 7.9 7.4 9.5 4.3-1.6 7.4-4.9 7.4-9.5V5.8L12 2.8z"/><path class="ico-stroke" d="m8.6 12 2.4 2.4 4.5-4.7"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path class="ico-stroke" stroke-width="2.6" d="M9 5.5 15.5 12 9 18.5"/></symbol>
+  </defs>
+</svg>
+
+<!-- =========================================================== 01 KULIT -->
+<section class="poster grain" id="kulit">
+  <div class="photo" style="height:900px;background-image:url('../work/posters/photos/smoke.png');background-position:50% 40%;filter:saturate(1.15) contrast(1.06);"></div>
+  <div class="layer" style="inset:0;height:900px;background:linear-gradient(180deg,rgba(6,18,41,.78) 0%,rgba(6,18,41,.15) 20%,rgba(6,18,41,0) 42%,rgba(6,18,41,.55) 70%,#061229 100%);z-index:1"></div>
+
+  <div class="brand"><div class="name anton">Warisan Portal</div><div class="tag anton">Laporan Khas</div><div class="date">18 DIS 2026</div></div>
+  <div class="pager"><div class="n anton">01<span>/08</span></div><div class="bar"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+
+  <div class="layer" style="left:var(--pad);top:176px"><span class="pill"><span class="dot"></span>16 Dis 2026 &bull; 4.06 petang</span></div>
+  <div class="credit" style="top:440px">Gambar fail: kebakaran di tapak Kayu Madang</div>
+
+  <div class="layer" style="left:0;top:490px;right:0">
+    <div style="padding-left:var(--pad)"><span class="tag-red">Sepanggar, Sabah</span></div>
+    <div class="titlebox hl anton" style="margin-top:10px;font-size:128px"><div>Kayu Madang</div><div class="l2">Terbakar Lagi</div></div>
+  </div>
+
+  <div class="layer" style="left:var(--pad);right:var(--pad);top:870px">
+    <p style="font-size:29px;line-height:1.42;color:rgba(255,255,255,.92)">Pemadaman terjejas akibat <b style="color:var(--yellow);font-weight:700">kekurangan bekalan air</b>; asap tebal menyelubungi Kota Kinabalu, Tuaran dan Penampang.</p>
+    <div class="stats" style="margin-top:28px">
+      <div class="stat"><div class="v anton">8.09<small>hektar</small></div><div class="l">kira-kira 20 ekar terbakar</div></div>
+      <div class="stat"><div class="v anton">3<small>kali</small></div><div class="l">kebakaran besar dalam 2 tahun</div></div>
+      <div class="stat"><div class="v anton">800<small>tan</small></div><div class="l">sampah diterima setiap hari</div></div>
+    </div>
+  </div>
+
+  <div class="src"><b>Sumber:</b> JBPM Sabah/Bernama, The Star (17 Dis 2026) &bull; IDS Sabah &amp; ADUN Pantai Dalit</div>
+  <div class="foot"><div class="team">Warisan Portal VP Media Team</div><div class="swipe">Leret untuk laporan penuh<svg class="icon"><use href="#i-chev"/></svg></div></div>
+</section>
+
+<!-- =========================================================== 02 FAKTA -->
+<section class="poster grain" id="fakta-kejadian">
+  <div class="photo" style="height:660px;background-image:url('../work/posters/photos/heap.png');background-position:50% 55%;filter:saturate(1.05) contrast(1.05);"></div>
+  <div class="layer" style="inset:0;height:660px;background:linear-gradient(180deg,rgba(6,18,41,.78) 0%,rgba(6,18,41,.1) 24%,rgba(6,18,41,.1) 45%,rgba(6,18,41,.8) 80%,#061229 100%);z-index:1"></div>
+
+  <div class="brand"><div class="name anton">Warisan Portal</div><div class="tag anton">Laporan Khas</div><div class="date">18 DIS 2026</div></div>
+  <div class="pager"><div class="n anton">02<span>/08</span></div><div class="bar"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+
+  <div class="layer" style="left:var(--pad);top:176px"><span class="pill"><span class="dot"></span>16 Disember 2026 &bull; 4.06 petang</span></div>
+  <div class="credit" style="top:472px">Gambar fail: timbunan sampah berasap, Kayu Madang</div>
+
+  <div class="layer" style="left:var(--pad);right:var(--pad);top:522px">
+    <span class="tag-red">Fakta kejadian</span>
+    <div class="bignum" style="margin-top:22px">
+      <div class="v anton">8.09</div>
+      <div class="u"><div class="t anton">Hektar<br>terbakar</div><div class="d">kira-kira 20 ekar</div></div>
+    </div>
+  </div>
+
+  <div class="layer" style="left:var(--pad);right:var(--pad);top:850px;display:flex;flex-direction:column;gap:18px">
+    <div class="card red">
+      <div class="ic"><svg><use href="#i-drop"/></svg></div>
+      <div><div class="t anton">Pemadaman terjejas</div><div class="d">Bekalan air tidak mencukupi</div></div>
+    </div>
+    <div class="card navy">
+      <div class="ic"><svg><use href="#i-smoke"/></svg></div>
+      <div>
+        <div class="t anton">Diselubungi asap tebal</div>
+        <div class="chips">
+          <span class="chip"><svg><use href="#i-pin"/></svg>Kota Kinabalu</span>
+          <span class="chip"><svg><use href="#i-pin"/></svg>Tuaran</span>
+          <span class="chip"><svg><use href="#i-pin"/></svg>Penampang</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="src"><b>Sumber:</b> JBPM Sabah, via Bernama, 17 Dis 2026</div>
+  <div class="foot"><div class="team">Warisan Portal VP Media Team</div><div class="url">warisanportal.com</div></div>
+</section>
+
+<!-- =========================================================== 03 REAKSI -->
+<section class="poster grain" id="reaksi">
+  <div class="photo" style="height:740px;background-image:url('../work/posters/photos/sepanggar.png');background-position:50% 60%;filter:saturate(1.08) contrast(1.05);"></div>
+  <div class="layer" style="inset:0;height:740px;background:linear-gradient(180deg,rgba(6,18,41,.75) 0%,rgba(6,18,41,.1) 22%,rgba(6,18,41,.05) 45%,rgba(6,18,41,.82) 80%,#061229 100%);z-index:1"></div>
+
+  <div class="brand"><div class="name anton">Warisan Portal</div><div class="tag anton">Laporan Khas</div><div class="date">18 DIS 2026</div></div>
+  <div class="pager"><div class="n anton">03<span>/08</span></div><div class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div></div>
+  <div class="credit" style="top:508px">Gambar: FB Sabahan Page Bah</div>
+
+  <div class="layer" style="left:var(--pad);right:var(--pad);top:556px">
+    <span class="tag-red">Reaksi</span>
+    <div class="quote-xl anton" style="margin-top:14px;font-size:120px"><span class="qm">&ldquo;</span>Sepanggar bukan<br>tong sampah.<span class="qm">&rdquo;</span></div>
+    <div class="attrib" style="margin-top:24px">
+      <div style="font-weight:700;font-size:30px;color:#fff">Datuk Mohd Azis Jamman</div>
+      <div style="font-size:22px;color:var(--muted);margin-top:2px">Naib Presiden Parti Warisan &bull; Ketua Bahagian Sepanggar</div>
+    </div>
+    <p style="margin-top:18px;font-size:28px;line-height:1.42;color:rgba(255,255,255,.92)">Beliau berterima kasih kepada bomba, namun <b style="color:var(--yellow);font-weight:700">mempersoalkan langkah pencegahan oleh DBKK</b>.</p>
+  </div>
+
+  <div class="layer" style="left:var(--pad);right:var(--pad);top:1060px">
+    <div class="strip3">
+      <div class="n anton">3</div>
+      <div><div class="t anton">Kebakaran besar <span class="y">dalam 2 tahun</span></div><div class="d">di tapak Kayu Madang, menurut The Star (17 Dis 2026)</div></div>
+    </div>
+  </div>
+
+  <div class="src"><b>Sumber:</b> kenyataan media Datuk Mohd Azis Jamman, 18 Dis 2026 &bull; The Star, 17 Dis 2026</div>
+  <div class="foot"><div class="team">Warisan Portal VP Media Team</div><div class="url">warisanportal.com</div></div>
+</section>
+
+<!-- =========================================================== 04 DI LAPANGAN -->
+<section class="poster grain" id="di-lapangan">
+  <div class="photo" style="height:640px;background-image:url('../work/posters/photos/aerial.png');background-position:50% 50%;filter:saturate(1.05) contrast(1.06);"></div>
+  <div class="layer" style="inset:0;height:640px;background:linear-gradient(180deg,rgba(6,18,41,.78) 0%,rgba(6,18,41,.1) 24%,rgba(6,18,41,.1) 48%,rgba(6,18,41,.85) 82%,#061229 100%);z-index:1"></div>
+
+  <div class="brand"><div class="name anton">Warisan Portal</div><div class="tag anton">Laporan Khas</div><div class="date">18 DIS 2026</div></div>
+  <div class="pager"><div class="n anton">04<span>/08</span></div><div class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
+  <div class="credit" style="top:428px">Gambar: tapak Kayu Madang &bull; FB Sabahan Page Bah</div>
+
+  <div class="layer" style="left:var(--pad);right:var(--pad);top:476px">
+    <span class="tag-red">Di lapangan</span>
+    <div class="bignum" style="margin-top:20px;gap:30px">
+      <div class="v anton" style="color:var(--white);font-size:236px">800</div>
+      <div class="u" style="padding-bottom:4px"><div class="t anton" style="font-size:74px;color:var(--yellow)">Tan sampah<br>setiap hari</div><div class="d">dari lima daerah</div></div>
+    </div>
+  </div>
+
+  <!-- rajah hab: lima daerah -> Kayu Madang (skematik, bukan peta) -->
+  <svg class="layer" style="left:var(--pad);top:764px" width="952" height="214" viewBox="0 0 952 214">
+    <g stroke="rgba(255,255,255,.45)" stroke-width="2.5" fill="none">
+      <path d="M118 166 L410 156"/><path d="M262 66 L432 124"/><path d="M476 42 L476 92"/><path d="M690 66 L520 124"/><path d="M834 166 L542 156"/>
+    </g>
+    <g fill="#ffd23f"><circle cx="410" cy="156" r="5"/><circle cx="432" cy="124" r="5"/><circle cx="476" cy="92" r="5"/><circle cx="520" cy="124" r="5"/><circle cx="542" cy="156" r="5"/></g>
+    <g font-family="Poppins" font-weight="600" font-size="22" fill="#fff" text-anchor="middle">
+      <rect x="18" y="146" width="200" height="42" rx="21" fill="#1a3f7d"/><text x="118" y="174">Kota Kinabalu</text>
+      <rect x="192" y="46" width="140" height="42" rx="21" fill="#1a3f7d"/><text x="262" y="74">Tuaran</text>
+      <rect x="396" y="0" width="160" height="42" rx="21" fill="#1a3f7d"/><text x="476" y="28">Penampang</text>
+      <rect x="622" y="46" width="136" height="42" rx="21" fill="#1a3f7d"/><text x="690" y="74">Putatan</text>
+      <rect x="742" y="146" width="184" height="42" rx="21" fill="#1a3f7d"/><text x="834" y="174">Kota Belud</text>
+    </g>
+    <circle cx="476" cy="152" r="60" fill="#d6262f" stroke="rgba(214,38,47,.35)" stroke-width="12"/>
+    <text x="476" y="148" font-family="Anton" font-size="27" fill="#fff" text-anchor="middle">KAYU</text>
+    <text x="476" y="178" font-family="Anton" font-size="27" fill="#fff" text-anchor="middle">MADANG</text>
+  </svg>
+
+  <div class="layer" style="left:var(--pad);right:var(--pad);top:990px">
+    <p style="font-weight:600;font-size:23px;line-height:1.35;color:var(--muted)">Penduduk sudah lama menanggung bau busuk &mdash; dan pembakaran terbuka boleh membebaskan:</p>
+    <div class="hazards">
+      <div class="hz"><svg><use href="#i-warn"/></svg><div><div class="t anton">CO</div><div class="d">Karbon monoksida</div></div></div>
+      <div class="hz"><svg><use href="#i-warn"/></svg><div><div class="t anton">Dioksin</div><div class="d">Bahan toksik berbahaya</div></div></div>
+      <div class="hz"><svg><use href="#i-warn"/></svg><div><div class="t anton">PM2.5</div><div class="d">Zarah halus</div></div></div>
+    </div>
+  </div>
+
+  <div class="src"><b>Sumber:</b> IDS Sabah &amp; ADUN Pantai Dalit, 2026 &bull; kenyataan media, 18 Dis 2026</div>
+  <div class="foot"><div class="team">Warisan Portal VP Media Team</div><div class="url">warisanportal.com</div></div>
+</section>
+
+<!-- =========================================================== 05 NEGARA LAIN -->
+<section class="poster grid-bg" id="negara-lain">
+  <div class="brand"><div class="name anton">Warisan Portal</div><div class="tag anton">Laporan Khas</div><div class="date">18 DIS 2026</div></div>
+  <div class="pager"><div class="n anton">05<span>/08</span></div><div class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div></div>
+
+  <div class="layer" style="left:var(--pad);right:var(--pad);top:178px">
+    <span class="tag-red">Negara lain</span>
+    <div class="hl anton" style="margin-top:16px;font-size:100px">Sampah jadi tenaga:<br><span class="y">contoh negara lain</span></div>
+  </div>
+
+  <div class="layer" style="left:var(--pad);right:var(--pad);top:442px;display:flex;flex-direction:column;gap:20px">
+    <div class="country">
+      <div class="head">
+        <div class="flag"><svg viewBox="0 0 36 24"><rect width="36" height="12" fill="#ef3340"/><rect y="12" width="36" height="12" fill="#fff"/><circle cx="8.2" cy="6" r="4.3" fill="#fff"/><circle cx="9.9" cy="6" r="4.3" fill="#ef3340"/><g fill="#fff"><path id="st" d="M13.6 2.7l.37 1.13h1.19l-.96.7.37 1.13-.97-.7-.96.7.37-1.13-.96-.7h1.19z"/><use href="#st" x="2.2" y="1.6"/><use href="#st" x="1.4" y="4.1"/><use href="#st" x="-1.4" y="4.1"/><use href="#st" x="-2.2" y="1.6"/></g></svg></div>
+        <div class="name anton">Singapura</div>
+        <div class="since">Sejak 1979</div>
+      </div>
+      <div class="row">
+        <div class="kv"><div class="v anton">4<small>loji</small></div><div class="l">menjana elektrik melalui<br>pembakaran terkawal</div></div>
+        <div class="kv"><div class="v anton">-90%</div><div class="l">isipadu<br>sampah</div></div>
+      </div>
+      <div class="s">MSE Singapura, Bank Dunia</div>
+    </div>
+
+    <div class="country">
+      <div class="head">
+        <div class="flag"><svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#bc002d"/></svg></div>
+        <div class="name anton">Jepun</div>
+      </div>
+      <div class="row">
+        <div class="kv"><div class="v anton">415</div><div class="l">loji insinerasi<br>menjana elektrik</div></div>
+        <div class="kv"><div class="v anton">2,289<small>MW</small></div><div class="l">jumlah<br>kapasiti</div></div>
+      </div>
+      <div class="s">Kementerian Alam Sekitar Jepun, data 31 Mac 2025</div>
+    </div>
+
+    <div class="country">
+      <div class="head">
+        <div class="flag"><svg viewBox="0 0 16 10"><rect width="16" height="10" fill="#006aa7"/><rect x="5" width="2" height="10" fill="#fecc00"/><rect y="4" width="16" height="2" fill="#fecc00"/></svg></div>
+        <div class="name anton">Sweden</div>
+      </div>
+      <div class="row" style="align-items:center;gap:26px">
+        <svg width="112" height="112" viewBox="0 0 42 42" style="flex:none"><circle cx="21" cy="21" r="15.9" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="6"/><circle cx="21" cy="21" r="15.9" fill="none" stroke="#ffd23f" stroke-width="6" stroke-dasharray="50 50" stroke-dashoffset="25" transform="rotate(0 21 21)"/></svg>
+        <div class="kv"><div class="v anton"><span style="font-family:Inter,sans-serif;font-weight:800;font-size:.72em;vertical-align:.08em">&asymp;</span>50%</div><div class="l">sisa perbandaran ditukar kepada<br>tenaga &mdash; elektrik &amp; haba</div></div>
+      </div>
+      <div class="s">Avfall Sverige, Agensi Alam Sekitar Eropah</div>
+    </div>
+  </div>
+
+  <div class="src">Angka negara lain dipetik daripada sumber yang dinyatakan pada setiap kad.</div>
+  <div class="foot"><div class="team">Warisan Portal VP Media Team</div><div class="url">warisanportal.com</div></div>
+</section>
+
+<!-- =========================================================== 06 PERSOALAN BIOGAS -->
+<section class="poster grid-bg" id="projek-biogas">
+  <div class="brand"><div class="name anton">Warisan Portal</div><div class="tag anton">Laporan Khas</div><div class="date">18 DIS 2026</div></div>
+  <div class="pager"><div class="n anton">06<span>/08</span></div><div class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div></div>
+
+  <div class="layer" style="left:var(--pad);right:var(--pad);top:178px">
+    <span class="tag-red">Persoalan</span>
+    <div class="hl anton" style="margin-top:16px;font-size:118px">Projek biogas:<br><span class="y">apa statusnya?</span></div>
+    <p style="margin-top:22px;font-size:29px;line-height:1.4;color:rgba(255,255,255,.9)">Datuk Mohd Azis Jamman turut bertanya tentang projek biogas di tapak Kayu Madang.</p>
+  </div>
+
+  <div class="layer" style="left:var(--pad);top:618px;width:560px">
+    <div class="tl">
+      <div class="node a">
+        <div class="date anton">30 Julai 2025</div>
+        <div class="what">MoU ditandatangani</div>
+        <div class="parties"><div class="p anton">DBKK</div><div class="link"></div><div class="p anton">Petco Trading Labuan</div></div>
+        <div class="desc">bagi kompleks biogas 2 MW</div>
+      </div>
+      <div class="node b">
+        <div class="date anton">Disember 2026</div>
+        <div class="what">Hampir 17 bulan kemudian&hellip;</div>
+        <div class="status"><div class="k anton">Status</div><div class="q anton">?</div></div>
+        <div class="desc" style="margin-top:4px">Bilakah ia akan beroperasi?</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="layer" style="right:var(--pad);top:624px">
+    <div class="calendar">
+      <div class="top anton">Hampir</div>
+      <div class="num anton">17</div>
+      <div class="unit anton">Bulan</div>
+      <div class="cap">sejak MoU ditandatangani</div>
+    </div>
+    <div class="mw">
+      <div class="batt"></div>
+      <div><div class="v anton">2 MW</div><div class="l">kira-kira 2,000 rumah,<br>menurut Datuk Bandar</div></div>
+    </div>
+  </div>
+
+  <div class="src"><b>Sumber:</b> Borneo Post, 30 Jul 2025 &bull; kenyataan media Datuk Mohd Azis Jamman, 18 Dis 2026</div>
+  <div class="foot"><div class="team">Warisan Portal VP Media Team</div><div class="url">warisanportal.com</div></div>
+</section>
+
+<!-- =========================================================== 07 CADANGAN -->
+<section class="poster grid-bg" id="enam-cadangan">
+  <div class="brand"><div class="name anton">Warisan Portal</div><div class="tag anton">Laporan Khas</div><div class="date">18 DIS 2026</div></div>
+  <div class="pager"><div class="n anton">07<span>/08</span></div><div class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div>
+
+  <div class="layer" style="left:var(--pad);right:var(--pad);top:178px">
+    <span class="tag-red">Cadangan</span>
+    <div class="hl anton" style="margin-top:16px;font-size:118px">6 langkah<br><span class="y">penyelesaian</span></div>
+    <p style="margin-top:16px;font-weight:600;font-size:27px;color:var(--muted)">dicadangkan oleh Datuk Mohd Azis Jamman</p>
+  </div>
+
+  <div class="layer steps" style="left:var(--pad);right:var(--pad);top:540px">
+    <div class="step"><div class="no anton">1</div><div class="tx">Teroka teknologi sampah kepada tenaga<svg><use href="#i-bolt"/></svg></div></div>
+    <div class="step"><div class="no anton">2</div><div class="tx">Manfaatkan gas metana &amp; sisa organik<svg><use href="#i-flame"/></svg></div></div>
+    <div class="step"><div class="no anton">3</div><div class="tx">Perkasa pengasingan sampah &amp; kitar semula<svg><use href="#i-recycle"/></svg></div></div>
+    <div class="step"><div class="no anton">4</div><div class="tx">Kawal bau, pencemaran udara &amp; air larut resap<svg><use href="#i-wind"/></svg></div></div>
+    <div class="step"><div class="no anton">5</div><div class="tx">Bekalan air khusus untuk kecemasan<svg><use href="#i-drop"/></svg></div></div>
+    <div class="step"><div class="no anton">6</div><div class="tx">Audit keselamatan &amp; pemulihan tapak<svg><use href="#i-shield"/></svg></div></div>
+    <p style="margin-top:6px;font-weight:600;font-size:21px;color:var(--yellow)">Semuanya perlu berdasarkan kajian kebolehlaksanaan &amp; penilaian alam sekitar.</p>
+  </div>
+
+  <div class="layer" style="left:var(--pad);right:var(--pad);top:1096px">
+    <div class="callout">
+      <svg viewBox="0 0 96 60"><path d="M10 54a38 38 0 0 1 13-28.6" stroke="#22c55e" stroke-width="9" fill="none"/><path d="M26 23a38 38 0 0 1 22-7" stroke="#facc15" stroke-width="9" fill="none"/><path d="M52 16.2a38 38 0 0 1 19 7.3" stroke="#fb923c" stroke-width="9" fill="none"/><path d="M74.5 26a38 38 0 0 1 11.5 28" stroke="#ef4444" stroke-width="9" fill="none"/><path d="M48 54 63 27" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="48" cy="54" r="5.5" fill="#fff"/></svg>
+      <div class="t">Jabatan Alam Sekitar juga digesa <b>mendedahkan data kualiti udara</b> di kawasan terjejas.</div>
+    </div>
+  </div>
+
+  <div class="src"><b>Sumber:</b> kenyataan media Datuk Mohd Azis Jamman, 18 Dis 2026</div>
+  <div class="foot"><div class="team">Warisan Portal VP Media Team</div><div class="url">warisanportal.com</div></div>
+</section>
+
+<!-- =========================================================== 08 PENUTUP -->
+<section class="poster grain" id="penutup">
+  <div class="photo" style="height:1350px;background-image:url('../work/posters/photos/smoke.png');background-position:58% 50%;filter:saturate(.9) contrast(1.05) blur(1px);transform:scale(1.03)"></div>
+  <div class="layer" style="inset:0;z-index:1;background:linear-gradient(180deg,rgba(6,18,41,.88) 0%,rgba(6,18,41,.66) 30%,rgba(6,18,41,.78) 58%,rgba(6,18,41,.96) 78%,#061229 100%)"></div>
+
+  <div class="brand"><div class="name anton">Warisan Portal</div><div class="tag anton">Laporan Khas</div><div class="date">18 DIS 2026</div></div>
+  <div class="pager"><div class="n anton">08<span>/08</span></div><div class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
+
+  <div class="layer" style="left:var(--pad);right:var(--pad);top:186px">
+    <span class="tag-red">Penutup</span>
+    <div class="hl anton" style="margin-top:16px;font-size:130px">Bukan sekadar<br><span class="y">padam api</span></div>
+    <p class="bigquote" style="margin-top:38px"><span class="qm">&ldquo;</span>Tanggungjawab kerajaan bukan sekadar memadamkan api, <span class="y">tetapi memastikan masalah yang sama tidak terus berulang.</span><span class="qm">&rdquo;</span></p>
+    <p style="margin-top:20px;font-weight:600;font-size:25px;color:var(--muted)">&mdash; Datuk Mohd Azis Jamman, Naib Presiden Parti Warisan</p>
+  </div>
+
+  <div class="layer" style="left:var(--pad);right:var(--pad);top:920px">
+    <div class="sources">
+      <div class="h anton">Sumber laporan &middot; <span>semak sendiri faktanya</span></div>
+      <ul>
+        <li>Kenyataan media Datuk Mohd Azis Jamman, 18 Dis 2026</li>
+        <li>JBPM Sabah via Bernama; The Star; Borneo Post (17 Dis 2026)</li>
+        <li>IDS Sabah, Sep 2026 &bull; Borneo Post, 30 Jul 2025</li>
+        <li>MSE Singapura &bull; Kem. Alam Sekitar Jepun (31 Mac 2025)</li>
+        <li>Avfall Sverige &bull; Agensi Alam Sekitar Eropah</li>
+        <li>Foto: FB Sabahan Page Bah; gambar fail Kayu Madang</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="src">Kandungan Warisan Portal, media Parti Warisan.</div>
+  <div class="foot"><div class="team">Warisan Portal VP Media Team</div><div class="url">warisanportal.com</div></div>
+</section>
+
+</body>
+</html>
