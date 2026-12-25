@@ -8,6 +8,19 @@ dengan NumPy. Tiada lagu, gambar stok atau sampel pihak ketiga. Fon: Plus Jakart
 node render.js uji/ 15.5,42.8    # pratonton bingkai pada saat tertentu
 ```
 
+## Payung Merah (tanpa perkataan)
+
+62 s. Ibu memayungi anaknya sepanjang hidup; kemudian giliran berbalik. Semua kod dalam `payung/`.
+
+```bash
+./build.sh kerja/ hasil.mp4 payung
+SCENE=payung/scene.html node render.js uji/ 14.6,51.5   # pratonton
+```
+
+Jalan cerita: `story()` dan `act1()`; masa babak: `CUT`; warna: `PAL`; muzik: `prog`, `theme` dalam `payung/audio.py`.
+
+## Ubah suai "Berat Sama Dipikul"
+
 | Mahu ubah | Di mana |
 |---|---|
 | Semua teks/dialog | `TXT` dalam `scene.js` |
