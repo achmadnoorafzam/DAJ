@@ -19,6 +19,12 @@ SCENE=payung/scene.html node render.js uji/ 14.6,51.5   # pratonton
 
 Jalan cerita: `story()` dan `act1()`; masa babak: `CUT`; warna: `PAL`; muzik: `prog`, `theme` dalam `payung/audio.py`.
 
+## Bangku (tanpa perkataan)
+
+60 s. Pasangan menanam pokok dan menua bersamanya; selepas kehilangan, seorang budak kecil duduk di tempat kosong.
+`./build.sh kerja/ hasil.mp4 bangku`. Lakon dalam `cast()`, langit `SKY`, kamera `CAM`, muzik `bangku/audio.py`.
+Alat bunyi dikongsi dalam `synth.py`.
+
 ## Ubah suai "Berat Sama Dipikul"
 
 | Mahu ubah | Di mana |
