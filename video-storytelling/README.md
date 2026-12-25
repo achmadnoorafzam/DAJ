@@ -25,6 +25,11 @@ Jalan cerita: `story()` dan `act1()`; masa babak: `CUT`; warna: `PAL`; muzik: `p
 `./build.sh kerja/ hasil.mp4 bangku`. Lakon dalam `cast()`, langit `SKY`, kamera `CAM`, muzik `bangku/audio.py`.
 Alat bunyi dikongsi dalam `synth.py`.
 
+## Balang Cahaya (tanpa perkataan)
+
+60 s, tema curang: cahaya balang keluarga dicuri untuk orang lain. `./build.sh kerja/ hasil.mp4 balang`.
+Setiap babak ada fungsi sendiri (`A1` ... `N1`), masa dan kamera dalam `CUTS`. Rangka watak dikongsi dalam `kit.js`.
+
 ## Ubah suai "Berat Sama Dipikul"
 
 | Mahu ubah | Di mana |

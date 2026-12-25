@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ./build.sh <folder_kerja> <hasil.mp4> [payung|bangku]     (tanpa argumen ke-3 = "Berat Sama Dipikul")
+# ./build.sh <folder_kerja> <hasil.mp4> [payung|bangku|balang]     (tanpa argumen ke-3 = "Berat Sama Dipikul")
 set -euo pipefail
 D="$(cd "$(dirname "$0")" && pwd)"; W="$1"; O="$2"; V="${3:-}"; mkdir -p "$W"
 if [ -n "$V" ]; then . "$D/$V/meta"; export SCENE="$V/scene.html" DUR; A="$D/$V/audio.py"; else A="$D/audio.py"; TT="Berat Sama Dipikul"; fi
