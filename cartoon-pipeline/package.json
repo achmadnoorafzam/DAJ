@@ -8,7 +8,7 @@
     "still": "node src/still.js",
     "cues": "node src/cues.js work/cues.json",
     "render": "node src/render.js work/seg",
-    "mux": "node src/render.js work/seg --mux work/mix.wav ../output/abang-dah-makan.mp4"
+    "mux": "node src/render.js work/seg --mux work/mix.wav ../output/abang-dah-makan.mp4 --preset medium --crf 21.5"
   },
   "dependencies": {
     "@fontsource/baloo-2": "6.0.0",
