@@ -1,0 +1,50 @@
+{
+  "title": "ABANG DAH MAKAN",
+  "voices": {
+    "narr":       {"seed": "narr_1",   "desc": "A young woman in her late twenties, warm, soft and intimate storytelling voice, slow pace, tender and slightly melancholic"},
+    "aisyah":     {"seed": "aisyah_1", "desc": "A gentle woman in her early thirties, soft, clear and modest voice, sincere, calm and kind"},
+    "rahim":      {"seed": "rahim_3",  "desc": "A humble man in his mid thirties, warm, kind and gentle voice, a little hoarse and tired"},
+    "haris":      {"seed": "haris_4",  "desc": "A wealthy middle-aged man, deep, smooth, low and confident voice, slow, persuasive and slightly arrogant"},
+    "alya":       {"seed": "alya_0",   "desc": "A cute little six year old girl, high-pitched, innocent, childish and cheerful voice"},
+    "rahim_old":  {"seed": "rahim_old_2",  "desc": "An elderly man around seventy years old, raspy, warm, gentle and playful grandfather voice"},
+    "aisyah_old": {"seed": "aisyah_old_0", "desc": "An elderly woman around sixty five years old, warm, soft, cheerful grandmother voice"}
+  },
+  "lines": [
+    {"id": "L01", "who": "haris",  "style": "low, cold and persuasive, slow and deliberate, almost a whisper", "text": "Tinggalkan suami awak. Malam ni juga, saya selamatkan anak awak."},
+    {"id": "L02", "who": "narr",   "style": "soft, sad and slow, holding back tears", "text": "Anak yang sakit itu... saya."},
+    {"id": "L03", "who": "narr",   "style": "hushed, sad and slow, full of suspense", "text": "Dan malam itu, kesetiaan ibu saya diuji."},
+    {"id": "L04", "who": "narr",   "style": "warm, nostalgic and gentle, slow storytelling", "text": "Ayah saya cuma buruh binaan. Setiap malam, dia pulang dengan sebungkus nasi, dan satu ayat yang sama."},
+    {"id": "L05", "who": "alya",   "style": "very excited and happy, shouting with joy", "text": "Ibu! Ayah dah balik!"},
+    {"id": "L06", "who": "aisyah", "style": "gentle and concerned, asking softly", "text": "Sebungkus saja, bang?"},
+    {"id": "L07", "who": "rahim",  "style": "tired but smiling, tender and loving", "text": "Abang dah makan tadi. Sayang makanlah dengan Alya."},
+    {"id": "L08", "who": "narr",   "style": "quiet, sorrowful and slow, holding back tears", "text": "Ayah tipu. Dia cuma minum air, supaya perutnya rasa kenyang."},
+    {"id": "L09", "who": "narr",   "style": "moved, proud yet sad, slow", "text": "Siang, dia pikul simen. Malam, dia cuci pinggan. Kasutnya koyak, asalkan kasut saya baru."},
+    {"id": "L10", "who": "narr",   "style": "serious and ominous, low and slow", "text": "Kemudian, datang lelaki ini. Lelaki yang ada segalanya."},
+    {"id": "L11", "who": "haris",  "style": "charming and confident, smiling", "text": "Saya beli semua."},
+    {"id": "L12", "who": "narr",   "style": "uneasy and serious", "text": "Esok, dia datang lagi. Lusa pun sama."},
+    {"id": "L13", "who": "haris",  "style": "smooth and flattering, slow and charming", "text": "Perempuan secantik awak, tak patut hidup susah macam ni."},
+    {"id": "L14", "who": "aisyah", "style": "polite but firm and calm", "text": "Maaf, tuan. Saya isteri orang."},
+    {"id": "L15", "who": "haris",  "style": "mocking and arrogant, with a scoffing chuckle", "text": "Suami awak bagi apa? Sebungkus nasi? Saya boleh bagi segalanya."},
+    {"id": "L16", "who": "narr",   "style": "tense, worried and sad", "text": "Sehinggalah satu malam, saya demam panas. Ayah keluar cari ubat, tapi tak pulang-pulang."},
+    {"id": "L17", "who": "alya",   "style": "very weak and sick, trembling, whispering slowly", "text": "Ibu... sejuk..."},
+    {"id": "L18", "who": "haris",  "style": "low, cold and manipulative, slow", "text": "Mana suami awak? Tinggalkan dia, dan anak awak selamat."},
+    {"id": "L19", "who": "narr",   "style": "hushed, heavy-hearted and very slow", "text": "Dan untuk seketika, hati ibu goyah."},
+    {"id": "L20", "who": "narr",   "style": "emotional and hopeful, the voice rising", "text": "Tapi di hujung jalan, ibu ternampak seseorang."},
+    {"id": "L31", "who": "aisyah", "style": "shouting desperately, crying out loud in shock", "text": "Abang! Abang!"},
+    {"id": "L21", "who": "rahim",  "style": "exhausted and a little out of breath, gentle, apologetic, voice trembling", "text": "Maaf, abang lambat. Motor abang dah jual. Ini, ubat Alya."},
+    {"id": "L22", "who": "rahim",  "style": "weak, exhausted and very gentle, smiling through the pain", "text": "Nasi pun ada. Sayang makanlah. Abang dah makan."},
+    {"id": "L23", "who": "aisyah", "style": "sobbing and crying, broken trembling voice", "text": "Abang... abang tipu..."},
+    {"id": "L24", "who": "aisyah", "style": "tearful but dignified and strong, slow", "text": "Tuan memang ada segalanya. Tapi suami saya, beri segalanya."},
+    {"id": "L25", "who": "narr",   "style": "tender, warm and deeply moved, slow", "text": "Malam itu, kami bertiga berkongsi sebungkus nasi. Itulah nasi paling sedap dalam hidup saya."},
+    {"id": "L26", "who": "narr",   "style": "quiet and reflective, slow", "text": "Dan lelaki yang ada segalanya itu, makan seorang diri."},
+    {"id": "L27", "who": "narr",   "style": "warm and grateful, smiling", "text": "Dua puluh tahun berlalu. Saya dah jadi doktor. Ayah tak perlu berlapar lagi. Tapi setiap kali makan, dia masih cakap ayat yang sama."},
+    {"id": "L28", "who": "rahim_old",  "style": "old and raspy, playful, smiling", "text": "Abang dah makan tadi."},
+    {"id": "L29", "who": "aisyah_old", "style": "old, laughing happily and teasing", "text": "Ish, abang tipu!"},
+    {"id": "L30", "who": "narr",   "style": "warm, heartfelt and gentle, deeply moved, slow and expressive", "text": "Kaya itu, bukan bila kita ada segalanya. Kaya itu, bila ada orang yang sanggup berlapar untuk kita."}
+  ],
+  "extras": [
+    {"id": "X1", "who": "rahim_old", "style": "laughing heartily and warmly, an old man laughing", "text": "Ha ha ha ha ha!"},
+    {"id": "X2", "who": "aisyah_old", "style": "laughing happily, giggling, an old woman laughing", "text": "Hi hi hi, ha ha ha!"},
+    {"id": "X3", "who": "narr", "style": "laughing happily with her parents, giggling", "text": "Ha ha ha ha!"}
+  ]
+}

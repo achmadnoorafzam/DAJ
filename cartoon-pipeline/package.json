@@ -1,0 +1,20 @@
+{
+  "name": "cartoon-pipeline",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Kartun 2D pandang sisi 9:16 (\"Abang Dah Makan\") dijana sepenuhnya dengan kod: Skia canvas + FluidSynth + FFmpeg",
+  "license": "UNLICENSED",
+  "scripts": {
+    "still": "node src/still.js",
+    "cues": "node src/cues.js work/cues.json",
+    "render": "node src/render.js work/seg",
+    "mux": "node src/render.js work/seg --mux work/mix.wav ../output/abang-dah-makan.mp4"
+  },
+  "dependencies": {
+    "@fontsource/baloo-2": "6.0.0",
+    "@fontsource/caveat-brush": "6.0.0",
+    "@fontsource/nunito": "6.0.0",
+    "@fontsource/patrick-hand": "6.0.0",
+    "@napi-rs/canvas": "1.2.1"
+  }
+}
