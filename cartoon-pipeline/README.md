@@ -34,6 +34,7 @@ npm run mux             # -> ../output/abang-dah-makan.mp4
 ```
 
 Ubah satu babak sahaja: `node src/render.js work/seg --only s6c,s6d`, kemudian `npm run mux`.
+Saiz fail akhir kira-kira 51 MB. Tambah `-- --crf 22` pada `npm run mux` untuk kualiti (dan saiz) lebih tinggi, atau `-- --crf 28` untuk fail lebih kecil.
 Lihat bingkai pegun: `node src/still.js semak.png w=360 s6c@.5 s8b@.4`.
 
 ## Susunan
