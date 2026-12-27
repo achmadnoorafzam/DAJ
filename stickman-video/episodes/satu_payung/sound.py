@@ -1,106 +1,14 @@
-"""Puts voice, music and effects together against the timeline.
-  mix.py out.wav [--stems dir]     -14 LUFS, true peak below -1 dBTP"""
-import os
-import sys
-from concurrent.futures import ProcessPoolExecutor
+"""What is heard besides voice and music, against the picture. See audio/foley.py for the desk and audio/sfx.py for the sounds."""
 import numpy as np
-import pyloudnorm as pyln
-import soundfile as sf
-from scipy import ndimage, signal
+import sfx as fx
+from sfx import SR, put
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [HERE, os.path.dirname(HERE)]
-import music                                                              # noqa: E402
-import sfx as fx                                                          # noqa: E402
-import timeline                                                           # noqa: E402
-from sfx import SR, pan, put, verb                                        # noqa: E402
-
-M = pyln.Meter(SR)
 db = lambda g: 10 ** (g / 20)
 
 
-def lufs(x):
-    x = x if x.ndim == 2 else np.stack([x, x], 1)
-    if len(x) < SR * .45:
-        x = np.concatenate([x, np.zeros((int(SR * .45) - len(x), 2))])
-    return M.integrated_loudness(x)
-
-
-def shelf(x, f, g, high=True):
-    """First-order shelf by band split."""
-    b = fx.hp(x, f, 1) if high else fx.lp(x, f, 1)
-    return x + b * (db(g) - 1)
-
-
-def follow(x, att, rel, hop=48):
-    """Peak-ish envelope at 1 kHz with separate attack / release."""
-    m = np.abs(x).max(1) if x.ndim == 2 else np.abs(x)
-    e = np.sqrt(np.mean(m[:len(m) // hop * hop].reshape(-1, hop) ** 2, 1))
-    a, r = np.exp(-1 / (att * SR / hop)), np.exp(-1 / (rel * SR / hop))
-    out, y = np.empty(len(e)), 0.0
-    for i, v in enumerate(e):
-        y = v + (a if v > y else r) * (y - v)
-        out[i] = y
-    return out
-
-
-def up(g, n, hop=48):
-    return np.interp(np.arange(n), np.arange(len(g)) * hop + hop / 2, g)
-
-
-def curve(n, *pts):
-    ts, vs = zip(*pts)
-    return db(np.interp(np.arange(n) / SR, ts, vs))
-
-
-# ------------------------------------------------------------------ voices
-def treat(w):
-    """Clean-up, presence, gentle compression and de-essing; ends at -20 LUFS."""
-    w = fx.hp(np.asarray(w, float), 78)
-    w = w + fx.bp(w, 210, 420, 1) * (db(-2.0) - 1) + fx.bp(w, 2600, 5200, 1) * (db(2.2) - 1)
-    w *= db(-20 - lufs(w))
-    e = 20 * np.log10(follow(w, .006, .11) + 1e-6)
-    w *= db(up(-np.maximum(0, e + 21) * .55, len(w)))
-    s = fx.bp(w, 5600, 9800, 2)
-    r = 20 * np.log10(follow(s, .002, .05) + 1e-6)
-    w = w + s * (db(up(-np.maximum(0, r + 36) * .7, len(w))) - 1)
-    for _ in range(3):                                    # tame single peaks here, so the master limiter never dips the music for them
-        w *= db(-20 - lufs(w))
-        q = ndimage.minimum_filter1d(np.minimum(1, db(-9.5) / np.maximum(np.abs(w), 1e-9)), 193)
-        w = w * ndimage.uniform_filter1d(ndimage.minimum_filter1d(q, 97), 97)
-    return w
-
-
-PLACE = {  # line: (pan, reverb, wet)
-    "k01": (.18, "open", .07), "k02": (.16, "open", .07), "i01": (-.05, "open", .06), "i02": (-.10, "open", .08), "s01": (.10, "open", .07), "s02": (.05, "hall", .20),
-    "i03": (-.14, "open", .12), "s03": (.12, "open", .11), "a01": (.10, "open", .09)}
-
-
-# ------------------------------------------------------------------ effects against the picture
-def effects(tl, n):
-    amb, one = np.zeros((n, 2)), np.zeros((n, 2))
-    b = {s.name: s.t0 for s in tl.shots}
-    d = {s.name: s.d for s in tl.shots}
-    V = {s.name: tl.view(s) for s in tl.shots}
-    IR = dict(open=fx.room(1.1, 3000, .02, 3), hall=fx.room(2.6, 5200, .025, 4), room=fx.room(.45, 6000, .006, 5))
-
-    def bed(kind, t0, t1, g, fin=.4, fout=.4, **k):
-        x = getattr(fx, kind)(t1 - t0, **k)
-        x = x if x.ndim == 2 else np.stack([x, x], 1)
-        put(amb, fx.fade(x, min(fin, (t1 - t0) / 2), min(fout, (t1 - t0) / 2)), t0, db(g))
-
-    def hit(x, t, g, p=0.0, rev=None, wet=.2):
-        if x.ndim == 1:
-            x = pan(x, p)
-        put(one, verb(x, IR[rev], wet) if rev else x, t, db(g))
-
-    def heels(shot, t0, t1, step, speed, g, p0, p1, rev="open", seed=0):
-        q, i = t0, 0
-        while q < t1:
-            hit(fx.steps(.1, 9, seed + i, 1.0), b[shot] + q, g, p0 + (p1 - p0) * (q - t0) / max(.01, t1 - t0), rev, .25)
-            q += step / speed
-            i += 1
-
+def effects(F):
+    tl, b, d, V = F.tl, F.b, F.d, F.V                  # timeline, start and length of each shot, word times inside each shot
+    bed, hit, heels = F.bed, F.hit, F.heels
     # 1 hook ---------------------------------------------------------------------------
     A, s0 = V["hook_a"], 0
     tt, td = A.w("n01", "tolak"), A.w("n01", "demi")
@@ -301,7 +209,7 @@ def effects(tl, n):
     to, tb = A.w("n15", "orang", 4.3), A.w("n15", "biarkan", 6.9)
     x = fx.rain(d["breakdown"] + .5, 18)
     k = np.interp(np.arange(len(x)) / SR, (0, to - .1, to + .5, tb, tb + .35, len(x) / SR), (1, 1, 0, 0, 1, 1))[:, None]
-    put(amb, fx.fade(x * k + fx.lp(x, 700) * .8 * (1 - k), .4, .1), s0, db(-12))
+    put(F.amb, fx.fade(x * k + fx.lp(x, 700) * .8 * (1 - k), .4, .1), s0, db(-12))
     hit(fx.thunder(5.0, 14, .9), s0 + tb + .42, -8)
     # 11 child -----------------------------------------------------------------------------------------------------
     A, s0, e0 = V["child"], b["child"], b["ending"]
@@ -321,124 +229,5 @@ def effects(tl, n):
     bed("birds", s0 + tc + .5, e0 - .3, -28, .6, .8, seed=31, n=16)
     bed("wind", s0 + tc, e0, -33, .4, 1.0, seed=12)
     x = fx.rain(3.6, 22)
-    put(amb, x * np.linspace(1, 0, len(x))[:, None] ** 1.5, s0 + tc, db(-21))
+    put(F.amb, x * np.linspace(1, 0, len(x))[:, None] ** 1.5, s0 + tc, db(-21))
     hit(fx.steps(6.5, .98, 97), s0 + tc + .3, -29)
-    return amb, one
-
-
-def limiter(x, ceil=-1.25, target=-14.0, look=.004):
-    """Loudness to target, with a look-ahead limiter that works on the 4x oversampled peak."""
-    pk = np.zeros(len(x))
-    blk = 20 * SR
-    for i in range(0, len(x), blk):                       # in blocks: less memory
-        a, b = max(0, i - 512), min(len(x), i + blk + 512)
-        u = np.abs(signal.resample_poly(x[a:b], 4, 1, axis=0)).max(1).reshape(-1, 4).max(1)
-        pk[i:min(len(x), i + blk)] = u[i - a:i - a + min(len(x), i + blk) - i]
-    k, r = int(look * SR) | 1, int(.03 * SR)
-    g = target - lufs(x)
-    for _ in range(3):
-        need = np.minimum(1, db(ceil - g) / np.maximum(pk, 1e-9))
-        q = ndimage.minimum_filter1d(need, 2 * k + 1)
-        q = np.minimum(q, ndimage.uniform_filter1d(ndimage.minimum_filter1d(need, r), r))
-        q = ndimage.uniform_filter1d(ndimage.minimum_filter1d(q, k), k)
-        out = x * (db(g) * q)[:, None]
-        e = target - lufs(out)
-        g += e
-        if abs(e) < .05:
-            break
-    return out, q, g
-
-
-TARGET = dict(isteri=13.0, kaya=12.5, suami=12.5, anak=12.5)              # speech over background in dB, 300-4000 Hz
-
-
-def ride(tl, voice, back):
-    """Level automation the way a mixing engineer rides the fader: one steady dip per line, no pumping between words."""
-    n = len(voice)
-    band = lambda x: fx.bp(x.mean(1), 300, 4000, 1)
-    v, o = band(voice), band(back)
-    pts = []
-    for lid, L in tl.lines.items():
-        i, j = int(tl.at[lid] * SR), int((tl.at[lid] + L.dur) * SR)
-        q = np.abs(ndimage.uniform_filter1d(np.abs(v[i:j]), 2400)) > .006
-        r = 20 * np.log10(np.sqrt((v[i:j][q] ** 2).mean()) / np.sqrt((o[i:j] ** 2).mean() + 1e-12))
-        pts.append((tl.at[lid], tl.at[lid] + L.dur, float(np.clip(r - TARGET[L.who], -16, 0))))
-    t = np.arange(0, n / SR + .02, .01)
-    g = np.zeros(len(t))
-    for (_, b, x), (a, _, y) in zip(pts, pts[1:]):       # between lines the music may rise, but not jump
-        lift = 8.0 if a - b < 2.2 else 13.0
-        g = np.minimum(g, np.where((t > b - .2) & (t < a + .2), min(0, max(x, y) + lift), 0))
-    for a, b, x in pts:
-        g = np.minimum(g, x * np.interp(t, (a - .45, a - .05, b + .10, b + .85), (0, 1, 1, 0)))
-    g = ndimage.uniform_filter1d(g, 35)
-    return db(np.interp(np.arange(n) / SR, t, g))[:, None]
-
-
-def _voices(tl):
-    n = int(round(tl.total * SR))
-    IR = dict(hall=fx.room(2.4, 5000, .022, 9), open=fx.room(1.0, 3200, .02, 3), room=fx.room(.38, 6500, .005, 5))
-    voice = np.zeros((n, 2))
-    for lid, L in tl.lines.items():
-        assert L.sr == SR
-        p, r, wet = PLACE.get(lid, (0.0, "room", .07))
-        put(voice, verb(pan(fx.fade(treat(L.wav), .004, .02), p), IR[r], wet), tl.at[lid])
-    return voice
-
-
-def _music(tl, work):
-    n = int(round(tl.total * SR))
-    hall = fx.room(2.4, 5000, .022, 9)
-    st = music.render(music.compose(tl), os.path.join(work, "music"), tl.total)
-    keys, strs = [np.asarray(st[k], float) for k in ("keys", "strings")]
-    keys *= db(-23.5 - lufs(keys))
-    strs *= db(-25.0 - lufs(strs))
-    mus = verb(keys, hall, .16)[:n] + verb(fx.hp(strs, 45), hall, .22)[:n]
-    b = {s.name: s.t0 for s in tl.shots}
-    return mus * curve(n, (0, 0), (b["title"], 0), (b["title"] + .3, 0), (b["leak"] + .6, 1), (b["arrive"], 0), (b["lonely"], 0), (b["lonely"] + 1.5, 3), (b["anniversary"] - .5, 3),
-                       (b["anniversary"] + .5, 0), (b["impact"] - .02, 1.5), (b["impact"] + .06, -14), (b["impact"] + 1.6, -14), (b["impact"] + 2.2, 0), (b["child"], 0), (b["endcard"], 0),
-                       (b["endcard"] + .5, -.5), (tl.total, -.5))[:, None]
-
-
-def _effects(tl):
-    return effects(tl, int(round(tl.total * SR)))
-
-
-def build(tl, work, verbose=True):
-    n = int(round(tl.total * SR))
-    with ProcessPoolExecutor(3) as ex:
-        a, b, c = ex.submit(_voices, tl), ex.submit(_music, tl, work), ex.submit(_effects, tl)
-        voice, mus, (amb, one) = a.result(), b.result(), c.result()
-    amb *= db(3.0)
-    g = ride(tl, voice, mus + amb + one)
-    mus, amb, one = mus * g, amb * g ** .75, one * g ** .4
-    bus = dict(voice=voice, music=mus, ambience=amb, effects=one)
-    mix = fx.hp(sum(bus.values()), 28)
-    e = 20 * np.log10(follow(mix, .015, .18) + 1e-6)          # glue
-    mix *= db(up(-np.maximum(0, e + 17) * .30, n))[:, None]
-    mix *= np.interp(np.arange(n) / SR, (0, .01, tl.total - .9, tl.total - .03, tl.total), (0, 1, 1, 0, 0))[:, None]
-    out, red, gain = limiter(mix)
-    if verbose:
-        print("bus loudness (LUFS):", {k: round(float(lufs(v)), 1) for k, v in bus.items()}, "master gain", round(float(gain), 1), "dB")
-        w = np.where(red < db(-3))[0] / SR
-        print("limiter deeper than 3 dB at:", sorted({round(float(x), 1) for x in w})[:40], "max", round(float(20 * np.log10(red.min())), 1))
-        tp = max(20 * np.log10(np.abs(signal.resample_poly(out[i:i + 10 * SR], 4, 1, axis=0)).max()) for i in range(0, n, 10 * SR))
-        print(f"master {lufs(out):.2f} LUFS, true peak {tp:.2f} dBTP, {len(out) / SR:.2f} s")
-        band = lambda x: fx.bp(x.mean(1), 300, 4000, 1)
-        v, m, a, o = [band(x) for x in (voice, mus, amb, one)]
-        for lid, L in tl.lines.items():
-            i, j = int(tl.at[lid] * SR), int((tl.at[lid] + L.dur) * SR)
-            q = np.abs(ndimage.uniform_filter1d(np.abs(v[i:j]), 2400)) > .006
-            lv = lambda x: 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9)
-            print(f"  {lid} speech over background {lv(v[i:j][q]) - lv((m + a + o)[i:j]):5.1f} dB   (dip {20 * np.log10(g[(i + j) // 2, 0]):5.1f}, music {lv(m[i:j]):.0f}, ambience {lv(a[i:j]):.0f}, effects {lv(o[i:j]):.0f})")
-    return out, bus
-
-
-if __name__ == "__main__":
-    TL = timeline.Timeline()
-    out, bus = build(TL, os.path.join(os.path.dirname(HERE), "work"))
-    sf.write(sys.argv[1], out, SR, subtype="PCM_24")
-    if "--stems" in sys.argv:
-        d_ = sys.argv[sys.argv.index("--stems") + 1]
-        os.makedirs(d_, exist_ok=True)
-        for k, v in bus.items():
-            sf.write(os.path.join(d_, k + ".wav"), v.astype("float32"), SR)

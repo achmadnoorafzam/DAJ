@@ -1,122 +1,8 @@
 """Choreography. One function per shot: shot(c, t, d, A)
    t = seconds since the shot started, d = its duration, A = audio anchors (line / word times, mouth movement)."""
-from rig import *
-from props import *
-from sets import *
-from sets2 import *
+from acting import *
 
-GY = 1262                                   # ground line for feet
-SW, SH, ST, SF, SG, SK = 1.10, 1.18, 1.20, 1.13, .50, .74   # wife, husband, tycoon, other woman, toddler, girl
-
-
-def camy(z, feet=1290):
-    return GY - (feet - 960) / z
-
-
-def drift(t, k=1.0, seed=0):
-    return 5 * k * noise1(t * .35, seed), 4 * k * noise1(t * .3 + 9, seed + 1)
-
-
-def flip(t, t0, a, b, dur=.32, m=.78):
-    """Turn around: returns dict(f, turn) going from facing a to facing b."""
-    tr = lerp(a * m, b * m, ss(t, t0, t0 + dur))
-    return dict(turn=tr, f=a if tr * a > 0 else b)
-
-
-NIGHT = tint(.80, .87, 1.04, sat=.92)
-RAINY = tint(.90, .94, 1.0, sat=.94)
-WARMT = tint(1.03, .99, .92)
-COLDT = tint(.90, .95, 1.06, sat=.86)
-DUSKT = tint(1.03, .95, .90)
-
-
-def reach(p, side, xy, k):
-    """Blend one arm of pose p (side "F"/"B") from its own hand offset to the world point xy."""
-    q = dict(p)
-    if q["seat"]:                        # same hip height person() uses when seated
-        q["hip"] = .10 if q["seat"] == "simpuh" else .07
-    root = getattr(solve(q), "s" + side)
-    a, f, s = p["a" + side], p["f"], p["s"]
-    p["a" + side] = (lerp(a[0], (xy[0] - root[0]) / (f * s), k), lerp(a[1], (xy[1] - root[1]) / s, k))
-    return p
-
-
-def contact(c, x, s=1.0, y=GY, a=.30, w=74):
-    soft_shadow(c, x, y + 2, w * s, 15 * s, a)
-
-
-def head_wet(c, j, t, seed=0, a=.8):
-    """Rain splashing on an uncovered head and shoulders."""
-    p = skia.Path()
-    for i in range(9):
-        r = random.Random(seed * 71 + i)
-        per = r.uniform(.25, .45)
-        k = (t / per + r.random()) % 1
-        an = math.radians(random.Random(seed + i * 17 + int(t / per + r.random()) * 7).uniform(-155, -25))
-        bx, by = j.head[0] + math.cos(an) * j.r * 1.18, j.head[1] + math.sin(an) * j.r * 1.18
-        for sg in (-.5, 0, .5):
-            q = an + sg
-            p.moveTo(bx + math.cos(q) * 8 * k * j.s, by + math.sin(q) * 8 * k * j.s)
-            p.lineTo(bx + math.cos(q) * 20 * k * j.s, by + math.sin(q) * 20 * k * j.s)
-    c.drawPath(p, P("#e6f4ff", a * .75, 3 * j.s))
-
-
-def drips_from(c, j, t, n=3):
-    """Water dripping off a soaked figure."""
-    for i in range(n):
-        k = (t * .9 + i / n) % 1
-        x = j.head[0] + (-1, 1, .2)[i % 3] * j.r * 1.05
-        y = j.head[1] + j.r * (1.2 + .2 * i)
-        c.drawLine(x, y + k * k * 190 * j.s, x, y + k * k * 190 * j.s + 13 * j.s, P("#bfe2fb", .8 * (1 - k), 4 * j.s))
-
-
-def mirror(c, y, a, fn):
-    """Wet-ground reflection of fn below the line y."""
-    c.save()
-    c.clipRect(skia.Rect.MakeLTRB(-400, y, W + 500, y + 760))
-    c.saveLayer(None, P(a=a))
-    c.translate(0, 2 * y)
-    c.scale(1, -1)
-    fn(c)
-    c.restore()
-    c.restore()
-
-
-def bubble_pic(c, x, y, r, k, fn, col="#fff8e2", ring="#ffd766"):
-    """Round picture popping in (k 0..1)."""
-    if k <= .01:
-        return
-    s = back_out(k, 2.2)
-    c.save()
-    c.translate(x, y)
-    c.scale(s, s)
-    c.drawCircle(0, 5, r + 8, P("#000000", .28, blur=9))
-    c.drawCircle(0, 0, r, P(col))
-    c.save()
-    q = skia.Path()
-    q.addCircle(0, 0, r)
-    c.clipPath(q, doAntiAlias=True)
-    fn(c)
-    c.restore()
-    c.drawCircle(0, 0, r, P(INK, 1, 15))
-    c.drawCircle(0, 0, r, P(ring, 1, 7))
-    c.restore()
-
-
-def flash(c, a, col="#ffffff"):
-    if a > .003:
-        full(c, col, a)
-
-
-def coins(c, t, x, w, y0, y1, n=12, seed=1, a=1.0):
-    for i in range(n):
-        r = random.Random(seed * 37 + i)
-        k = (t * r.uniform(.35, .6) + r.random()) % 1
-        xx, yy = x + r.uniform(-w, w), lerp(y0, y1, k)
-        sq = abs(math.cos(t * r.uniform(4, 7) + i))
-        al = a * bump(k, 0, .1, .85, 1)
-        c.drawOval(skia.Rect.MakeLTRB(xx - 13 * max(.18, sq), yy - 13, xx + 13 * max(.18, sq), yy + 13), P(INK, al, 6))
-        c.drawOval(skia.Rect.MakeLTRB(xx - 13 * max(.18, sq), yy - 13, xx + 13 * max(.18, sq), yy + 13), P("#ffcf4d", al))
+SLEEP = ex(happy=-1, mc=-.05, mw=.18, ba=.3, blush=.3)            # as released; the engine's SLEEP now closes the eyes
 
 
 # ================================================================= 1. hook
@@ -242,30 +128,6 @@ def title(c, t, d, A):
 
 
 # ================================================================= 3. poor but together
-def label(c, s, t, a0=.15, a1=2.6, y=318):
-    a = bump(t, a0, a0 + .35, a1, a1 + .4)
-    if a > 0:
-        f = font("Poppins-Bold", 44)
-        w = f.measureText(s) + 4 * (len(s) - 1) + 76
-        c.drawRoundRect(skia.Rect.MakeXYWH(540 - w / 2, y - 53, w, 78), 39, 39, P("#0d1222", .62 * a))
-        text(c, s, 540, y, f, "#ffe2a0", a, track=4)
-
-
-def family_umbrella(c, t, tiltk=0.0, e_w=SOFT, e_h=SMILE, wet=0.0, sad=0.0, cx=540):
-    """Wife holds the one umbrella over husband + toddler."""
-    ox = cx - 540
-    hx, wx = 446 + ox, 644 + ox
-    contact(c, hx, SH)
-    contact(c, wx, SW)
-    person(c, "hub_home", pose(x=hx, y=GY, s=SH, f=1, aF=(34, 104), aB=(6, 120), tilt=2, nod=.1), e_h, t, seed=2)
-    hold = {}
-    def um(cc, j):
-        hold["p"] = (j.hF[0], j.hF[1])
-        umbrella(cc, j.hF[0], j.hF[1], 1.24, lerp(-4, -13, tiltk), "old")
-    person(c, "wife", pose(x=wx, y=GY, s=SW, f=-1, aF=(lerp(70, 80, tiltk), lerp(0, -10, tiltk)), aB=(4, 120), wet=wet, tilt=-3 * tiltk), e_w, t, seed=1, held_f=um)
-    contact(c, 540 + ox, SG, GY + 14)
-    person(c, "girl", pose(x=540 + ox, y=GY + 16, s=SG, f=1, turn=.25 * math.sin(t * .9), aF=(14, 112), aB=(-14, 112), tilt=4 * math.sin(t * 1.1)), JOY, t, seed=3)
-    return hold["p"]
 
 
 def leak(c, t, d, A):
@@ -360,36 +222,6 @@ def work(c, t, d, A):
 
 
 # ================================================================= 4. everything at home is her
-def broom(cc, a, b):
-    dx, dy = b[0] - a[0], b[1] - a[1]
-    n = math.hypot(dx, dy) or 1
-    ux, uy = dx / n, dy / n
-    e = (b[0] + ux * 118, b[1] + uy * 118)
-    s0 = (a[0] - ux * 46, a[1] - uy * 46)
-    cc.drawLine(*s0, *e, P(INK, 1, 15))
-    cc.drawLine(*s0, *e, P("#b98a4c", 1, 8))
-    px, py = -uy, ux
-    q = poly([(e[0] - px * 12, e[1] - py * 12), (e[0] + px * 12, e[1] + py * 12), (e[0] + ux * 70 + px * 36, e[1] + uy * 70 + py * 36), (e[0] + ux * 70 - px * 36, e[1] + uy * 70 - py * 36)])
-    shape(cc, q, "#e2b04f", INK, 5)
-
-
-def panel(c, y, h, k, side, fn):
-    """Comic strip sliding in from the side."""
-    if k <= 0:
-        return
-    u = ease_out(k, 4)
-    c.save()
-    c.translate((1 - u) * side * 1200, 0)
-    r = skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(50, y, 980, h), 34, 34)
-    c.drawRRect(r, P("#000000", .45, blur=16))
-    c.save()
-    c.clipRRect(r, True)
-    c.translate(50, y)
-    fn(c, 980, h)
-    c.restore()
-    c.drawRRect(r, P("#fff7e6", 1, 12))
-    c.drawRRect(r, P(INK, 1, 3))
-    c.restore()
 
 
 def chores(c, t, d, A):
@@ -552,20 +384,6 @@ def dinner(c, t, d, A):
 
 
 # ================================================================= 6. the rich man
-def basket(cc, x, y, s=1.0):
-    cc.save()
-    cc.translate(x, y)
-    cc.scale(s, s)
-    cc.drawPath(quad((-40, 26), (0, -44), (40, 26)), P(INK, 1, 9))
-    for i, (dx, col) in enumerate(((-26, "#6cb84f"), (-6, "#4f9a3b"), (14, "#e2574d"), (28, "#6cb84f"))):
-        cc.drawCircle(dx, 18 - (i % 2) * 8, 15, P(col))
-        cc.drawCircle(dx, 18 - (i % 2) * 8, 15, P(INK, 1, 4))
-    b = poly([(-48, 24), (48, 24), (36, 76), (-36, 76)])
-    shape(cc, b, "#d9a75a", INK, 5)
-    for i in range(-3, 4):
-        cc.drawLine(i * 13, 26, i * 10, 74, P("#8a5a33", .7, 3))
-    cc.drawLine(-44, 46, 44, 46, P("#8a5a33", .7, 3))
-    cc.restore()
 
 
 def arrive(c, t, d, A):
@@ -591,35 +409,6 @@ def arrive(c, t, d, A):
         p.update(x=wx, y=GY, s=SW, f=1, aF=(34, 92), aB=(40, 86), lean=lerp(2, -4, ss(t, 1.6, 1.9)))
         person(c, "wife", p, ekf(t, (.6, SOFT), (1.2, ex(by=.5, mc=.0, mw=.18, eye=1.1)), (2.4, ex(by=.35, ba=.35, mc=-.15, mw=.2))), t, seed=1, held_f=lambda cc, j: basket(cc, j.hF[0], j.hF[1] + 12, .95))
     vignette(c, .38)
-
-
-def ico_house(q):
-    q.drawRect(skia.Rect.MakeXYWH(-120, -120, 240, 240), P("#bfe3f2"))
-    rect(q, -120, 46, 240, 80, "#8fc06a")
-    rect(q, -58, -26, 116, 78, "#fff3d6")
-    q.drawRect(skia.Rect.MakeXYWH(-58, -26, 116, 78), P(INK, 1, 5))
-    shape(q, poly([(-74, -24), (0, -74), (74, -24)]), "#c5473d", INK, 5)
-    for x in (-40, 18):
-        rect(q, x, -10, 22, 22, "#7fb6cf")
-        q.drawRect(skia.Rect.MakeXYWH(x, -10, 22, 22), P(INK, 1, 4))
-    rect(q, -11, 14, 22, 38, "#8a5a33")
-    q.drawRect(skia.Rect.MakeXYWH(-11, 14, 22, 38), P(INK, 1, 4))
-
-
-def ico_car(q):
-    q.drawRect(skia.Rect.MakeXYWH(-120, -120, 240, 240), P("#f8e3b0"))
-    rect(q, -120, 34, 240, 90, "#cda876")
-    car(q, 0, 44, .24, -1, 0)
-
-
-def ico_gold(q):
-    q.drawRect(skia.Rect.MakeXYWH(-120, -120, 240, 240), P("#7d1f3a"))
-    glow(q, 0, 10, 120, "#ffd766", .8)
-    for i, (x, y) in enumerate(((-34, 34), (0, 34), (34, 34), (-17, 12), (17, 12), (0, -10))):
-        b = poly([(x - 22, y + 10), (x + 22, y + 10), (x + 15, y - 11), (x - 15, y - 11)])
-        shape(q, b, "#ffcf4d", INK, 4.4)
-    sparkle(q, 30, -34, 22, 1)
-    sparkle(q, -36, -16, 14, 1)
 
 
 def offer(c, t, d, A):
@@ -650,16 +439,6 @@ def offer(c, t, d, A):
         for x, y, t0, fn in ((338, 634, th, ico_house), (544, 592, tc, ico_car), (750, 626, tg, ico_gold)):
             bubble_pic(c, x, y + 6 * math.sin(t * 2 + x), 90, prog(t, t0 - .08, t0 + .30) * out, fn)
     vignette(c, .42 + .15 * gloom)
-
-
-def rich_umbrella(c, t, ext, talk=0.0, e=SMUG, op=1.0, hold=None, x=672):
-    """The rich man holding his black umbrella out over her."""
-    def um(cc, j):
-        p = (j.hF[0], j.hF[1], 1.3, lerp(2, -13, ext))
-        if hold is not None:
-            hold["l"] = p
-        umbrella(cc, *p, "lux", op=max(.03, op))
-    return person(c, "tycoon", pose(x=x, y=GY, s=ST, f=-1, lean=6 * ext, aF=(lerp(82, 96, ext), lerp(6, -22, ext)), aB=(16, 118)), e, t, seed=5, talk=talk, held_f=um)
 
 
 def offer2(c, t, d, A):
@@ -784,25 +563,6 @@ def walkaway(c, t, d, A):
 
 
 # ================================================================= 7. always there when he had nothing
-def blanket(cc, x0, x1, y0, y1, t):
-    p = skia.Path()
-    b = 3 * math.sin(t * 1.7)
-    p.moveTo(x0, y1)
-    p.lineTo(x0 - 4, y0 + 16)
-    p.cubicTo(x0 + 30, y0 - 14 - b, x0 + 120, y0 - 16 - b, (x0 + x1) / 2, y0 + 2)
-    p.cubicTo(x1 - 120, y0 + 10, x1 - 40, y0 - 16, x1, y0 + 26)
-    p.lineTo(x1 + 8, y1)
-    p.close()
-    cc.drawPath(p, P("#5f86b3"))
-    cc.save()
-    cc.clipPath(p, doAntiAlias=True)
-    cols = ["#d9785f", "#f0c36a", "#6fa58c", "#8f77ad"]
-    for i in range(12):
-        for k in range(3):
-            if (i + k) % 2 == 0:
-                rect(cc, x0 + i * 38, y0 - 20 + k * 38, 38, 38, cols[(i * 2 + k) % 4], .9)
-    cc.restore()
-    cc.drawPath(p, P(INK, 1, 6))
 
 
 def sick(c, t, d, A):
@@ -846,21 +606,6 @@ def sick(c, t, d, A):
             bulb_light(c, bx, by, .9 - .5 * dawn, 760)
             glow(c, 176, 570, 640, "#ffcf96", .36 * dawn)
     vignette(c, .6)
-
-
-def bench(cc, x, y, w=420):
-    for sx in (-w / 2 + 34, w / 2 - 34):
-        cc.drawLine(x + sx, y + 12, x + sx, y + 92, P(INK, 1, 22))
-        cc.drawLine(x + sx, y + 12, x + sx, y + 92, P("#8a5a33", 1, 12))
-    rect(cc, x - w / 2, y, w, 24, "#b07a48", r=5)
-    cc.drawRoundRect(skia.Rect.MakeXYWH(x - w / 2, y, w, 24), 5, 5, P(INK, 1, 5.4))
-
-
-def sit(x, y, s, f, **k):
-    """Seated on a bench whose top is ~92 px above the ground."""
-    d = dict(x=x, y=y, s=s, f=f, hip=.47, lF=(58, 0), lB=(38, 0))
-    d.update(k)
-    return pose(**d)
 
 
 def comfort(c, t, d, A):
@@ -960,12 +705,6 @@ def pawn(c, t, d, A):
             c.drawCircle(hx, hy, 18, P(INK, 1, 8))
     glow(c, 540, 330, 560, "#ffd98a", .22)
     vignette(c, .62)
-
-
-def arm_back_top(cc, j):
-    """Back hand passing in front of the body (used for the bangle)."""
-    limb(cc, seg(j.sB, j.eB, .8), j.eB, j.hB, j.s)
-    hand_draw(cc, j.hB, j.s)
 
 
 def give(c, t, d, A):
@@ -1145,36 +884,6 @@ def passby(c, t, d, A):
     vignette(c, .58)
 
 
-def shirt_held(cc, x, y, s, k=1.0):
-    """The stained shirt hanging from her hands."""
-    cc.save()
-    cc.translate(x, y)
-    cc.scale(s, s)
-    q = skia.Path()
-    q.moveTo(-58, -4)
-    q.cubicTo(-20, 12, 20, 12, 58, -4)
-    q.cubicTo(66, 60, 74, 130, 60, 196)
-    q.cubicTo(20, 214, -26, 206, -64, 192)
-    q.cubicTo(-76, 130, -66, 60, -58, -4)
-    q.close()
-    shape(cc, q, "#fbfcff", INK, 5)
-    for a, b, m in (((-30, 24), (-40, 180), (-22, 100)), ((34, 24), (38, 186), (24, 110))):
-        cc.drawPath(quad(a, m, b), P("#b9c4de", .9, 4))
-    for sg in (-1, 1):
-        shape(cc, poly([(0, 12), (sg * 40, 0), (sg * 46, 34), (sg * 18, 46)]), "#ffffff", INK, 4)
-    cc.save()                            # the lipstick mark on the collar
-    cc.translate(30, 23)
-    cc.rotate(-14)
-    lp = skia.Path()
-    lp.moveTo(-15, 0)
-    lp.cubicTo(-9, -8, -4, -8, 0, -4)
-    lp.cubicTo(4, -8, 9, -8, 15, 0)
-    lp.cubicTo(7, 9, -7, 9, -15, 0)
-    cc.drawPath(lp, P("#d3203f"))
-    cc.restore()
-    cc.restore()
-
-
 def ironing(c, t, d, A):
     tk, tb = A.w("n12", "ada") - .55, A.w("n12", "Bukan") - .30
     if t < tk:
@@ -1290,49 +999,6 @@ def anniversary(c, t, d, A):
         walk_city(c, t - tc, d - tc, A)
 
 
-BAG_HAND = (-36, 108)                    # far hand, trailing behind her, so the bag and both hands are always visible
-
-
-def bag_in_hand(k, j):
-    handbag(k, j.hB[0], j.hB[1], .94)
-
-
-def ease_arms(p, k, aF=None, aB=None):
-    """Blend the swinging arms of a walk into a standing pose (no jump on the last step)."""
-    for n, v in (("aF", aF), ("aB", aB)):
-        if v is not None:
-            p[n] = (lerp(p[n][0], v[0], k), lerp(p[n][1], v[1], k))
-    return p
-
-
-def couple(cc, t, hx=770, wx=905, f=1, laugh=True, hold=None, eh=None, ew=None, talk=0.0, walk_=0.0, ang=None, turn=None):
-    """Husband sheltering the other woman: he now holds HIS umbrella over her the way his wife once did for him."""
-    ew = ew or ex(happy=1, mc=.9, mw=.34, blush=.6)
-    eh = eh or ex(happy=1, mc=.8, mw=.34, blush=.4)
-    pw = walking(walk_, 12, step=52) if walk_ else pose()
-    pw.update(x=wx, y=GY, s=SF, f=-1 if not walk_ else f, aF=(46, 88), aB=(-46, 96) if walk_ else BAG_HAND, tilt=0 if walk_ else (-3 if f > 0 else 2))
-    if f < 0 and not walk_:
-        pw["aF"] = (58, 78)
-    if turn is not None:                 # both heads swing round during a turn
-        pw["turn"] = turn
-    person(cc, "woman", pw, ew, t, seed=4, held_b=bag_in_hand)
-    a = ang if ang is not None else (11 if f > 0 else 3)
-    def um(k, j):
-        h = j.hF if f > 0 else j.hB
-        p = (h[0], h[1], 1.32, a)
-        if hold is not None:
-            hold["c"] = p
-        umbrella(k, *p, "lux")
-    ph = walking(walk_, 10, step=66) if walk_ else pose()
-    if turn is not None:
-        ph["turn"] = turn
-    if f > 0:
-        ph.update(x=hx, y=GY, s=SH, f=f, aF=(62, -10), aB=(6, 118))
-        return person(cc, "hub_rich", ph, eh, t, seed=2, talk=talk, held_f=um)
-    ph.update(x=hx, y=GY, s=SH, f=f, aF=(10, 118), aB=(-58, 2), bB=-1)
-    return person(cc, "hub_rich", ph, eh, t, seed=2, talk=talk, held_b=um)
-
-
 def reveal(c, t, d, A):
     t0, tn, tm = A.w("n14", "situ"), A.w("n14", "aku"), A.w("n14", "Sedang")
     pan = smooth(prog(t, t0 + .10, tn + .20))
@@ -1382,46 +1048,6 @@ def reveal(c, t, d, A):
             if 0 < q < 1:
                 heart(c, 832 + i * 22, 728 - 70 * q, 20 - i * 5, "#ff5d73", math.sin(math.pi * q))
     vignette(c, .55)
-
-
-def grain_rice(c, x, y, t, n=30, a=1.0, seed=3):
-    for i in range(n):
-        r = random.Random(seed + i)
-        oval(c, x + r.gauss(0, 88), y + r.uniform(-14, 26), 7, 4, "#ffffff", a)
-
-
-def tier(c, x, y, ang, s=1.0, food=None):
-    """One separated tiffin tier."""
-    c.save()
-    c.translate(x, y)
-    c.rotate(ang)
-    c.scale(s, s)
-    r = skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-40, -18, 80, 36), 8, 8)
-    c.drawRRect(r, P(shader=lin((-40, 0), (40, 0), ["#f4f6f8", "#c3cbd4", "#8a95a3", "#e3e8ee"], [0, .35, .8, 1])))
-    c.drawRRect(r, P(INK, 1, 5))
-    oval(c, 0, -18, 38, 9, food or "#6b7684")
-    c.drawOval(skia.Rect.MakeLTRB(-38, -27, 38, -9), P(INK, 1, 4.6))
-    c.restore()
-
-
-def spilled(c, t, x=0, y=0, a=1.0):
-    """Tiffin after the fall."""
-    oval(c, x + 6, y + 14, 150, 26, "#b9561f", .55 * a)
-    oval(c, x + 40, y + 8, 84, 16, "#d9762b", .75 * a)
-    grain_rice(c, x - 40, y + 4, t, 44, a)
-    fish(c, x + 96, y - 6, .9)
-    tier(c, x - 126, y - 14, -74, 1.0, "#ffffff")
-    tier(c, x + 10, y - 18, 8, 1.0, "#d9762b")
-    tier(c, x + 168, y - 10, 96, 1.0)
-    c.save()
-    c.translate(x - 210, y + 6)
-    c.rotate(160)
-    lid = skia.Path()
-    lid.moveTo(-34, 8)
-    lid.quadTo(0, -24, 34, 8)
-    lid.close()
-    shape(c, lid, "#ef6a5a", INK, 5)
-    c.restore()
 
 
 def impact(c, t, d, A):
@@ -1507,13 +1133,6 @@ def impact(c, t, d, A):
 
 
 # ================================================================= 11. confrontation
-def old_umbrella_down(c, x, y, s=1.0, a=112):
-    """The red umbrella lying on the wet ground."""
-    c.save()
-    c.translate(x, y)
-    c.rotate(a)
-    umbrella(c, 0, 150 * s, s, 0, "old")
-    c.restore()
 
 
 def confront(c, t, d, A):
@@ -1593,10 +1212,6 @@ def reject(c, t, d, A):
 
 
 # ================================================================= 12. left in the rain
-def kneel(cc, t, x=430, look=0.0, e=CRY, hands=1.0, cover=0.0):
-    sob = 3 * abs(math.sin(t * 5.4))
-    return person(cc, "wife", pose(x=x, y=GY + 34, s=1.22, f=1, seat="simpuh", lean=lerp(12, 2, look) + sob * .6 * (1 - look), nod=lerp(1.0, -.55, look), tilt=lerp(7, -4, look), wet=1,
-                                   aF=(lerp(34, 40, cover), lerp(92, 66, cover)), aB=(lerp(56, 52, cover), lerp(86, 60, cover))), e, t, seed=1)
 
 
 def breakdown(c, t, d, A):

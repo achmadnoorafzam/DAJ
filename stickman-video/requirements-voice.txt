@@ -1,5 +1,0 @@
-# hanya jika mahu rakam semula suara (perlu ~12 GB RAM; pasang torch versi CPU dahulu jika tiada GPU)
-voxcpm==2.0.3
-faster-whisper==1.2.1
-soundfile
-numpy

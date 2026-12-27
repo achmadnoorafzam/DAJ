@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# bash studio <command> <episode> ...      (bash studio --help lists the commands)
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PY="${STICKMAN_HOME:-$HOME/.cache/stickman}/render/bin/python"
+if [ ! -x "$PY" ]; then
+  echo "The stickman engine is not installed yet. Run once:  bash \"$HERE/setup.sh\"" >&2
+  exit 1
+fi
+exec "$PY" "$HERE/engine/studio.py" "$@"

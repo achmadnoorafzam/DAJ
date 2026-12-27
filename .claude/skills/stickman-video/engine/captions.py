@@ -1,14 +1,46 @@
 """Burned-in captions: short groups of words, the spoken word is highlighted (most people watch with the sound off)."""
-import os
-import sys
+import re
+from episode import TEXT, story
 from gfx import *
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "audio"))
-from lines import CAPS                                                     # noqa: E402
+from voices import DEFAULT
 
-SIZE, LEAD, YC = 66, 80, 1424
-TINT = {"isteri": "#ffffff", "kaya": "#ffe08a", "suami": "#bfe0ff", "anak": "#ffd3e0"}
-HOT = {"isteri": "#ffd83d", "kaya": "#ffb21a", "suami": "#5fb8ff", "anak": "#ff7fab"}
+SIZE, LEAD = 66, 80
+YC = CAP_Y if AD else getattr(story, "CAPTION_Y", CAP_Y)
 _groups = {}
+
+
+def colours(who):
+    v = {**DEFAULT, **story.VOICES[who]}
+    return v["tint"], v["hot"]
+
+
+def phrases(text, row=21):
+    """Split a line into captions of one or two short rows, breaking after punctuation first: used where the story has no
+    hand-made CAPS for a line. ' / ' marks the second row."""
+    out, parts = [], []
+    for p in re.findall(r"[^,.;:?!]+[,.;:?!]*", text):
+        a, b = parts[-1].split() if parts else [], p.split()
+        n = len(" ".join(a + b))
+        if a and a[-1].endswith(",") and (n <= row or n <= 2 * row and 1 in (len(a), len(b))):
+            parts[-1] = " ".join(a + b)                      # "Tak apalah, nak." stays together
+        else:
+            parts.append(p)
+    for part in parts:
+        ws, rows = part.split(), []
+        while ws:
+            r = [ws.pop(0)]
+            while ws and len(" ".join(r + ws[:1])) <= row:
+                r.append(ws.pop(0))
+            rows.append(r)
+        if len(rows) > 1 and len(rows[-1]) == 1 and len(rows[-2]) > 2:
+            rows[-1].insert(0, rows[-2].pop())               # no single word left alone on the last row
+        for i in range(0, len(rows), 2):
+            out.append(" / ".join(" ".join(r) for r in rows[i:i + 2]))
+    return out
+
+
+def caps(lid):
+    return getattr(story, "CAPS", {}).get(lid) or phrases(TEXT[lid])
 
 
 def _width(f, ws):
@@ -22,7 +54,7 @@ def groups(tl):
     out = []
     for lid, L in tl.lines.items():
         at, words, sets = tl.at[lid], list(L.words), []
-        for phrase in CAPS[lid]:
+        for phrase in caps(lid):
             rows = []
             for r in phrase.split(" / "):
                 n = len(r.split())
@@ -47,6 +79,7 @@ def draw(c, tl, t):
     else:
         return
     f = font("Baloo2-ExtraBold", SIZE)
+    tint, hot = colours(who)
     pop = back_out(prog(t, t0, t0 + .16), 1.5)
     a = min(1, prog(t, t0, t0 + .07) + .15) * (1 - prog(t, t1 - .10, t1) * .9)
     c.save()
@@ -72,7 +105,7 @@ def draw(c, tl, t):
             c.drawString(w, x, y, f, P("#11131f", a, 17))
         for w, b, e, x, ww in pos:
             on = ss(t, b - .06, b + .02) * (1 - ss(t, e + .02, e + .14))
-            c.drawString(w, x, y, f, P(mixc(TINT[who], HOT[who], on), a))
+            c.drawString(w, x, y, f, P(mixc(tint, hot, on), a))
     c.restore()
 
 

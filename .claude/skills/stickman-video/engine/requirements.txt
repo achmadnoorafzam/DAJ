@@ -1,0 +1,10 @@
+# drawing, music, mixing and video (Python 3.12). Installed by setup.sh
+skia-python==144.1
+numpy==2.5.5
+scipy==1.18.1
+pillow==13.0.0
+soundfile==0.14.0
+fonttools==4.69.1
+brotli==1.2.1
+mido==1.3.3
+pyloudnorm==0.2.0

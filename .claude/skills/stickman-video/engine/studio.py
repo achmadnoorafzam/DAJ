@@ -1,0 +1,326 @@
+"""One command for the whole film. Start it with the `studio` script next to SKILL.md (it picks the right Python):
+
+  bash studio new   <folder> ["Title"]        copy the template; then write story.py, shots.py, score.py, sound.py
+  bash studio plan  <episode>                 timing table (lengths are estimated while a line has no recording)
+  bash studio sheet <episode> [shot ...]      contact sheet of the whole film or some shots     [--every S] [--out f.png]
+  bash studio frames <episode> <t> [n]        n consecutive frames from second t: to judge a movement
+  bash studio at    <episode> <t> [t ...]     large pictures, side by side                      [--crop x0,y0,x1,y1]
+  bash studio voice <episode> [line ...]      record what is new or changed; naming lines records them again
+  bash studio audition <episode> <voice>      several inventions of a new character's voice
+  bash studio take  <episode> line=seed ...   choose another take by hand
+  bash studio audit <episode>                 anatomy + movement of every frame
+  bash studio mix   <episode>                 voice + music + effects -> work/mix.wav
+  bash studio render <episode> [--preview]    -> output/<name>.mp4   (preview: 540 x 960, quick)
+                                              --ad (render, audit, check): captions moved up for a paid Reels advert
+  bash studio check <episode>                 inspect the finished file
+  bash studio listen <episode>                can every line be understood in the finished film? (speech recogniser)
+  bash studio make  <episode>                 audit + mix + render + check
+  bash studio list [topic ...]                every function a story may use, straight from the engine:
+                                              acting faces looks sets props voices music sound drawing
+  bash studio model <folder>                  reference sheets of the whole cast, moods, movement, props and places
+  bash studio doctor                          is everything installed?"""
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+
+ENGINE = os.path.dirname(os.path.abspath(__file__))
+SKILL = os.path.dirname(ENGINE)
+HOME = os.path.expanduser(os.environ.get("STICKMAN_HOME", "~/.cache/stickman"))
+VOICE_PY, MODELS = os.path.join(HOME, "voice", "bin", "python"), os.path.join(HOME, "models")
+os.environ.setdefault("OMP_NUM_THREADS", "1")                             # pictures are drawn in parallel processes instead
+
+
+def open_episode(path):
+    path = os.path.abspath(path)
+    if not os.path.exists(os.path.join(path, "story.py")):
+        sys.exit(f"{path} is not an episode (no story.py). Make one with: bash studio new {path}")
+    os.environ["EPISODE"] = path
+    for p in (path, os.path.join(ENGINE, "audio"), ENGINE):
+        sys.path.insert(0, p)
+    import episode
+    return episode
+
+
+def out_file(a, ep, name):
+    f = a.out or os.path.join(ep.WORK, "look", name)
+    os.makedirs(os.path.dirname(os.path.abspath(f)), exist_ok=True)
+    return f
+
+
+def new(a):
+    dst = os.path.abspath(a.episode)
+    if os.path.exists(dst) and os.listdir(dst):
+        sys.exit(f"{dst} is not empty")
+    shutil.copytree(os.path.join(SKILL, "template"), dst, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__", "work", "output"))
+    title = " ".join(a.rest) or os.path.basename(dst).replace("_", " ").replace("-", " ").title()
+    f = os.path.join(dst, "story.py")
+    s = open(f).read().replace("TITLE_HERE", title)
+    open(f, "w").write(s)
+    print(f"{dst}: ready. Write story.py first, then  bash studio plan {a.episode}")
+
+
+def plan(a):
+    open_episode(a.episode)
+    import timeline
+    T = timeline.Timeline()
+    for s in T.shots:
+        g = "~" if s.lid and T.lines[s.lid].guess else " "
+        print(f"{s.t0:7.2f} {s.d:6.2f}{g} {s.name:12s} {s.lid or '':4s} {timeline.TEXT.get(s.lid, '')[:80]}")
+    n = sum(L.guess for L in T.lines.values())
+    print(f"total {T.total:.2f} s" + (f"   (~ {n} lines not recorded yet, length estimated)" if n else ""))
+    if T.total > 175:
+        print("LONGER than 175 s: shorten the story, Reels allow 3 minutes")
+
+
+def sheet(a):
+    ep = open_episode(a.episode)
+    import render
+    T = render.tl()
+    names = a.rest or [s.name for s in T.shots]
+    ts = []
+    for n in names:
+        s = T.byname[n]
+        k = max(2, round(s.d / a.every)) if a.rest else max(1, round(s.d / a.every))
+        ts += [s.t0 + s.d * (i + .5) / k for i in range(k)]
+    f = out_file(a, ep, "sheet.png")
+    cols = min(a.cols, len(ts))
+    render.sheet(f, ts, cols=cols, w=min(300, 1960 // cols))
+    print(f, len(ts), "pictures")
+
+
+def frames(a):
+    ep = open_episode(a.episode)
+    import render
+    t, n = float(a.rest[0]), int(a.rest[1]) if len(a.rest) > 1 else 16
+    f = out_file(a, ep, f"frames_{t:.2f}.png")
+    render.sheet(f, [round(t * 30 + i * a.step) / 30 for i in range(n)], cols=8, w=246, caps=False, crop=crop(a) or (0, 330, 1080, 1600))
+    print(f)
+
+
+def at(a):
+    ep = open_episode(a.episode)
+    import render
+    ts = [float(t) for t in a.rest]
+    f = out_file(a, ep, "at.png")
+    cols = min(4, len(ts))
+    render.sheet(f, ts, cols=cols, w=min(720, 1960 // cols), crop=crop(a))
+    print(f)
+
+
+def crop(a):
+    return tuple(float(v) for v in a.crop.split(",")) if a.crop else None
+
+
+def voice(a, what="lines"):
+    ep = open_episode(a.episode)
+    if not os.path.exists(VOICE_PY):
+        sys.exit("the voice tools are not installed: bash setup.sh voice")
+    env = dict(os.environ, OMP_NUM_THREADS=str(os.cpu_count()), TOKENIZERS_PARALLELISM="false", TQDM_DISABLE="1")
+    cmd = [VOICE_PY, "-W", "ignore", os.path.join(ENGINE, "audio", "tts.py"), what, *a.rest, "--takes", str(a.takes),
+           "--voice-model", os.path.join(MODELS, "voxcpm2"), "--asr-model", os.path.join(MODELS, "whisper")]
+    if subprocess.run(cmd, env=env, cwd=ep.DIR).returncode:
+        sys.exit("recording failed")
+
+
+def audit(a):
+    open_episode(a.episode)
+    import check as ch
+    return ch.audit(a.jobs)
+
+
+def mix(a):
+    ep = open_episode(a.episode)
+    import mix as m
+    t = time.time()
+    m.main(os.path.join(ep.WORK, "mix.wav"), os.path.join(ep.WORK, "stems"))
+    print(f"mixed in {time.time() - t:.0f} s")
+
+
+def _segment(q):
+    import render
+    render.segment(*q)
+
+
+def stamp(ep):
+    """Newest change of anything the sound or picture is made of."""
+    return max(os.path.getmtime(os.path.join(d, f)) for d in (ep.DIR, os.path.join(ep.WORK, "voice")) if os.path.isdir(d)
+               for f in os.listdir(d) if f.endswith((".py", ".json")))
+
+
+def video(a, ep):
+    return os.path.abspath(a.out) if a.out else os.path.join(ep.DIR, "output", ep.NAME + ("-iklan" if a.ad else "") + ("-preview" if a.preview else "") + ".mp4")
+
+
+def render(a):
+    ep = open_episode(a.episode)
+    import multiprocessing as mp
+    import timeline
+    T = timeline.Timeline()
+    missing = [k for k, L in T.lines.items() if L.guess]
+    if missing and not a.preview:
+        sys.exit(f"no recording yet for: {', '.join(missing)}. Run  bash studio voice {a.episode}")
+    wav = os.path.join(ep.WORK, "mix.wav")
+    if not os.path.exists(wav) or os.path.getmtime(wav) < stamp(ep):
+        mix(a)
+    jobs, k = a.jobs or os.cpu_count(), .5 if a.preview else 1.0
+    n = max(jobs, min(jobs * 3, round(T.total / 6)))
+    seg = os.path.join(ep.WORK, "seg")
+    os.makedirs(seg, exist_ok=True)
+    t = time.time()
+    parts = [os.path.join(seg, f"s{i}.mkv") for i in range(n)]
+    with mp.get_context("spawn").Pool(jobs) as pool:
+        pool.map(_segment, [(i, n, parts[i], k) for i in range(n)], chunksize=1)
+    with open(os.path.join(seg, "list.txt"), "w") as f:
+        f.writelines(f"file '{os.path.basename(p)}'\n" for p in parts)
+    dst = video(a, ep)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    how = ["-preset", "veryfast", "-crf", "27"] if a.preview else ["-preset", "slower", "-tune", "animation", "-crf", str(a.crf), "-aq-mode", "3", "-maxrate", "2500k",
+                                                                  "-bufsize", "5M", "-profile:v", "high", "-level", "4.1", "-g", "90"]
+    if subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", os.path.join(seg, "list.txt"), "-i", wav, "-map", "0:v", "-map", "1:a",
+                       "-c:v", "libx264", *how, "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
+                       "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-map_metadata", "-1", "-movflags", "+faststart", dst]).returncode:
+        sys.exit("final encoding failed")
+    for p in parts:                                                       # the intermediate parts are large
+        os.remove(p)
+    print(f"{dst}  {os.path.getsize(dst) / 1e6:.1f} MB, {T.total:.1f} s, made in {time.time() - t:.0f} s")
+    return dst
+
+
+def check(a):
+    ep = open_episode(a.episode)
+    import check as ch
+    f = video(a, ep)
+    print(f)
+    return ch.check(f, os.path.join(ep.WORK, "mix.wav"))
+
+
+def listen(a):
+    ep = open_episode(a.episode)
+    import timeline
+    T = timeline.Timeline()
+    spans = [(k, T.at[k], T.at[k] + L.dur, L.text) for k, L in T.lines.items()]
+    f = os.path.join(ep.WORK, "spans.json")
+    json.dump(dict(video=video(a, ep), spans=spans), open(f, "w"))
+    n = 2 if (os.cpu_count() or 1) >= 4 else 1                            # two recognisers side by side, 3 GB each
+    env = dict(os.environ, OMP_NUM_THREADS=str(max(1, os.cpu_count() // n)))
+    P = [subprocess.Popen([VOICE_PY, "-W", "ignore", os.path.join(ENGINE, "audio", "hear.py"), f, os.path.join(MODELS, "whisper"), str(i), str(n)], env=env) for i in range(n)]
+    return not any([p.wait() for p in P])
+
+
+def make(a):
+    fine = audit(a)
+    mix(a)
+    render(a)
+    fine &= check(a)
+    print("everything passed" if fine else "NOT finished: go through the lines marked LOOK / FAIL above")
+    return fine
+
+
+def doctor(a=None):
+    import importlib.util as iu
+    fine = True
+
+    def say(name, good, fix):
+        nonlocal fine
+        fine &= bool(good)
+        print(f"  {'ok     ' if good else 'MISSING'} {name}" + ("" if good else f"   -> {fix}"))
+    for m in ("skia", "numpy", "scipy", "soundfile", "mido", "pyloudnorm", "PIL"):
+        say(f"python: {m}", iu.find_spec(m), "bash setup.sh")
+    for b in ("ffmpeg", "ffprobe", "fluidsynth"):
+        say(b, shutil.which(b), "bash setup.sh")
+    say("sound font", os.path.exists(os.environ.get("SF2", "/usr/share/sounds/sf2/MuseScore_General_Full.sf2")), "bash setup.sh")
+    say("voice tools", os.path.exists(VOICE_PY), "bash setup.sh voice")
+    say("voice model (VoxCPM2)", os.path.exists(os.path.join(MODELS, "voxcpm2", ".ok")), "bash setup.sh voice")
+    say("speech recogniser (Whisper)", os.path.exists(os.path.join(MODELS, "whisper", ".ok")), "bash setup.sh voice")
+    s = os.path.join(ENGINE, "voice_samples")
+    n = len([f for f in os.listdir(s) if f.endswith(".flac")]) if os.path.isdir(s) else 0
+    print(f"  {'ok     ' if n else 'note   '} voice samples: {n}" + ("" if n else "   (they will be recorded again from the recipes in voices.py)"))
+    return fine
+
+
+TOPICS = dict(acting=("acting.py",), sets=("sets.py",), props=("props.py",), music=("audio/cues.py", "audio/music.py"), sound=("audio/foley.py", "audio/sfx.py"),
+              drawing=("gfx.py", "rig.py"))
+
+
+def listing(a):
+    """Signatures and first sentences, read from the source: never out of date."""
+    import ast
+    sys.path[:0] = [ENGINE, os.path.join(ENGINE, "audio")]
+    want = [q for q in [a.episode, *a.rest] if q != "."] or [*TOPICS, "faces", "looks", "voices"]
+
+    def show(d, src, pad=""):
+        doc = ast.get_docstring(d)
+        if d.name.startswith("_") and d.name != "__init__" or not doc and d.name != "__init__":
+            return
+        args = ast.unparse(d.args) if isinstance(d, ast.FunctionDef) else ""
+        first = " ".join(doc.split("\n\n")[0].split()) if doc else ""
+        if d.name == "__init__":
+            print(f"{pad}({args[6:]})")
+        else:
+            print(f"{pad}{d.name}{'(' + args.removeprefix('self').removeprefix(', ') + ')' if isinstance(d, ast.FunctionDef) else ''}\n{' ' * len(pad)}    {first}")
+    for q in want:
+        print(f"\n===== {q}")
+        if q in TOPICS:
+            for f in TOPICS[q]:
+                src = open(os.path.join(ENGINE, f)).read()
+                for d in ast.parse(src).body:
+                    if isinstance(d, ast.FunctionDef):
+                        show(d, src)
+                    elif isinstance(d, ast.ClassDef) and ast.get_docstring(d):
+                        show(d, src)
+                        for m in d.body:
+                            if isinstance(m, ast.FunctionDef):
+                                show(m, src, "    .")
+        elif q == "faces":
+            import rig
+            print("start values:", rig.NEUTRAL)
+            for n, v in vars(rig).items():
+                if n.isupper() and isinstance(v, dict) and "mc" in v and n not in ("E0", "NEUTRAL"):
+                    print(f"  {n:8s}", " ".join(f"{k}={x}" for k, x in v.items() if x != rig.NEUTRAL[k]))
+        elif q == "looks":
+            import rig
+            for n, L in rig.LOOKS.items():
+                print(f"  {n:12s} size {L['size']:.2f}  " + " ".join(f"{k}={x}" for k, x in L.items() if k not in ("size", "seed")))
+        elif q == "voices":
+            import voices
+            for n, v in voices.BANK.items():
+                print(f"  {n:10s} {v['design']}")
+        else:
+            sys.exit(f"topics: {' '.join([*TOPICS, 'faces', 'looks', 'voices'])}")
+
+
+def model(a):
+    sys.path[:0] = [ENGINE, os.path.join(ENGINE, "audio")]
+    import sheets
+    sheets.main(os.path.abspath(a.episode))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("do", choices="new plan sheet frames at voice audition take audit mix render check listen make list model doctor".split())
+    ap.add_argument("episode", nargs="?", default=".")
+    ap.add_argument("rest", nargs="*")
+    ap.add_argument("--every", type=float, default=2.0, help="sheet: seconds between pictures")
+    ap.add_argument("--cols", type=int, default=9)
+    ap.add_argument("--step", type=int, default=1, help="frames: take every n-th frame")
+    ap.add_argument("--crop", help="x0,y0,x1,y1 in film pixels")
+    ap.add_argument("--out")
+    ap.add_argument("--takes", type=int, default=3)
+    ap.add_argument("--jobs", type=int)
+    ap.add_argument("--preview", action="store_true")
+    ap.add_argument("--ad", action="store_true", help="version for a paid Reels advert: captions higher, inside Meta's safe zone")
+    ap.add_argument("--crf", type=float, default=29.5, help="higher = smaller file")
+    a = ap.parse_args()
+    if a.ad:
+        os.environ["STICKMAN_AD"] = "1"
+    f = dict(audition=lambda q: voice(q, "audition"), take=lambda q: voice(q, "choose"), list=listing).get(a.do) or globals()[a.do]
+    if f(a) is False:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

@@ -130,6 +130,7 @@ def umbrella_mask(x, y, s=1.0, ang=0.0, slant=.12, length=1500):
 
 
 def umbrella_splash(c, x, y, s, ang, t, n=14, a=.8, seed=1):
+    """Drops bouncing off an open umbrella."""
     ar = math.radians(ang)
     p = skia.Path()
     for i in range(n):
@@ -212,6 +213,7 @@ def drip(c, t, x, y0, y1, per=1.1, ph=0.0, s=1.0, col="#a9dcff"):
 
 
 def steam(c, x, y, t, s=1.0, a=.5, n=3, seed=0, h=120):
+    """Steam above hot food."""
     for i in range(n):
         k = (t * .28 + i / n) % 1
         xx = x + (i - (n - 1) / 2) * 17 * s
@@ -225,6 +227,7 @@ def steam(c, x, y, t, s=1.0, a=.5, n=3, seed=0, h=120):
 
 
 def dust(c, t, n=40, a=.35, seed=2, col="#ffe9b8", y0=200, y1=1500):
+    """Floating specks in warm light."""
     for i in range(n):
         r = random.Random(seed * 91 + i)
         x = (r.uniform(0, W) + t * r.uniform(-14, 22)) % W
@@ -233,6 +236,7 @@ def dust(c, t, n=40, a=.35, seed=2, col="#ffe9b8", y0=200, y1=1500):
 
 
 def heart(c, x, y, s, col="#ff5d73", a=1.0, ink=None):
+    """A heart, s = size."""
     p = skia.Path()
     p.moveTo(x, y + s * .9)
     p.cubicTo(x - s * 1.5, y - s * .1, x - s * .85, y - s * 1.15, x, y - s * .35)
@@ -244,6 +248,7 @@ def heart(c, x, y, s, col="#ff5d73", a=1.0, ink=None):
 
 
 def sparkle(c, x, y, r, a=1.0, col="#fff3c0", rot=0):
+    """A four-pointed star."""
     c.save()
     c.translate(x, y)
     c.rotate(rot)
@@ -362,6 +367,7 @@ def tiffin(c, x, y, s=1.0, ang=0.0, handle=True):
 
 
 def bowl(c, x, y, s=1.0, col="#f6f2e6", band="#4f8fc4", food=None):
+    """A bowl."""
     c.save()
     c.translate(x, y)
     c.scale(s, s)
@@ -418,6 +424,7 @@ def plate(c, x, y, s=1.0, food=None, col="#f7f4ea", rim="#5b8fc0"):
 
 
 def fish(c, x, y, s):
+    """A fried fish."""
     c.save()
     c.translate(x, y)
     c.scale(s, s)
@@ -437,6 +444,7 @@ def fish(c, x, y, s):
 
 
 def bucket(c, x, y, s=1.0, col="#4f93c9", fill=.5):
+    """A bucket, y = ground."""
     c.save()
     c.translate(x, y)
     c.scale(s, s)
@@ -451,6 +459,7 @@ def bucket(c, x, y, s=1.0, col="#4f93c9", fill=.5):
 
 
 def pot(c, x, y, s=1.0, lid=True, col="#8d99a6"):
+    """A cooking pot, y = its bottom."""
     c.save()
     c.translate(x, y)
     c.scale(s, s)
@@ -474,6 +483,7 @@ def pot(c, x, y, s=1.0, lid=True, col="#8d99a6"):
 
 
 def sack(c, x, y, s=1.0, ang=0.0):
+    """A rice sack."""
     c.save()
     c.translate(x, y)
     c.rotate(ang)
@@ -503,6 +513,7 @@ def bangle(c, x, y, rx, ry, w=16, shine=0.0, a=1.0, front=None):
 
 
 def jewel_box(c, x, y, s=1.0, op=1.0, t=0.0):
+    """An open jewel box, op 0..1 = lid."""
     c.save()
     c.translate(x, y)
     c.scale(s, s)
@@ -527,6 +538,7 @@ def jewel_box(c, x, y, s=1.0, op=1.0, t=0.0):
 
 
 def envelope(c, x, y, s=1.0, ang=0.0):
+    """An envelope with money."""
     c.save()
     c.translate(x, y)
     c.rotate(ang)
@@ -542,6 +554,7 @@ def envelope(c, x, y, s=1.0, ang=0.0):
 
 
 def phone(c, x, y, s=1.0, ang=0.0, lit=1.0):
+    """A mobile phone; lit 0..1 = how bright its screen shines."""
     c.save()
     c.translate(x, y)
     c.rotate(ang)
@@ -575,6 +588,7 @@ def flower(c, x, y, s=1.0, ang=0.0, col="#ffffff"):
 
 
 def handbag(c, x, y, s=1.0):
+    """A handbag hanging from (x, y)."""
     c.save()
     c.translate(x, y)
     c.scale(s, s)
@@ -583,4 +597,445 @@ def handbag(c, x, y, s=1.0):
     p.addRoundRect(skia.Rect.MakeXYWH(-31, 18, 62, 44), 10, 10)
     shape(c, p, "#e8b84d", INK, 5)
     rect(c, -7, 30, 14, 10, "#ffffff", r=3)
+    c.restore()
+
+
+# ---------------------------------------------------------------- water on people
+def head_wet(c, j, t, seed=0, a=.8):
+    """Rain splashing on an uncovered head and shoulders."""
+    p = skia.Path()
+    for i in range(9):
+        r = random.Random(seed * 71 + i)
+        per = r.uniform(.25, .45)
+        k = (t / per + r.random()) % 1
+        an = math.radians(random.Random(seed + i * 17 + int(t / per + r.random()) * 7).uniform(-155, -25))
+        bx, by = j.head[0] + math.cos(an) * j.r * 1.18, j.head[1] + math.sin(an) * j.r * 1.18
+        for sg in (-.5, 0, .5):
+            q = an + sg
+            p.moveTo(bx + math.cos(q) * 8 * k * j.s, by + math.sin(q) * 8 * k * j.s)
+            p.lineTo(bx + math.cos(q) * 20 * k * j.s, by + math.sin(q) * 20 * k * j.s)
+    c.drawPath(p, P("#e6f4ff", a * .75, 3 * j.s))
+
+
+def drips_from(c, j, t, n=3):
+    """Water dripping off a soaked figure."""
+    for i in range(n):
+        k = (t * .9 + i / n) % 1
+        x = j.head[0] + (-1, 1, .2)[i % 3] * j.r * 1.05
+        y = j.head[1] + j.r * (1.2 + .2 * i)
+        c.drawLine(x, y + k * k * 190 * j.s, x, y + k * k * 190 * j.s + 13 * j.s, P("#bfe2fb", .8 * (1 - k), 4 * j.s))
+
+
+# ---------------------------------------------------------------- home, work and story objects
+def coins(c, t, x, w, y0, y1, n=12, seed=1, a=1.0):
+    """Falling coins between y0 and y1."""
+    for i in range(n):
+        r = random.Random(seed * 37 + i)
+        k = (t * r.uniform(.35, .6) + r.random()) % 1
+        xx, yy = x + r.uniform(-w, w), lerp(y0, y1, k)
+        sq = abs(math.cos(t * r.uniform(4, 7) + i))
+        al = a * bump(k, 0, .1, .85, 1)
+        c.drawOval(skia.Rect.MakeLTRB(xx - 13 * max(.18, sq), yy - 13, xx + 13 * max(.18, sq), yy + 13), P(INK, al, 6))
+        c.drawOval(skia.Rect.MakeLTRB(xx - 13 * max(.18, sq), yy - 13, xx + 13 * max(.18, sq), yy + 13), P("#ffcf4d", al))
+
+
+def broom(cc, a, b):
+    """A broom held at the points a and b."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    n = math.hypot(dx, dy) or 1
+    ux, uy = dx / n, dy / n
+    e = (b[0] + ux * 118, b[1] + uy * 118)
+    s0 = (a[0] - ux * 46, a[1] - uy * 46)
+    cc.drawLine(*s0, *e, P(INK, 1, 15))
+    cc.drawLine(*s0, *e, P("#b98a4c", 1, 8))
+    px, py = -uy, ux
+    q = poly([(e[0] - px * 12, e[1] - py * 12), (e[0] + px * 12, e[1] + py * 12), (e[0] + ux * 70 + px * 36, e[1] + uy * 70 + py * 36), (e[0] + ux * 70 - px * 36, e[1] + uy * 70 - py * 36)])
+    shape(cc, q, "#e2b04f", INK, 5)
+
+
+def basket(cc, x, y, s=1.0):
+    """A shopping basket with vegetables, (x, y) = handle."""
+    cc.save()
+    cc.translate(x, y)
+    cc.scale(s, s)
+    cc.drawPath(quad((-40, 26), (0, -44), (40, 26)), P(INK, 1, 9))
+    for i, (dx, col) in enumerate(((-26, "#6cb84f"), (-6, "#4f9a3b"), (14, "#e2574d"), (28, "#6cb84f"))):
+        cc.drawCircle(dx, 18 - (i % 2) * 8, 15, P(col))
+        cc.drawCircle(dx, 18 - (i % 2) * 8, 15, P(INK, 1, 4))
+    b = poly([(-48, 24), (48, 24), (36, 76), (-36, 76)])
+    shape(cc, b, "#d9a75a", INK, 5)
+    for i in range(-3, 4):
+        cc.drawLine(i * 13, 26, i * 10, 74, P("#8a5a33", .7, 3))
+    cc.drawLine(-44, 46, 44, 46, P("#8a5a33", .7, 3))
+    cc.restore()
+
+
+def blanket(cc, x0, x1, y0, y1, t):
+    """A blanket over somebody lying between x0 and x1."""
+    p = skia.Path()
+    b = 3 * math.sin(t * 1.7)
+    p.moveTo(x0, y1)
+    p.lineTo(x0 - 4, y0 + 16)
+    p.cubicTo(x0 + 30, y0 - 14 - b, x0 + 120, y0 - 16 - b, (x0 + x1) / 2, y0 + 2)
+    p.cubicTo(x1 - 120, y0 + 10, x1 - 40, y0 - 16, x1, y0 + 26)
+    p.lineTo(x1 + 8, y1)
+    p.close()
+    cc.drawPath(p, P("#5f86b3"))
+    cc.save()
+    cc.clipPath(p, doAntiAlias=True)
+    cols = ["#d9785f", "#f0c36a", "#6fa58c", "#8f77ad"]
+    for i in range(12):
+        for k in range(3):
+            if (i + k) % 2 == 0:
+                rect(cc, x0 + i * 38, y0 - 20 + k * 38, 38, 38, cols[(i * 2 + k) % 4], .9)
+    cc.restore()
+    cc.drawPath(p, P(INK, 1, 6))
+
+
+def bench(cc, x, y, w=420):
+    """A wooden bench (pangkin), y = seat; sit() fits when y = GY - 98."""
+    for sx in (-w / 2 + 34, w / 2 - 34):
+        cc.drawLine(x + sx, y + 12, x + sx, y + 92, P(INK, 1, 22))
+        cc.drawLine(x + sx, y + 12, x + sx, y + 92, P("#8a5a33", 1, 12))
+    rect(cc, x - w / 2, y, w, 24, "#b07a48", r=5)
+    cc.drawRoundRect(skia.Rect.MakeXYWH(x - w / 2, y, w, 24), 5, 5, P(INK, 1, 5.4))
+
+
+def shirt_held(cc, x, y, s, k=1.0):
+    """The stained shirt hanging from her hands."""
+    cc.save()
+    cc.translate(x, y)
+    cc.scale(s, s)
+    q = skia.Path()
+    q.moveTo(-58, -4)
+    q.cubicTo(-20, 12, 20, 12, 58, -4)
+    q.cubicTo(66, 60, 74, 130, 60, 196)
+    q.cubicTo(20, 214, -26, 206, -64, 192)
+    q.cubicTo(-76, 130, -66, 60, -58, -4)
+    q.close()
+    shape(cc, q, "#fbfcff", INK, 5)
+    for a, b, m in (((-30, 24), (-40, 180), (-22, 100)), ((34, 24), (38, 186), (24, 110))):
+        cc.drawPath(quad(a, m, b), P("#b9c4de", .9, 4))
+    for sg in (-1, 1):
+        shape(cc, poly([(0, 12), (sg * 40, 0), (sg * 46, 34), (sg * 18, 46)]), "#ffffff", INK, 4)
+    cc.save()                            # the lipstick mark on the collar
+    cc.translate(30, 23)
+    cc.rotate(-14)
+    lp = skia.Path()
+    lp.moveTo(-15, 0)
+    lp.cubicTo(-9, -8, -4, -8, 0, -4)
+    lp.cubicTo(4, -8, 9, -8, 15, 0)
+    lp.cubicTo(7, 9, -7, 9, -15, 0)
+    cc.drawPath(lp, P("#d3203f"))
+    cc.restore()
+    cc.restore()
+
+
+def grain_rice(c, x, y, t, n=30, a=1.0, seed=3):
+    """Spilled rice."""
+    for i in range(n):
+        r = random.Random(seed + i)
+        oval(c, x + r.gauss(0, 88), y + r.uniform(-14, 26), 7, 4, "#ffffff", a)
+
+
+def tier(c, x, y, ang, s=1.0, food=None):
+    """One separated tiffin tier."""
+    c.save()
+    c.translate(x, y)
+    c.rotate(ang)
+    c.scale(s, s)
+    r = skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-40, -18, 80, 36), 8, 8)
+    c.drawRRect(r, P(shader=lin((-40, 0), (40, 0), ["#f4f6f8", "#c3cbd4", "#8a95a3", "#e3e8ee"], [0, .35, .8, 1])))
+    c.drawRRect(r, P(INK, 1, 5))
+    oval(c, 0, -18, 38, 9, food or "#6b7684")
+    c.drawOval(skia.Rect.MakeLTRB(-38, -27, 38, -9), P(INK, 1, 4.6))
+    c.restore()
+
+
+def spilled(c, t, x=0, y=0, a=1.0):
+    """Tiffin after the fall."""
+    oval(c, x + 6, y + 14, 150, 26, "#b9561f", .55 * a)
+    oval(c, x + 40, y + 8, 84, 16, "#d9762b", .75 * a)
+    grain_rice(c, x - 40, y + 4, t, 44, a)
+    fish(c, x + 96, y - 6, .9)
+    tier(c, x - 126, y - 14, -74, 1.0, "#ffffff")
+    tier(c, x + 10, y - 18, 8, 1.0, "#d9762b")
+    tier(c, x + 168, y - 10, 96, 1.0)
+    c.save()
+    c.translate(x - 210, y + 6)
+    c.rotate(160)
+    lid = skia.Path()
+    lid.moveTo(-34, 8)
+    lid.quadTo(0, -24, 34, 8)
+    lid.close()
+    shape(c, lid, "#ef6a5a", INK, 5)
+    c.restore()
+
+
+def old_umbrella_down(c, x, y, s=1.0, a=112):
+    """The red umbrella lying on the wet ground."""
+    c.save()
+    c.translate(x, y)
+    c.rotate(a)
+    umbrella(c, 0, 150 * s, s, 0, "old")
+    c.restore()
+
+
+# ---------------------------------------------------------------- little pictures for bubble_pic (centre 0,0, about 240 px wide)
+def ico_house(q):
+    """Little picture for bubble_pic: a big house."""
+    q.drawRect(skia.Rect.MakeXYWH(-120, -120, 240, 240), P("#bfe3f2"))
+    rect(q, -120, 46, 240, 80, "#8fc06a")
+    rect(q, -58, -26, 116, 78, "#fff3d6")
+    q.drawRect(skia.Rect.MakeXYWH(-58, -26, 116, 78), P(INK, 1, 5))
+    shape(q, poly([(-74, -24), (0, -74), (74, -24)]), "#c5473d", INK, 5)
+    for x in (-40, 18):
+        rect(q, x, -10, 22, 22, "#7fb6cf")
+        q.drawRect(skia.Rect.MakeXYWH(x, -10, 22, 22), P(INK, 1, 4))
+    rect(q, -11, 14, 22, 38, "#8a5a33")
+    q.drawRect(skia.Rect.MakeXYWH(-11, 14, 22, 38), P(INK, 1, 4))
+
+
+def ico_car(q):
+    """Little picture: a car."""
+    q.drawRect(skia.Rect.MakeXYWH(-120, -120, 240, 240), P("#f8e3b0"))
+    rect(q, -120, 34, 240, 90, "#cda876")
+    car(q, 0, 44, .24, -1, 0)
+
+
+def ico_gold(q):
+    """Little picture: gold bars."""
+    q.drawRect(skia.Rect.MakeXYWH(-120, -120, 240, 240), P("#7d1f3a"))
+    glow(q, 0, 10, 120, "#ffd766", .8)
+    for i, (x, y) in enumerate(((-34, 34), (0, 34), (34, 34), (-17, 12), (17, 12), (0, -10))):
+        b = poly([(x - 22, y + 10), (x + 22, y + 10), (x + 15, y - 11), (x - 15, y - 11)])
+        shape(q, b, "#ffcf4d", INK, 4.4)
+    sparkle(q, 30, -34, 22, 1)
+    sparkle(q, -36, -16, 14, 1)
+
+
+# ---------------------------------------------------------------- furniture and things of everyday life
+def sofa(c, x, y, w=470, col="#5f8f8a"):
+    """A sofa seen from the front, y = seat; sit() fits when y = GY - 98. Draw it before the people on it."""
+    for sx in (-w / 2 + 40, w / 2 - 40):
+        c.drawLine(x + sx, y + 70, x + sx, y + 96, P(INK, 1, 24))
+        c.drawLine(x + sx, y + 70, x + sx, y + 96, P("#6b4a30", 1, 14))
+    for r, cc in ((skia.Rect.MakeXYWH(x - w / 2 + 20, y - 122, w - 40, 160), shade(col, -.08)), (skia.Rect.MakeXYWH(x - w / 2 + 34, y, w - 68, 80), col)):
+        c.drawRoundRect(r, 30, 30, P(cc))
+        c.drawRoundRect(r, 30, 30, P(INK, 1, 5.4))
+    c.drawLine(x, y - 104, x, y - 2, P(INK, .55, 5))
+    c.drawLine(x - w / 2 + 40, y + 26, x + w / 2 - 40, y + 26, P(shade(col, .28), .8, 6))
+    for sx in (-1, 1):
+        r = skia.Rect.MakeXYWH(x + sx * (w / 2 - 4) - 32, y - 58, 64, 140)
+        c.drawRoundRect(r, 28, 28, P(shade(col, .06)))
+        c.drawRoundRect(r, 28, 28, P(INK, 1, 5.4))
+
+
+def chair(c, x, y, f=1, col="#39465f"):
+    """Office chair, y = seat; sit() fits when y = GY - 98. f = the way the person on it looks. Draw it before the person."""
+    c.drawLine(x, y + 20, x, y + 74, P(INK, 1, 18))
+    c.drawLine(x, y + 20, x, y + 74, P("#aeb8c8", 1, 9))
+    for sx in (-52, 0, 52):
+        c.drawLine(x, y + 74, x + sx, y + 86, P(INK, 1, 14))
+        c.drawCircle(x + sx, y + 90, 8, P(INK))
+    b = skia.Rect.MakeXYWH(x - f * 62 - 15, y - 150, 30, 150)
+    c.drawLine(x - f * 58, y - 20, x - f * 40, y + 14, P(INK, 1, 16))
+    for r, q in ((b, 14), (skia.Rect.MakeXYWH(x - 62, y, 124, 28), 13)):
+        c.drawRoundRect(r, q, q, P(col))
+        c.drawRoundRect(r, q, q, P(INK, 1, 5.4))
+
+
+def desk(c, x, y, w=430, col="#c08a55"):
+    """A desk, y = top (GY - 164 suits somebody on a chair). Draw it after the person who sits behind it."""
+    for sx in (-w / 2 + 26, w / 2 - 26):
+        c.drawLine(x + sx, y + 10, x + sx, y + 160, P(INK, 1, 24))
+        c.drawLine(x + sx, y + 10, x + sx, y + 160, P(shade(col, -.25), 1, 14))
+    rect(c, x + w / 2 - 150, y + 16, 118, 100, shade(col, -.12))
+    c.drawRect(skia.Rect.MakeXYWH(x + w / 2 - 150, y + 16, 118, 100), P(INK, 1, 5))
+    for yy in (40, 82):
+        c.drawLine(x + w / 2 - 106, y + yy, x + w / 2 - 76, y + yy, P(INK, 1, 6))
+    c.drawLine(x + w / 2 - 150, y + 60, x + w / 2 - 32, y + 60, P(INK, 1, 4))
+    c.drawRoundRect(skia.Rect.MakeXYWH(x - w / 2, y, w, 22), 5, 5, P(col))
+    c.drawRoundRect(skia.Rect.MakeXYWH(x - w / 2, y, w, 22), 5, 5, P(INK, 1, 5.4))
+
+
+def laptop(c, x, y, s=1.0, f=1, lit=1.0):
+    """An open laptop on a desk whose top is y; its screen shines towards f."""
+    c.save()
+    c.translate(x, y)
+    c.scale(s * f, s)
+    if lit:
+        glow(c, 60, -56, 150, "#a9d4ff", .5 * lit)
+    scr = poly([(-34, -8), (-58, -92), (-50, -94), (-26, -8)])
+    shape(c, scr, "#4b5363", INK, 5)
+    c.drawLine(-46, -90, -24, -10, P("#d8ecff" if lit else "#2a2f3a", 1, 4))
+    c.drawRoundRect(skia.Rect.MakeXYWH(-36, -11, 108, 11), 5, 5, P("#8f98a8"))
+    c.drawRoundRect(skia.Rect.MakeXYWH(-36, -11, 108, 11), 5, 5, P(INK, 1, 4.4))
+    c.restore()
+
+
+def drip_stand(c, x, y, t=0.0, h=400):
+    """Drip on a stand beside a hospital bed, (x, y) = its foot."""
+    for sx in (-44, 0, 44):
+        c.drawLine(x, y - 30, x + sx, y - 6, P(INK, 1, 13))
+        c.drawCircle(x + sx, y - 4, 7, P(INK))
+    c.drawLine(x, y - 30, x, y - h, P(INK, 1, 13))
+    c.drawLine(x, y - 30, x, y - h, P("#c9d2da", 1, 6))
+    c.drawPath(quad((x - 40, y - h + 16), (x - 2, y - h - 16), (x + 40, y - h + 16)), P(INK, 1, 8))
+    bag = skia.Rect.MakeXYWH(x - 62, y - h + 18, 46, 78)
+    c.drawRoundRect(bag, 12, 12, P("#e9f6fb"))
+    c.save()
+    c.clipRect(bag)
+    rect(c, x - 62, y - h + 44, 46, 60, "#9fd6ee", .9)
+    c.restore()
+    c.drawRoundRect(bag, 12, 12, P(INK, 1, 5))
+    q = (t * 1.1) % 1
+    c.drawLine(x - 39, y - h + 96, x - 39, y - h + 124, P(INK, 1, 9))
+    c.drawCircle(x - 39, y - h + 104 + 18 * q, 3.4, P("#9fd6ee", 1 - q * .4))
+    c.drawPath(spline([(x - 39, y - h + 124), (x - 46, y - h + 200), (x - 92, y - h + 236), (x - 122, y - h + 232)]), P("#7fb7cf", 1, 4))
+
+
+def letter(c, x, y, s=1.0, ang=0.0):
+    """A sheet of paper with writing, (x, y) = middle."""
+    c.save()
+    c.translate(x, y)
+    c.rotate(ang)
+    c.scale(s, s)
+    shape(c, poly([(-34, -46), (34, -46), (34, 46), (-34, 46)]), "#fffdf3", INK, 4.4)
+    for i in range(6):
+        c.drawLine(-23, -30 + i * 12, 23 - (14 if i == 5 else 0) - (i % 2) * 5, -30 + i * 12, P("#7a8397", 1, 3.6))
+    c.restore()
+
+
+def cake(c, x, y, t=0.0, s=1.0, candles=3, lit=1.0):
+    """Birthday cake with burning candles, y = the table."""
+    c.save()
+    c.translate(x, y)
+    c.scale(s, s)
+    if lit:
+        glow(c, 0, -120, 170, "#ffc86a", .7 * lit)
+    oval(c, 0, -4, 96, 13, "#f4f4f8")
+    c.drawOval(skia.Rect.MakeLTRB(-96, -17, 96, 9), P(INK, 1, 5))
+    rect(c, -74, -78, 148, 70, "#f7c0cf", r=12)
+    c.drawRoundRect(skia.Rect.MakeXYWH(-74, -78, 148, 70), 12, 12, P(INK, 1, 5))
+    ic = skia.Path()
+    ic.moveTo(-74, -66)
+    ic.quadTo(-74, -84, -56, -84)
+    ic.lineTo(56, -84)
+    ic.quadTo(74, -84, 74, -66)
+    for i in range(6):
+        a = 74 - i * 148 / 6
+        ic.quadTo(a - 12, -34 - 12 * (i % 2), a - 148 / 6, -62)
+    ic.close()
+    shape(c, ic, "#fff8f0", INK, 4.4)
+    for i in range(candles):
+        xx = (i - (candles - 1) / 2) * 34
+        rect(c, xx - 5, -118, 10, 36, ("#6fb8e8", "#ffd34d", "#ff8a8a")[i % 3])
+        c.drawRect(skia.Rect.MakeXYWH(xx - 5, -118, 10, 36), P(INK, 1, 3.6))
+        if lit:
+            w = 1.6 * math.sin(t * 9 + i * 2)
+            q = skia.Path()
+            q.moveTo(xx - 6, -122)
+            q.quadTo(xx - 8, -134, xx + w, -148)
+            q.quadTo(xx + 8, -134, xx + 6, -122)
+            q.close()
+            shape(c, q, "#ffb638", "#d9641e", 3, lit)
+    c.restore()
+
+
+def gift(c, x, y, s=1.0, col="#e2596a", band="#ffe08a"):
+    """A wrapped present, y = its bottom."""
+    c.save()
+    c.translate(x, y)
+    c.scale(s, s)
+    for r, cc in ((skia.Rect.MakeXYWH(-46, -64, 92, 64), col), (skia.Rect.MakeXYWH(-53, -84, 106, 26), shade(col, .12))):
+        c.drawRect(r, P(cc))
+        c.drawRect(skia.Rect.MakeXYWH(-9, r.top(), 18, r.height()), P(band))
+        c.drawRect(r, P(INK, 1, 5))
+    for sx in (-1, 1):
+        p = skia.Path()
+        p.moveTo(0, -84)
+        p.cubicTo(sx * 16, -124, sx * 60, -118, sx * 38, -90)
+        p.close()
+        shape(c, p, band, INK, 4.4)
+    c.restore()
+
+
+GRIP, SEAT, PEG = (50, -214), (-44, -150), (18, -50)          # of motor(), for whoever rides it
+
+
+def motor(c, x, y, s=1.0, f=1, roll=0.0, lights=0.0, col="#c5333c", basket=True):
+    """A small old motorbike (kapcai) from the side; x = middle, y = ground, faces f. ride(...) puts people on it."""
+    c.save()
+    c.translate(x, y)
+    c.scale(s * f, s)
+    soft_shadow(c, 0, 3, 176, 15, .4)
+
+    def tube(pts, col, w):
+        q = spline(pts)
+        c.drawPath(q, P(INK, 1, w + 8))
+        c.drawPath(q, P(col, 1, w))
+    for wx in (-112, 112):
+        c.drawCircle(wx, -48, 45, P(INK, 1, 14))
+        c.drawCircle(wx, -48, 45, P("#3b3b44", 1, 4))
+        c.drawCircle(wx, -48, 34, P("#c9ced6", 1, 5))
+        c.save()
+        c.translate(wx, -48)
+        c.rotate(math.degrees(roll))
+        for i in range(10):
+            c.rotate(36)
+            c.drawLine(0, 0, 0, -34, P("#8b93a0", 1, 2.6))
+        c.restore()
+        c.drawCircle(wx, -48, 10, P("#8b93a0"))
+        c.drawCircle(wx, -48, 10, P(INK, 1, 4))
+    tube([(-112, -48), (-60, -58), (-14, -64)], "#6c7480", 9)
+    tube([(112, -48), (96, -112), (74, -184)], "#aab2be", 10)
+    rect(c, -34, -92, 64, 42, "#7b838f", r=8)                                    # engine
+    c.drawRoundRect(skia.Rect.MakeXYWH(-34, -92, 64, 42), 8, 8, P(INK, 1, 5))
+    for i in range(3):
+        c.drawLine(-24, -82 + i * 11, 18, -82 + i * 11, P(INK, .7, 4))
+    tube([(4, -44), (-60, -38), (-160, -52)], "#b9c0ca", 11)
+    b = skia.Path()                                                              # body: leg shield, step-through, tail
+    b.moveTo(66, -192)
+    b.lineTo(92, -186)
+    b.cubicTo(100, -140, 88, -96, 62, -62)
+    b.cubicTo(44, -62, 40, -74, 42, -88)
+    b.cubicTo(20, -100, -10, -104, -34, -100)
+    b.cubicTo(-70, -92, -104, -96, -160, -122)
+    b.cubicTo(-172, -136, -166, -146, -150, -146)
+    b.cubicTo(-100, -138, -50, -140, -22, -132)
+    b.cubicTo(20, -118, 48, -126, 58, -150)
+    b.close()
+    c.drawPath(b, P(shader=lin((0, -190), (0, -60), [shade(col, .16), col, shade(col, -.25)], [0, .5, 1])))
+    c.drawPath(b, P(INK, 1, 5.4))
+    st = skia.Path()
+    st.moveTo(-158, -146)
+    st.cubicTo(-140, -166, -110, -156, -78, -154)
+    st.cubicTo(-50, -152, -24, -152, -14, -134)
+    st.cubicTo(-60, -138, -110, -138, -158, -146)
+    st.close()
+    shape(c, st, "#33303a", INK, 5)
+    m = skia.Path()
+    m.addArc(skia.Rect.MakeLTRB(112 - 58, -48 - 58, 112 + 58, -48 + 58), 205, 118)
+    c.drawPath(m, P(INK, 1, 14))
+    c.drawPath(m, P(col, 1, 7))
+    c.drawPath(spline([(76, -190), (70, -204), (GRIP[0], GRIP[1])]), P(INK, 1, 11))
+    c.drawLine(60, -210, 56, -240, P(INK, 1, 5))
+    oval(c, 54, -248, 13, 9, "#bcd6e4")
+    c.drawOval(skia.Rect.MakeLTRB(41, -257, 67, -239), P(INK, 1, 4))
+    if basket:
+        bk = poly([(92, -204), (150, -204), (140, -160), (98, -160)])
+        c.drawPath(bk, P("#cfd5dd", .55))
+        for i in range(1, 4):
+            c.drawLine(92 + i * 14.5, -204, 98 + i * 10.5, -160, P(INK, 1, 3))
+        c.drawLine(95, -182, 145, -182, P(INK, 1, 3))
+        c.drawPath(bk, P(INK, 1, 5))
+    c.drawCircle(86, -194, 15, P(shade(col, .1)))
+    c.drawCircle(86, -194, 15, P(INK, 1, 5))
+    oval(c, 95, -194, 7, 11, mixc("#dfe6ea", "#fff6cf", lights))
+    c.drawOval(skia.Rect.MakeLTRB(88, -205, 102, -183), P(INK, 1, 3.6))
+    rect(c, -172, -136, 12, 16, "#e2474d", r=3)
+    if lights > .02:
+        glow(c, 98, -194, 120, "#fff2c0", .8 * lights)
+        c.drawPath(poly([(100, -200), (560, -250), (560, 10), (100, -186)]), P(shader=lin((100, 0), (560, 0), [C("#fff2c0", .36 * lights), C("#fff2c0", 0)]), blend=ADD))
     c.restore()

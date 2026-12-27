@@ -12,25 +12,37 @@ R, NECK, TORSO, UARM, FARM, THIGH, SHIN = 56, 12, 132, 64, 62, 84, 86
 LEG = THIGH + SHIN
 LIMB, OUT = 12.5, 5.2
 SKIN = "#fff7ec"
+TRACE = None                             # check.py puts a list here to listen to every person and hand that is drawn
 
+# size: drawing scale of the character (keeps heights the same in every film), seed: own rhythm of blinking and breathing
 LOOKS = {
-    "wife": dict(hair="tudung", tudung="#f2a3ae", top="dress", col="#7f5c8c", col2="#a884b4", dots="#f6d7dd", shoe="#6b4636"),
-    "wife_apron": dict(hair="tudung", tudung="#f2a3ae", top="dress", col="#7f5c8c", col2="#a884b4", dots="#f6d7dd",
+    "wife": dict(size=1.10, seed=1, hair="tudung", tudung="#f2a3ae", top="dress", col="#7f5c8c", col2="#a884b4", dots="#f6d7dd", shoe="#6b4636"),
+    "wife_apron": dict(size=1.10, seed=1, hair="tudung", tudung="#f2a3ae", top="dress", col="#7f5c8c", col2="#a884b4", dots="#f6d7dd",
                        shoe="#6b4636", apron="#fdf3df"),
-    "hub_site": dict(hair="short", top="tee", col="#ece6d6", vest="#ff8a2a", pants="#4f6076", helmet="#ffc92e",
+    "hub_site": dict(size=1.18, seed=2, hair="short", top="tee", col="#ece6d6", vest="#ff8a2a", pants="#4f6076", helmet="#ffc92e",
                      shoe="#5a4030", roll=False),
-    "hub_home": dict(hair="short", top="tee", col="#6fa58c", pants="#8a6a4d", roll=True, shoe="#4a3a30"),
-    "hub_tired": dict(hair="short", top="tee", col="#ece6d6", vest="#ff8a2a", pants="#4f6076", shoe="#5a4030", roll=False),
-    "hub_shop": dict(hair="short", top="tee", col="#4a86c5", pants="#3a4254", roll=False, shoe="#2b2b33", collar="#ffffff"),
-    "hub_rich": dict(hair="short", top="suit", col="#2c3654", tie="#d8aa3c", shirt="#ffffff", pants="#2c3654", shoe="#17161d"),
-    "tycoon": dict(hair="slick", top="suit", col="#1f1d27", tie="#d8aa3c", shirt="#ffffff", pants="#1f1d27", shoe="#0f0e13",
+    "hub_home": dict(size=1.18, seed=2, hair="short", top="tee", col="#6fa58c", pants="#8a6a4d", roll=True, shoe="#4a3a30"),
+    "hub_tired": dict(size=1.18, seed=2, hair="short", top="tee", col="#ece6d6", vest="#ff8a2a", pants="#4f6076", shoe="#5a4030", roll=False),
+    "hub_shop": dict(size=1.18, seed=2, hair="short", top="tee", col="#4a86c5", pants="#3a4254", roll=False, shoe="#2b2b33", collar="#ffffff"),
+    "hub_rich": dict(size=1.18, seed=2, hair="short", top="suit", col="#2c3654", tie="#d8aa3c", shirt="#ffffff", pants="#2c3654", shoe="#17161d"),
+    "tycoon": dict(size=1.20, seed=5, hair="slick", top="suit", col="#1f1d27", tie="#d8aa3c", shirt="#ffffff", pants="#1f1d27", shoe="#0f0e13",
                    glasses=True, moust=True),
-    "woman": dict(hair="long", top="gown", col="#0f8f72", col2="#0b6d58", shoe="#0b6d58", haircol="#3a2024", lips="#d8203f",
+    "woman": dict(size=1.13, seed=4, hair="long", top="gown", col="#0f8f72", col2="#0b6d58", shoe="#0b6d58", haircol="#3a2024", lips="#d8203f",
                   earring="#ffd766"),
-    "girl": dict(hair="pig", top="dress", col="#f7c948", col2="#ffe08a", shoe="#c7584a", haircol="#2f2523", ribbon="#ff6f61",
+    "girl": dict(size=0.50, seed=3, hair="pig", top="dress", col="#f7c948", col2="#ffe08a", shoe="#c7584a", haircol="#2f2523", ribbon="#ff6f61",
                  headk=1.22, short=True),
-    "girl_school": dict(hair="pig", top="dress", col="#f7c948", col2="#ffe08a", shoe="#c7584a", haircol="#2f2523",
+    "girl_school": dict(size=0.74, seed=3, hair="pig", top="dress", col="#f7c948", col2="#ffe08a", shoe="#c7584a", haircol="#2f2523",
                         ribbon="#ff6f61", headk=1.14, short=True),
+    # supporting cast, same build and line work
+    "mother": dict(size=1.02, seed=6, hair="tudung", tudung="#cfc3b2", top="dress", col="#8a6a55", col2="#a98a72", dots="#e8d8c2", shoe="#5b4636",
+                   aged=.9, stoop=6, browcol="#8f877f"),
+    "father": dict(size=1.10, seed=7, hair="short", haircol="#c9c7c4", hairlight="#efeeec", top="tee", col="#6b8fb0", collar="#dfe9f1", pants="#5a5046",
+                   roll=False, shoe="#3f352c", aged=1.0, stoop=5, moust="#c9c7c4", browcol="#a9a6a2", cap="songkok"),
+    "boy": dict(size=0.76, seed=8, hair="short", top="tee", col="#e9774f", pants="#4f6a8a", roll=True, shoe="#4a3a30", headk=1.14),
+    "man": dict(size=1.16, seed=9, hair="slick", top="tee", col="#c9a24a", pants="#50463c", roll=False, shoe="#2b2b33", collar="#fff4d8"),
+    "neighbour": dict(size=1.07, seed=10, hair="tudung", tudung="#86c5b4", top="dress", col="#3f6d8e", col2="#6a97b5", dots="#cfe6ee", shoe="#4a3a30"),
+    "doctor": dict(size=1.15, seed=11, hair="slick", top="suit", col="#f7f9fb", tie="#4f8fc0", shirt="#dbe9f4", pants="#46536a", shoe="#22242c",
+                   specs=True, steth=True),
 }
 
 # ---------------------------------------------------------------- expressions
@@ -39,6 +51,7 @@ E0 = dict(eye=1.0, happy=0.0, lid=0.0, lx=0.0, ly=0.0, by=0.0, ba=0.0, mc=.25, m
 
 
 def ex(**k):
+    """A new expression, given only by what differs from NEUTRAL: ex(mc=.6, tear=1)."""
     d = dict(E0)
     d.update(k)
     return d
@@ -59,11 +72,13 @@ SMUG = ex(mc=.5, mw=.34, smirk=.8, ba=-.3, by=.15, lid=-.25, eye=.8, blush=.0)
 TIRED = ex(mc=-.15, mw=.24, ba=.45, lid=.35, eye=.6, blush=.25, sweat=1)
 GUILT = ex(mc=-.35, mw=.22, ba=.55, eye=.75, lid=.3, lx=.9, ly=.35, blush=.1)
 COLD = ex(mc=-.08, mw=.24, ba=-.1, eye=.62, lid=-.1, blush=.0)
-SLEEP = ex(happy=-1, mc=-.05, mw=.18, ba=.3, blush=.3)
+SLEEP = ex(happy=-1.2, mc=.05, mw=.18, ba=.3, blush=.3)
+LAUGH = ex(happy=1.2, mc=1, mw=.42, mo=.45, by=.4, blush=.8)
 SICK = ex(happy=-1, mc=-.4, mw=.24, ba=.7, blush=.9, sweat=1)
 
 
 def mixe(a, b, u):
+    """Blend of two expressions."""
     u = clamp(u)
     return {k: lerp(a[k], b[k], u) for k in a}
 
@@ -98,6 +113,7 @@ D0 = dict(x=540, y=1250, s=1.0, f=1, lean=0.0, hip=1.0, turn=None, tilt=0.0, nod
 
 
 def pose(**k):
+    """A pose for person(), by hand; Actor does this for you."""
     d = dict(D0)
     d.update(k)
     return d
@@ -108,6 +124,7 @@ class World(tuple):
 
 
 def Wd(x, y):
+    """A fixed point of the scene as target of a hand or foot."""
     return World((x, y))
 
 
@@ -229,6 +246,8 @@ def foot_draw(c, at, s, f, pitch, col):
 
 
 def hand_draw(c, h, s):
+    if TRACE is not None:
+        TRACE.append(("hand", c.getTotalMatrix(), h, s))
     c.drawCircle(h[0], h[1], 9.2 * s, P(SKIN))
     c.drawCircle(h[0], h[1], 9.2 * s, P(INK, 1, 4.2 * s))
 
@@ -362,6 +381,18 @@ def torso_suit(c, j, L, t):
     line(c, bot, bb, "#000000", 3 * s, .5)
     c.restore()
     c.drawPath(p, P(INK, 1, OUT * s))
+    if L.get("steth"):
+        n = seg(a, b, .5)
+        l, r = (n[0] - 19 * s, n[1] + 2 * s), (n[0] + 19 * s, n[1] + 2 * s)
+        low = seg(seg(a, b, .5 + .20 * j.turn), seg(e, d, .5 + .20 * j.turn), .52)
+        for w, col in ((8.5, INK), (4.5, "#5d6b7e")):
+            for u in (l, r):
+                q = skia.Path()
+                q.moveTo(*u)
+                q.quadTo(u[0], lerp(u[1], low[1], .75), *low)
+                c.drawPath(q, P(col, 1, w * s))
+        c.drawCircle(low[0], low[1] + 5 * s, 9 * s, P(INK))
+        c.drawCircle(low[0], low[1] + 5 * s, 5.5 * s, P("#dfe6ee"))
 
 
 def torso_dress(c, j, p, L, t):
@@ -546,8 +577,9 @@ def face(c, tr, nod, e, t, L, bl=1.0, talk=0.0):
     ct = math.cos(tr * .95)
     cx = tr * .36
     ey = .02 + nod * .22
-    op = e["eye"] * bl
     hp = e["happy"]
+    shut = clamp((abs(hp) - 1.0) / .12)          # beyond 1 the eyes close: ^ ^ when happy, peacefully when negative
+    op = e["eye"] * bl * (1 - shut)
     for sg in (-1, 1):
         far = (sg > 0) == (tr > 0) and abs(tr) > .15
         k = 1 - (.16 * abs(tr) if far else 0)
@@ -557,8 +589,7 @@ def face(c, tr, nod, e, t, L, bl=1.0, talk=0.0):
         if e["blush"] > .01:
             c.drawOval(skia.Rect.MakeLTRB(x + sg * .13 - .16 * k, ey + .24, x + sg * .13 + .16 * k, ey + .42), P("#ff7f8a", .34 * e["blush"]))
         w, h = .098 * k, .155 * max(op, 0)
-        arc = clamp(abs(hp) * 1.4 - .4) if abs(hp) > .29 else 0
-        if arc < 1 and h > .022:
+        if h > .022:
             c.save()
             c.translate(x + gx, ey + gy)
             r = skia.Path()
@@ -580,7 +611,7 @@ def face(c, tr, nod, e, t, L, bl=1.0, talk=0.0):
                 c.drawCircle(-w * .28, -h * .38, hl, P("#ffffff"))
                 c.drawCircle(w * .30, h * .35, hl * .55, P("#ffffff", .85))
             c.restore()
-        elif arc >= 1 or h <= .022:
+        else:
             up = -1 if hp > 0 else 1
             if h <= .022 and abs(hp) < .3:
                 up = .35
@@ -614,7 +645,15 @@ def face(c, tr, nod, e, t, L, bl=1.0, talk=0.0):
         bx = x + sg * .01
         l = .145 * k
         thick = .062 if L["hair"] != "tudung" else .052
-        c.drawLine(bx - math.cos(an) * l, by - math.sin(an) * l, bx + math.cos(an) * l, by + math.sin(an) * l, P(INK, 1, thick))
+        c.drawLine(bx - math.cos(an) * l, by - math.sin(an) * l, bx + math.cos(an) * l, by + math.sin(an) * l, P(L.get("browcol", INK), 1, thick))
+        if L.get("aged"):                    # age: soft lines under and beside the eyes, and from nose to mouth
+            g = L["aged"]
+            c.drawPath(quad((x - .10 * k, ey + .225), (x + sg * .02, ey + .27), (x + .11 * k, ey + .215)), P("#a98d78", .75 * g, .030))
+            if not far:
+                for m in (-1, 1):
+                    c.drawLine(x + sg * .185, ey + .02 + m * .035, x + sg * .265, ey + .02 + m * .085, P("#a98d78", .75 * g, .030))
+            if not L.get("moust"):
+                c.drawPath(quad((cx + sg * .17 * ct, ey + .25), (cx + sg * .27 * ct, ey + .27), (cx + sg * .345 * ct, ey + .36)), P("#a98d78", .7 * g, .030))
     # mouth
     mx, my = tr * .39, .47 + nod * .13
     mw = e["mw"] * (1 - .18 * abs(tr))
@@ -747,22 +786,27 @@ def head(c, j, p, L, e, t, bl, talk):
             q.cubicTo(-1.12, -.72, -.62, -1.16, -.05, -1.14)
             q.cubicTo(.60, -1.18, 1.12, -.72, 1.02, yr)
             m = tr * .30
-            q.cubicTo(.92, yr - .30, .80 + m * .2, -.44, .58 + m * .4, -.50)
-            q.lineTo(.40 + m * .5, -.36)
-            q.lineTo(.22 + m * .6, -.56)
-            q.lineTo(-.02 + m * .6, -.40)
-            q.lineTo(-.22 + m * .6, -.58)
-            q.lineTo(-.48 + m * .5, -.42)
-            q.cubicTo(-.80 + m * .2, -.44, -.92, yl - .30, -1.02, yl)
+            if L.get("cap"):                 # hair shows only beside the ears
+                q.cubicTo(.92, yr - .30, .84, -.50, .58, -.66)
+                q.lineTo(-.58, -.66)
+                q.cubicTo(-.84, -.50, -.92, yl - .30, -1.02, yl)
+            else:
+                q.cubicTo(.92, yr - .30, .80 + m * .2, -.44, .58 + m * .4, -.50)
+                q.lineTo(.40 + m * .5, -.36)
+                q.lineTo(.22 + m * .6, -.56)
+                q.lineTo(-.02 + m * .6, -.40)
+                q.lineTo(-.22 + m * .6, -.58)
+                q.lineTo(-.48 + m * .5, -.42)
+                q.cubicTo(-.80 + m * .2, -.44, -.92, yl - .30, -1.02, yl)
             q.close()
             shape(c, q, hc, INK, ow * .8)
-            # tuft
-            tf = skia.Path()
-            tf.moveTo(-.16, -1.10)
-            tf.quadTo(-.10 - tr * .1, -1.42, .16 + tr * .1, -1.44)
-            tf.quadTo(.06, -1.26, .18, -1.08)
-            shape(c, tf, hc, INK, ow * .8)
-            c.drawPath(quad((-.52, -.92), (-.1, -1.05), (.3, -.96)), P("#6a5a52", .8, .05))
+            if not L.get("cap"):             # tuft
+                tf = skia.Path()
+                tf.moveTo(-.16, -1.10)
+                tf.quadTo(-.10 - tr * .1, -1.42, .16 + tr * .1, -1.44)
+                tf.quadTo(.06, -1.26, .18, -1.08)
+                shape(c, tf, hc, INK, ow * .8)
+            c.drawPath(quad((-.52, -.92), (-.1, -1.05), (.3, -.96)), P(L.get("hairlight", "#6a5a52"), .8, .05))
         elif kind == "slick":
             yl, yr = hairline(tr, 0)
             hc = "#1b1a20"
@@ -826,7 +870,11 @@ def head(c, j, p, L, e, t, bl, talk):
             q.quadTo(mx + .14, .24, mx + .30, .37)
             q.quadTo(mx + .14, .39, mx, .37)
             q.quadTo(mx - .14, .39, mx - .30, .37)
-            c.drawPath(q, P("#1b1a20"))
+            c.drawPath(q, P(L["moust"] if isinstance(L["moust"], str) else "#1b1a20"))
+            if isinstance(L["moust"], str):
+                c.drawPath(q, P(INK, .55, .022))
+        if L.get("specs"):
+            clear_glasses(c, tr, p["nod"])
         if L.get("glasses") and not p.get("noglass"):
             gy = -.02 + p["nod"] * .2 - p.get("gl", 0) * .52
             ct = math.cos(tr * .95)
@@ -853,7 +901,52 @@ def head(c, j, p, L, e, t, bl, talk):
             br = skia.Path()
             br.addRoundRect(skia.Rect.MakeLTRB(-1.22 + min(0, tr) * .22, -.46, 1.22 + max(0, tr) * .22, -.27), .1, .1)
             shape(c, br, hm, INK, ow)
+        if L.get("cap"):
+            cap_draw(c, tr, L["cap"], L.get("capcol"), ow)
+    if kind == "tudung" and L.get("specs"):
+        clear_glasses(c, tr, p["nod"])
     c.restore()
+
+
+def clear_glasses(c, tr, nod):
+    """Reading glasses: thin round frames, the eyes stay visible."""
+    gy, ct = .03 + nod * .22, math.cos(tr * .95)
+    for sg in (-1, 1):
+        x, w = tr * .36 + sg * .335 * ct, .215 * ct ** .4
+        r = skia.Rect.MakeLTRB(x - w, gy - .205, x + w, gy + .215)
+        c.drawOval(r, P("#dff1ff", .28))
+        c.drawOval(r, P("#5b5560", 1, .042))
+    c.drawLine(tr * .36 - .125 * ct, gy - .02, tr * .36 + .125 * ct, gy - .02, P("#5b5560", 1, .042))
+    sx = tr * .36 - (1 if tr >= 0 else -1) * .55 * ct
+    c.drawLine(sx, gy - .03, -(1 if tr >= 0 else -1) * (.66 if abs(tr) > .45 else .92), gy - .05, P("#5b5560", 1, .042))
+
+
+def cap_draw(c, tr, kind, col, ow):
+    """songkok: black velvet cap with a flat top. kopiah: soft white cap."""
+    q = skia.Path()
+    if kind == "songkok":
+        col, o = col or "#25232b", tr * .05
+        q.moveTo(-1.02, -.44)
+        q.cubicTo(-1.01, -.72, -.95 + o, -.98, -.87 + o, -1.18)
+        q.cubicTo(-.40 + o, -1.33, .40 + o, -1.33, .87 + o, -1.18)
+        q.cubicTo(.95 + o, -.98, 1.01, -.72, 1.02, -.44)
+        q.quadTo(0, -.66, -1.02, -.44)
+        q.close()
+        shape(c, q, col, INK, ow, shader=lin((-.8, -1.3), (.9, -.4), [shade(col, .26), col, shade(col, -.2)], [0, .5, 1]))
+        c.drawPath(quad((-.79 + o, -1.145), (0 + o, -1.05), (.79 + o, -1.145)), P(shade(col, .30), .8, .035))
+    else:
+        col = col or "#f6f3ea"
+        q.moveTo(-1.05, -.36)
+        q.cubicTo(-1.10, -.98, -.60, -1.30, 0, -1.30)
+        q.cubicTo(.60, -1.30, 1.10, -.98, 1.05, -.36)
+        q.quadTo(0, -.58, -1.05, -.36)
+        q.close()
+        shape(c, q, col, INK, ow, shader=lin((-.5, -1.3), (.6, -.4), ["#ffffff", col, shade(col, -.12)], [0, .5, 1]))
+        c.save()
+        c.clipPath(q, doAntiAlias=True)
+        for y in (-.62, -.78):
+            c.drawPath(quad((-1.2, y + .22), (0, y), (1.2, y + .22)), P(shade(col, -.22), .8, .03))
+        c.restore()
 
 
 def back_hair(c, j, p, L):
@@ -931,4 +1024,6 @@ def person(c, look, p, e=NEUTRAL, t=0.0, seed=0, talk=0.0, mid=None, held_b=None
         arm_top(c, j, L)
     if over:
         over(c, j)
+    if TRACE is not None:
+        TRACE.append(("person", c.getTotalMatrix(), look if isinstance(look, str) else "?", seed, j, p))
     return j

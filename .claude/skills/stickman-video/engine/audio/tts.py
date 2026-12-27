@@ -1,0 +1,234 @@
+"""Records the script with an open-source voice model (VoxCPM2, Apache-2.0) and checks every recording by listening to it
+again with a speech recogniser (Whisper large-v3, MIT). Run through  studio.py voice  /  studio.py audition.
+
+For each line a few takes are spoken. A take is judged on: are the words right, does it sound like the character's sample,
+is the pace natural, is it clean. The best one is trimmed and copied to work/voice; its word times drive captions, lips,
+music and camera. A line is recorded again only when its words or delivery changed, so running it twice costs nothing.
+
+story.TAKES can steer one line:  "s02": dict(style="flat, tired", say="Abang dah makan. Awak makanlah dulu.", seed=501)
+  say    speak this longer text and keep only the beginning that matches the line (lines of 1-3 words sound bad on their own)
+  seed   use exactly this take; seeds=(5, 9) tries these;  cut = seconds, if the automatic cut after `say` is not right"""
+import argparse
+import contextlib
+import io
+import json
+import os
+import sys
+import time
+
+import numpy as np
+import soundfile as sf
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from episode import ENGINE, LINES, WORK, story                             # noqa: E402
+from hear import error_rate, letters                                      # noqa: E402
+
+SAMPLES = os.path.join(ENGINE, "voice_samples")
+RAW = os.path.join(WORK, "tts")
+VOICE = os.path.join(WORK, "voice")
+
+
+def pitch(x, sr):
+    """Median pitch of the voiced parts in Hz (rough autocorrelation tracker)."""
+    y, r = x[::3], sr / 3
+    w, h = int(.045 * r), int(.01 * r)
+    win, out = np.hanning(w), []
+    top = np.sqrt((x ** 2).mean()) * .5
+    for i in range(0, len(y) - w, h):
+        s = y[i:i + w]
+        if np.sqrt((s ** 2).mean()) < top:
+            continue
+        a = np.fft.irfft(np.abs(np.fft.rfft((s - s.mean()) * win, 2 * w)) ** 2)[:w]
+        lo, hi = int(r / 500), int(r / 70)
+        k = lo + int(np.argmax(a[lo:hi]))
+        if a[k] > .45 * a[0]:
+            out.append(r / k)
+    return float(np.median(out)) if out else 0.0
+
+
+def sample_file(who):
+    """The reference recording of a character: from the skill, or recorded for this story."""
+    a = os.path.join(SAMPLES, who + ".flac")
+    return a if os.path.exists(a) else os.path.join(RAW, "samples", who + ".wav")
+
+
+class Studio:
+    def __init__(self, voice_model, asr_model, threads):
+        import torch
+        from faster_whisper import WhisperModel
+        from voxcpm import VoxCPM
+        torch.set_num_threads(threads)
+        self.torch, self.refs, self.enc = torch, {}, None
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.tts = VoxCPM.from_pretrained(voice_model, load_denoiser=False, optimize=False, device="cpu", local_files_only=True)
+        self.sr = self.tts.tts_model.sample_rate
+        self.asr = WhisperModel(asr_model, device="cpu", compute_type="int8", cpu_threads=threads)
+
+    def speak(self, text, style, seed, ref=None):
+        self.torch.manual_seed(seed)
+        np.random.seed(seed)
+        kw = dict(reference_wav_path=ref) if ref else {}
+        return np.asarray(self.tts.generate(text=f"({style}){text}" if style else text, cfg_value=2.0, inference_timesteps=10, **kw), "float32")
+
+    def listen(self, x):
+        y = np.interp(np.arange(0, len(x) / self.sr, 1 / 16000), np.arange(len(x)) / self.sr, x).astype(np.float32)
+        segs, _ = self.asr.transcribe(y, language="ms", beam_size=5, word_timestamps=True, condition_on_previous_text=False)
+        segs = list(segs)
+        words = [(w.word.strip(), round(w.start, 3), round(w.end, 3), round(w.probability, 3)) for s in segs for w in s.words]
+        return " ".join(s.text.strip() for s in segs), words
+
+    def print_of(self, path):
+        from resemblyzer import VoiceEncoder, preprocess_wav
+        self.enc = self.enc or VoiceEncoder("cpu", verbose=False)
+        return self.enc.embed_utterance(preprocess_wav(path))
+
+    def likeness(self, path, who):
+        """0..1: does this take sound like the character? Good takes reach .85 or more."""
+        if who not in self.refs:
+            self.refs[who] = self.print_of(sample_file(who))
+        return float(np.dot(self.print_of(path), self.refs[who]))
+
+
+def cut_after(words, text, x, sr):
+    """Where to stop when a longer sentence was spoken but only its beginning is wanted: the quietest moment before the next word."""
+    want, got = len(letters(text)), 0
+    for i, w in enumerate(words):
+        got += len(letters(w[0]))
+        if got >= want - 1:
+            break
+    a, b = w[2], words[i + 1][1] if i + 1 < len(words) else len(x) / sr
+    a, b = a - .06, max(b, a + .10) + .10
+    h = sr // 100
+    seg = x[int(a * sr):int(b * sr)]
+    e = np.sqrt(np.mean(seg[:len(seg) // h * h].reshape(-1, h) ** 2, axis=1))
+    return a + (int(np.argmin(e)) + .5) * .01
+
+
+def judge(m):
+    """Lower is better."""
+    rate = m["rate"]
+    return 12 * m["cer"] + 2.0 * max(0, .90 - m["like"]) + .5 * max(0, 1.35 - rate) + .5 * max(0, rate - 3.0) + (.4 if m["clip"] else 0)
+
+
+def record(st, lid, who, text, style, seed, say=None, cut=None):
+    """One take -> its report; keeps wav + json in work/tts/<line>/<seed>."""
+    path = os.path.join(RAW, lid, str(seed))
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    x = st.speak(say or text, style, seed, sample_file(who))
+    heard, words = st.listen(x)
+    end = None
+    if say:
+        assert letters(say).startswith(letters(text)), f"{lid}: 'say' has to begin with the words of the line"
+        end = cut or cut_after(words, text, x, st.sr)
+        x = x[:int(end * st.sr)]
+        words = [w for w in words if w[1] < end - .02]
+        heard = " ".join(w[0] for w in words)
+    sf.write(path + ".wav", x, st.sr, subtype="PCM_24")
+    talk = max(.1, words[-1][2] - words[0][1]) if words else .1
+    m = dict(text=text, style=style, seed=seed, say=say, end=end, dur=round(len(x) / st.sr, 2), cer=round(error_rate(text, heard), 3), hyp=heard, words=words,
+             like=round(st.likeness(path + ".wav", who), 3), rate=round(len(text.split()) / talk, 2), clip=bool(np.abs(x).max() > .985), hz=round(pitch(x, st.sr)))
+    json.dump(m, open(path + ".json", "w"), ensure_ascii=False)
+    return m
+
+
+def choose(lid, seed):
+    """Copy a take to work/voice with silence trimmed off both ends."""
+    os.makedirs(VOICE, exist_ok=True)
+    f = os.path.join(RAW, lid, str(seed))
+    m = json.load(open(f + ".json"))
+    x, sr = sf.read(f + ".wav", dtype="float32")
+    h = sr // 100
+    e = np.sqrt(np.mean(x[:len(x) // h * h].reshape(-1, h) ** 2, axis=1))
+    on = np.where(e > e.max() * .02)[0]
+    a, b = max(0, (on[0] - 3) * h), min(len(x), (on[-1] + 14) * h)
+    y = x[a:b].copy()
+    n0, n1 = int(.008 * sr), int(.09 * sr)
+    y[:n0] *= np.linspace(0, 1, n0)
+    y[-n1:] *= np.linspace(1, 0, n1) ** 1.5
+    sf.write(os.path.join(VOICE, lid + ".wav"), y, sr, subtype="PCM_24")
+    m["cut"] = a / sr
+    json.dump(m, open(os.path.join(VOICE, lid + ".json"), "w"), ensure_ascii=False)
+
+
+def fresh(lid, text, style, say):
+    """Is the chosen recording still the one the script asks for?"""
+    try:
+        m = json.load(open(os.path.join(VOICE, lid + ".json")))
+    except (OSError, ValueError):
+        return False
+    return m["text"] == text and m["style"] == style and m.get("say") == say
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("what", choices=("lines", "audition", "choose"))
+    ap.add_argument("names", nargs="*", help="lines: ids to record again; audition: voice names; choose: id=seed ...")
+    ap.add_argument("--takes", type=int, default=3, help="most takes per line")
+    ap.add_argument("--voice-model")
+    ap.add_argument("--asr-model")
+    ap.add_argument("--threads", type=int, default=os.cpu_count())
+    a = ap.parse_args()
+    if a.what == "choose":
+        for q in a.names:
+            choose(*q.split("="))
+        return
+    recipe = getattr(story, "TAKES", {})
+    todo = []
+    for i, (lid, who, _, text, style) in enumerate(LINES):
+        r = recipe.get(lid, {})
+        if a.what == "lines" and (lid in a.names if a.names else not fresh(lid, text, r.get("style", style), r.get("say"))):
+            todo.append((i, lid, who, text, r.get("style", style), r))
+    if a.what == "lines" and not todo:
+        print("every line is recorded already")
+        return
+    st = Studio(a.voice_model, a.asr_model, a.threads)
+    if a.what == "audition":                                              # a new character: several inventions of the same description
+        known = {f[:-5]: st.print_of(os.path.join(SAMPLES, f)) for f in sorted(os.listdir(SAMPLES)) if f.endswith(".flac")} if os.path.isdir(SAMPLES) else {}
+        for who in a.names:
+            v = story.VOICES[who]
+            for seed in range(1, a.takes + 1):
+                t = time.time()
+                x = st.speak(v["text"], v["design"], seed)
+                f = os.path.join(RAW, "samples", f"{who}_{seed}.wav")
+                os.makedirs(os.path.dirname(f), exist_ok=True)
+                sf.write(f, x, st.sr, subtype="PCM_24")
+                heard, words = st.listen(x)
+                p = st.print_of(f)
+                near = max(((float(np.dot(p, q)), n) for n, q in known.items() if n != who), default=(0, "-"))      # below .75 nobody mixes them up
+                talk = max(.1, words[-1][2] - words[0][1]) if words else .1
+                print(f"{who} seed {seed}: {len(x) / st.sr:.1f} s, {pitch(x, st.sr):.0f} Hz, {len(v['text'].split()) / talk:.1f} words/s, wrong letters {error_rate(v['text'], heard):.0%}, "
+                      f"closest voice {near[1]} {near[0]:.2f}, peak {np.abs(x).max():.2f} ({time.time() - t:.0f} s) | {heard}", flush=True)
+        return
+    for who in dict.fromkeys(q[2] for q in todo):                          # characters without a sample: record it from the recipe
+        if not os.path.exists(sample_file(who)):
+            v = story.VOICES[who]
+            f = os.path.join(RAW, "samples", who + ".wav")
+            os.makedirs(os.path.dirname(f), exist_ok=True)
+            sf.write(f, st.speak(v["text"], v["design"], v["seed"]), st.sr, subtype="PCM_24")
+            print(f"sample of {who} recorded", flush=True)
+    bad = []
+    for i, lid, who, text, style, r in todo:
+        if len(text.split()) < 4 and not r.get("say"):
+            print(f"{lid}: only {len(text.split())} words. If it sounds rushed or odd, give TAKES['{lid}'] a longer say=...", flush=True)
+        done = os.path.join(RAW, lid)
+        used = {int(f[:-5]) for f in os.listdir(done) if f.endswith(".json")} if os.path.isdir(done) and lid in a.names else set()
+        seeds = [r["seed"]] if "seed" in r else list(r.get("seeds", ())) or [s for s in range(100 + i, 100 + i + 50 * (a.takes + len(used)), 50) if s not in used][:a.takes]
+        best = None
+        for seed in seeds:
+            t = time.time()
+            m = record(st, lid, who, text, style, seed, r.get("say"), r.get("cut"))
+            q = judge(m)
+            print(f"{lid} take {seed}: {m['dur']:5.2f} s  {'words ok' if m['cer'] < .04 else 'WRONG WORDS'}  like {m['like']:.2f}  {m['rate']:.1f} words/s  {m['hz']} Hz  score {q:.2f}  ({time.time() - t:.0f} s)  {m['hyp']}", flush=True)
+            if best is None or q < best[0]:
+                best = (q, seed, m)
+            if q < .10:                                                   # good enough, do not waste time on more takes
+                break
+        choose(lid, best[1])
+        if best[0] > .45 or best[2]["cer"] >= .04:
+            bad.append(lid)
+        print(f"{lid} -> take {best[1]}", flush=True)
+    print("done." + (f" Listen again / re-record with another style or say=: {', '.join(bad)}" if bad else " All lines are clean."), flush=True)
+
+
+if __name__ == "__main__":
+    main()

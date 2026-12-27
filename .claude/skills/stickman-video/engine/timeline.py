@@ -3,50 +3,11 @@ anchors such as "when does she say 'tolak'" instead of using fixed numbers."""
 import json
 import os
 import re
-import sys
 import numpy as np
 import soundfile as sf
+from episode import NARR, TEXT, WHO, WORK, story
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "audio"))
-from lines import LINES                                                     # noqa: E402
-
-VOICE = os.path.join(HERE, "work", "voice")
-TEXT = {l[0]: l[3] for l in LINES}
-WHO = {l[0]: l[1] for l in LINES}
-NARR = {l[0]: bool(l[2]) for l in LINES}
-
-# name, voice line, silence before / after the line, transition in (kind, seconds)
-PLAN = [
-    ("hook_a", "n01", .18, .05, ("cut", 0)),
-    ("hook_b", "n02", .10, .75, ("cut", 0)),
-    ("title", None, 0, 2.55, ("cut", 0)),
-    ("leak", "n03", .55, .55, ("fade", .45)),
-    ("work", "n04", .20, .55, ("cut", 0)),
-    ("chores", "n05", .30, .45, ("fade", .30)),
-    ("dinner", "n06", .45, 1.05, ("fade", .35)),
-    ("arrive", "n07", .55, .45, ("fade", .35)),
-    ("offer", "k01", .30, .30, ("cut", 0)),
-    ("offer2", "k02", .55, .35, ("cut", 0)),
-    ("reply", "i01", .45, .55, ("cut", 0)),
-    ("walkaway", "i02", .25, 1.15, ("fade", .35)),
-    ("care", "n08", .40, .55, ("fade", .45)),
-    ("pawn_give", "n09", .40, .60, ("fade", .40)),
-    ("promise", "s01", .35, 1.25, ("fade", .30)),
-    ("rise", "n10", .30, .60, ("white", .45)),
-    ("lonely", "n11", .40, .70, ("fade", .45)),
-    ("passby", "s02", 1.35, 1.75, ("fade", .35)),
-    ("ironing", "n12", .40, 1.10, ("fade", .35)),
-    ("anniversary", "n13", .40, .45, ("fade", .40)),
-    ("reveal", "n14", .35, .45, ("cut", 0)),
-    ("impact", None, 0, 3.05, ("cut", 0)),
-    ("confront", "i03", .45, .45, ("cut", 0)),
-    ("reject", "s03", .45, 1.75, ("cut", 0)),
-    ("breakdown", "n15", .55, .65, ("fade", .50)),
-    ("child", "a01", 1.10, 1.70, ("cut", 0)),
-    ("ending", "n16", .45, .55, ("black", .60)),
-    ("endcard", None, 0, 4.1, ("cut", 0)),
-]
+VOICE = os.path.join(WORK, "voice")
 
 
 def norm(s):
@@ -56,9 +17,13 @@ def norm(s):
 class Line:
     """One recorded line, trimmed; word times are fitted to the script text (not to the recogniser's spelling)."""
 
+    guess = False                                        # True while the line has not been recorded yet
+
     def __init__(self, lid):
-        m = json.load(open(os.path.join(VOICE, lid + ".json")))
         self.id, self.text, self.who, self.narr = lid, TEXT[lid], WHO[lid], NARR[lid]
+        if not os.path.exists(os.path.join(VOICE, lid + ".json")):
+            return self._imagine()
+        m = json.load(open(os.path.join(VOICE, lid + ".json")))
         self.wav, self.sr = sf.read(os.path.join(VOICE, lid + ".wav"), dtype="float32")
         self.dur = len(self.wav) / self.sr
         off = m.get("cut", 0.0)
@@ -82,6 +47,21 @@ class Line:
         self.words[-1] = (w, a, max(b, float(np.where(e > e.max() * .045)[0][-1]) / 100))
         e = np.convolve(e, np.hanning(7) / np.hanning(7).sum(), "same")
         self.env = np.clip((e / np.percentile(e, 92) - .10) / .85, 0, 1) ** .75
+
+    def _imagine(self):
+        """No recording yet: assume slow storytelling speed, so that pictures can be planned and previewed before the voices."""
+        self.guess, self.sr, self.words, t = True, 48000, [], .03
+        for w in self.text.split():
+            n = .11 + .062 * len(norm(w))
+            self.words.append((w, t, t + n))
+            t += n + (.55 if w.endswith("...") else .45 if w[-1] in ".?!" else .28 if w[-1] in ",;:" else .035)
+        self.dur = self.words[-1][2] + .12
+        self.wav = np.zeros(int(self.dur * self.sr), "float32")
+        k = np.arange(int(self.dur * 100)) / 100
+        said = np.zeros(len(k))
+        for _, a, b in self.words:
+            said[int(a * 100):int(b * 100)] = 1
+        self.env = said * (.35 + .35 * np.abs(np.sin(k * 15)))
 
     def _snap(self, e):
         """The recogniser glues pauses to the next word: move word edges to where the sound really starts / stops."""
@@ -129,7 +109,7 @@ class Timeline:
     def __init__(self):
         self.lines, self.shots, self.at = {}, [], {}
         t = 0.0
-        for i, (name, lid, pre, post, tr) in enumerate(PLAN):
+        for i, (name, lid, pre, post, tr) in enumerate(story.PLAN):
             d = pre + post
             if lid:
                 self.lines[lid] = Line(lid)
@@ -140,6 +120,24 @@ class Timeline:
             t += d
         self.total = t
         self.byname = {s.name: s for s in self.shots}
+
+    # absolute times, for music and sound
+    def t(self, shot):
+        """Start of a shot."""
+        return self.byname[shot].t0
+
+    def end(self, shot):
+        return self.byname[shot].t0 + self.byname[shot].d
+
+    def w(self, lid, word, n=1):
+        """Moment at which a word of a line is spoken (n-th time it occurs)."""
+        return self.at[lid] + self.lines[lid].word(word, n)
+
+    def s(self, lid):
+        return self.at[lid]
+
+    def e(self, lid):
+        return self.at[lid] + self.lines[lid].dur
 
     def view(self, shot):
         return Anchors(self, shot)
@@ -185,5 +183,7 @@ class Anchors:
 if __name__ == "__main__":
     T = Timeline()
     for s in T.shots:
-        print(f"{s.t0:7.2f} {s.d:6.2f}  {s.name:12s} {s.lid or '':4s} {TEXT.get(s.lid, '')[:70]}")
-    print(f"total {T.total:.2f} s")
+        g = "~" if s.lid and T.lines[s.lid].guess else " "
+        print(f"{s.t0:7.2f} {s.d:6.2f}{g} {s.name:12s} {s.lid or '':4s} {TEXT.get(s.lid, '')[:70]}")
+    n = sum(L.guess for L in T.lines.values())
+    print(f"total {T.total:.2f} s" + (f"   (~ {n} lines not recorded yet, length estimated)" if n else ""))

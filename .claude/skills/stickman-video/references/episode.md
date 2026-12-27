@@ -1,0 +1,74 @@
+# The four files of an episode, and the commands
+
+```
+<project>/stickman-video/episodes/<name>/      name = short, lower case, no spaces: mak_tunggu
+  story.py     words, voices, shot list            <- write this first
+  shots.py     one function per shot               <- see acting.md
+  score.py     which mood of music plays where     <- see audio.md
+  sound.py     everything else that is heard       <- see audio.md
+  work/        recordings, mix, contact sheets     (made by the commands; never commit)
+  output/      the finished MP4                    (never commit)
+```
+
+`bash studio new <folder> "Title"` copies `template/`, a complete 47-second film ("Mak Masih Tunggu"). It is meant to be read and
+then replaced: it shows a phone call in two strips, a title, a drive, somebody asleep, a hug, a shared meal and a closing card.
+
+## story.py
+
+| name | meaning |
+|---|---|
+| `TITLE` | shown nowhere by itself; `title_words` in shots.py draws the title |
+| `VOICES` | `{k: BANK[k] for k in ("lelaki", "ibu")}`, plus own characters (audio.md) |
+| `LINES` | `(id, speaker, narrator 1/0, text, delivery)`; ids: n01.. narration, others by character |
+| `TAKES` | optional, steers the recording of single lines (audio.md) |
+| `CAPS` | optional captions by hand: `"n01": ["Setiap malam, / mak telefon aku.", ...]`, " / " = second row, exactly the words of LINES. Rows up to about 22 letters. Lines not listed are split automatically |
+| `PLAN` | the film: `(shot, line or None, pre, post, (transition, seconds))` |
+| `PLACE` | optional position of a voice: `(left -1 .. right 1, "room" / "open" / "hall", share of the space)` |
+| `LOOKED_AT` | `{"shot": "reason"}` for things the audit reports and you decided to keep after looking at them |
+| `CAPTION_Y` | optional, only if the captions of the whole film must sit elsewhere (normal: 1424) |
+
+**A shot lasts pre + length of its line + post.** `pre` is silence before the line (.2-.6), `post` after it (.3 in flowing narration,
+.7-1.2 after a heavy line). Shots without a line get their length from `post`. Transitions: `cut` (most), `fade` .3-.5 s (time
+passes), `white` (memory, new morning), `black` (end of a part). The transition belongs to the shot that *begins*.
+
+A shot without words after the climax is worth more than another sentence.
+
+## Times inside a shot
+
+`def shot(c, t, d, A)`: `t` seconds since it began, `d` its length, `A` knows when words are spoken in the real recording. Never write
+a fixed number for something that belongs to a word, because the recording decides the timing:
+
+```python
+A.w("n01", "sibuk")            # the moment "sibuk" starts        A.w("n01", "malam", n=2)   second "malam"
+A.s("n01"), A.e("n01")         # start and end of the line
+A.talk("m01", t)               # mouth of whoever speaks m01, 0 when silent; only for the character who is speaking on screen
+A.since("morning", t)          # the time of another shot: go on with its picture
+A.other("morning").shot.d      # length of another shot
+```
+
+In score.py and sound.py the same questions give times in the whole film: `tl.t("shot")`, `tl.end("shot")`, `tl.w("n01", "sibuk")`,
+`tl.s(line)`, `tl.e(line)`, `tl.total`.
+
+## Commands
+
+Run them with `bash <skill>/studio ...`; `bash studio --help` lists them all.
+
+| when | command | time (4 cores) |
+|---|---|---|
+| after every change of story.py | `plan <ep>` | 1 s |
+| while drawing | `sheet <ep> [shot ...] --every 1` → `work/look/sheet.png` | 2-10 s |
+| one moment, large | `at <ep> 12.4 13.1 --crop 200,600,900,1300` | 1-2 s |
+| a movement, frame by frame | `frames <ep> 12.4 16` (`--step 2` = every second frame) | 1-2 s |
+| recording, in the background | `voice <ep>`: only new or changed lines; `voice <ep> n03 s01`: again | 30-40 s per take |
+| before every render | `audit <ep>` | 15 s per minute of film |
+| sound | `mix <ep>` → `work/mix.wav` | 10-20 s |
+| quick film to watch the flow | `render <ep> --preview` (works before the voices exist) | 25 s per minute of film |
+| the real one | `render <ep>` → `output/<name>.mp4` | 90 s per minute of film |
+| afterwards | `check <ep>`, `listen <ep>` | 15 s, 60 s |
+| all of it | `make <ep>` = audit + mix + render + check | |
+| paid advert | add `--ad` to audit, render, check, listen → `<name>-iklan.mp4` | |
+
+A single slow command may run longer than a tool call allows: start `voice` and `render` in the background with their output in a
+file and look at it from time to time. Do not run `voice`, `listen` and `render` at the same moment; each of them uses the whole machine.
+
+`voice` compares text and delivery with what was recorded: changing one word records that line again, moving a shot does not.

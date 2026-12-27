@@ -1,19 +1,9 @@
-"""Story script: every spoken line, who says it and how. Shared by the TTS, subtitle and timeline code."""
+"""Satu Payung. A wife turns a rich man down for her poor husband; when he is rich himself, he turns her down.
+One patched red umbrella ties the whole story together."""
+from voices import BANK
 
-VOICES = {  # invented voices: each is described in words, sampled once ("ref"), and that sample keeps the character consistent
-    "isteri": dict(ref="design/isteri.wav", seed=18,
-                   design="A warm emotional Malay woman narrator in her thirties, soft natural voice, sorrowful and heartfelt, telling her own sad story slowly",
-                   text="Aku pernah tolak seorang lelaki kaya, demi suami aku yang miskin. Tapi bila suami aku dah kaya, aku pula yang dia tolak."),
-    "kaya": dict(ref="design/kaya.wav", seed=21,
-                 design="A wealthy arrogant middle-aged Malaysian man, deep smooth confident baritone voice, persuasive and slow",
-                 text="Tinggalkan suami awak. Ikut saya. Rumah besar, kereta, emas, semuanya untuk awak."),
-    "suami": dict(ref="design/suami.wav", seed=32,
-                  design="A humble Malay man in his mid thirties, sincere, emotional, voice cracking softly with tears, slow",
-                  text="Abang janji. Bila kita senang nanti, abang takkan lupa semua ni."),
-    "anak": dict(ref="design/anak.wav", seed=44,
-                 design="Very young girl child, 5 years old kid, tiny cute high-pitched voice, gentle",
-                 text="Ibu, jangan menangis. Biar adik payungkan ibu."),
-}
+TITLE = "Satu Payung"
+VOICES = {k: BANK[k] for k in ("isteri", "kaya", "suami", "anak")}
 
 LINES = [  # id, speaker, narrator?, text, delivery
     ("n01", "isteri", 1, "Aku pernah tolak seorang lelaki kaya... demi suami aku yang miskin.", "quiet, sorrowful, slow, intimate storytelling"),
@@ -87,6 +77,55 @@ CAPS = {
     "a01": ["Ibu... / jangan menangis.", "Biar adik / payungkan ibu."],
     "n16": ["Harta boleh dicari.", "Tapi orang yang setia / waktu kita susah...", "mungkin takkan / datang dua kali."],
 }
-for _l in LINES:                       # guard against typos when a line is edited
-    assert " ".join(CAPS[_l[0]]).replace("/ ", "").split() == _l[3].split(), _l[0]
-assert set(TAKES) == {_l[0] for _l in LINES}
+
+# Shot list. Name of the function in shots.py, voice line, silence before / after the line, transition in (kind, seconds).
+PLAN = [
+    ("hook_a", "n01", .18, .05, ("cut", 0)),
+    ("hook_b", "n02", .10, .75, ("cut", 0)),
+    ("title", None, 0, 2.55, ("cut", 0)),
+    ("leak", "n03", .55, .55, ("fade", .45)),
+    ("work", "n04", .20, .55, ("cut", 0)),
+    ("chores", "n05", .30, .45, ("fade", .30)),
+    ("dinner", "n06", .45, 1.05, ("fade", .35)),
+    ("arrive", "n07", .55, .45, ("fade", .35)),
+    ("offer", "k01", .30, .30, ("cut", 0)),
+    ("offer2", "k02", .55, .35, ("cut", 0)),
+    ("reply", "i01", .45, .55, ("cut", 0)),
+    ("walkaway", "i02", .25, 1.15, ("fade", .35)),
+    ("care", "n08", .40, .55, ("fade", .45)),
+    ("pawn_give", "n09", .40, .60, ("fade", .40)),
+    ("promise", "s01", .35, 1.25, ("fade", .30)),
+    ("rise", "n10", .30, .60, ("white", .45)),
+    ("lonely", "n11", .40, .70, ("fade", .45)),
+    ("passby", "s02", 1.35, 1.75, ("fade", .35)),
+    ("ironing", "n12", .40, 1.10, ("fade", .35)),
+    ("anniversary", "n13", .40, .45, ("fade", .40)),
+    ("reveal", "n14", .35, .45, ("cut", 0)),
+    ("impact", None, 0, 3.05, ("cut", 0)),
+    ("confront", "i03", .45, .45, ("cut", 0)),
+    ("reject", "s03", .45, 1.75, ("cut", 0)),
+    ("breakdown", "n15", .55, .65, ("fade", .50)),
+    ("child", "a01", 1.10, 1.70, ("cut", 0)),
+    ("ending", "n16", .45, .55, ("black", .60)),
+    ("endcard", None, 0, 4.1, ("cut", 0)),
+]
+
+# Where a voice stands in the scene: (left -1 .. right 1, room, share of room). Lines not named here are close narration.
+PLACE = {
+    "k01": (.18, "open", .07), "k02": (.16, "open", .07), "i01": (-.05, "open", .06), "i02": (-.10, "open", .08), "s01": (.10, "open", .07), "s02": (.05, "hall", .20),
+    "i03": (-.14, "open", .12), "s03": (.12, "open", .11), "a01": (.10, "open", .09)}
+
+# Moments the frame-by-frame audit points at; looked at one by one and kept as in the released film.
+LOOKED_AT = {
+    "hook_a": "she turns and pushes the offer away within a tenth of a second (3.3 s)",
+    "hook_b": "the other woman's arm swings while she walks in fast",
+    "leak": "first caption fades in over the toddler for a few frames",
+    "chores": "the toddler skips in from the side",
+    "dinner": "the child sways in her cradle",
+    "arrive": "he rises out of the car, his feet are behind it",
+    "promise": "both slide a few pixels into the embrace; hug() of the engine now takes steps",
+    "child": "she comes running",
+    "walkaway": "the folded umbrella is suddenly in her hand (61.7 s); in new films lift it with Actor.hands",
+    "rise": "stall changes into a shop behind a puff of smoke",
+    "reject": "the couple starts walking from one frame to the next (137.0 s); in new films use Actor.walk",
+}

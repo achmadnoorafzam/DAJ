@@ -149,6 +149,7 @@ def roof(d, seed=3):
 
 
 def thunder(d=4.5, seed=1, near=.4):
+    """Thunder, near 0..1."""
     n = int(d * SR)
     r = rs(seed)
     x = np.cumsum(r.standard_normal((n, 2)), 0)
@@ -168,6 +169,7 @@ def thunder(d=4.5, seed=1, near=.4):
 
 
 def wind(d, seed=1, lo=180, hi=650):
+    """Bed of wind."""
     n = int(d * SR)
     r = rs(seed)
     x = bp(r.standard_normal((n, 2)), lo, hi, 1)
@@ -176,12 +178,14 @@ def wind(d, seed=1, lo=180, hi=650):
 
 
 def city(d, seed=4):
+    """Low hum of a city."""
     n = int(d * SR)
     x = lp(rs(seed).standard_normal((n, 2)), 220, 1)
     return fade(hp(nz(x), 45), .3, .3)
 
 
 def crickets(d, seed=1):
+    """Bed of crickets: night in the kampung."""
     t = T(d)
     r = rs(seed)
     out = np.zeros((len(t), 2))
@@ -193,6 +197,7 @@ def crickets(d, seed=1):
 
 
 def birds(d, seed=1, n=6):
+    """Bird calls, n of them in d seconds: morning."""
     r = rs(seed)
     out = np.zeros((int(d * SR), 2))
     for _ in range(n):
@@ -236,6 +241,7 @@ def fwap(seed=1, big=1.0):
 
 
 def drip(f=700, seed=0, bucket=True):
+    """A drop, into a bucket or on the floor."""
     t = T(.22)
     fr = f * (1 + 1.1 * np.minimum(1, t / .035))
     x = np.sin(2 * np.pi * np.cumsum(fr) / SR) * np.exp(-t / .028) * np.minimum(1, t / .002)
@@ -263,6 +269,7 @@ def steps(d, rate, seed=0, hard=.3, wet=0.0, first=0.0):
 
 
 def hammer(seed=0):
+    """A hammer on steel."""
     r = rs(seed)
     n = int(.5 * SR)
     f = 2150 * r.uniform(.97, 1.03)
@@ -297,6 +304,7 @@ def clang(seed=1):
 
 
 def splash(d=.6, seed=0):
+    """Water splash."""
     n = int(d * SR)
     r = rs(seed)
     x = bp(r.standard_normal((n, 2)), 700, 7000, 1) * ad(n, .004, d * .16)[:, None]
@@ -310,6 +318,7 @@ def ring(f=2900, d=1.1, seed=0):
 
 
 def coins(n=7, d=1.0, seed=0):
+    """Falling coins."""
     r = rs(seed)
     out = np.zeros((int((d + .5) * SR), 2))
     for i in range(n):
@@ -332,12 +341,14 @@ def sparkle(d=1.2, n=12, seed=0, up=True):
 
 
 def clink(seed=0, f=2300):
+    """Glass or porcelain."""
     r = rs(seed)
     f *= r.uniform(.94, 1.06)
     return nz(modal((f, f * 1.62, f * 2.57, f * 3.6), (.07, .05, .03, .02), (1, .75, .5, .3), .4, seed))
 
 
 def whoosh(d=.4, lo=300, hi=2600, seed=0, peak=.55):
+    """Fast movement, camera swing."""
     n = int(d * SR)
     x = rs(seed).standard_normal((n, 2))
     k = np.arange(n) / n
@@ -352,12 +363,14 @@ def whoosh(d=.4, lo=300, hi=2600, seed=0, peak=.55):
 
 
 def pop(f=420, seed=0):
+    """Cartoon pop: something appears."""
     t = T(.16)
     x = np.sin(2 * np.pi * np.cumsum(f * (1 + 1.6 * np.minimum(1, t / .045))) / SR) * np.exp(-t / .032) * np.minimum(1, t / .0015)
     return nz(x)
 
 
 def puff(seed=0):
+    """Soft puff of dust."""
     n = int(.45 * SR)
     return nz(lp(rs(seed).standard_normal((n, 2)), 1100, 1) * ad(n, .012, .09)[:, None])
 
@@ -373,6 +386,7 @@ def boom(d=2.2, f=58, seed=0):
 
 
 def riser(d=1.2, seed=0, hi=6000):
+    """Tension rising into a cut."""
     n = int(d * SR)
     x = rs(seed).standard_normal((n, 2))
     k = np.arange(n) / n
@@ -381,11 +395,13 @@ def riser(d=1.2, seed=0, hi=6000):
 
 
 def tick(hi=True, seed=0):
+    """Clock: alternate hi=True / False once a second."""
     f = 1750 if hi else 1320
     return nz(modal((f, f * 1.9, f * 3.3), (.011, .007, .004), (1, .6, .35), .08, seed, .0004))
 
 
 def heartbeat(seed=0):
+    """One heartbeat."""
     out = np.zeros(int(.6 * SR))
     for dt, g, f in ((0, 1, 56), (.17, .7, 66)):
         t = T(.32)
@@ -403,6 +419,7 @@ def buzz(d=.32, seed=0):
 
 
 def ding(seed=0):
+    """A notification."""
     x = np.zeros(int(.9 * SR))
     put(x, modal((1318.5, 2637), (.16, .07), (1, .3), .7, 1, .002), 0)
     put(x, modal((1760, 3520), (.20, .08), (1, .3), .7, 2, .002), .09)
@@ -410,6 +427,7 @@ def ding(seed=0):
 
 
 def sizzle(d, seed=0):
+    """Food frying."""
     n = int(d * SR)
     r = rs(seed)
     x = hp(r.standard_normal(n), 3800) * .35
@@ -428,12 +446,14 @@ def sweep(d=.42, seed=0):
 
 
 def cloth(seed=0):
+    """A sleeve, a hug, somebody sitting down."""
     n = int(.34 * SR)
     r = rs(seed)
     return nz(bp(r.standard_normal(n), 220, 2600, 1) * (ad(n, .02, .05) + .6 * np.roll(ad(n, .015, .035), int(.11 * SR)) * (np.arange(n) > .11 * SR)))
 
 
 def paper(d=.4, seed=0):
+    """Paper, a letter."""
     n = int(d * SR)
     r = rs(seed)
     e = np.interp(np.arange(n), np.linspace(0, n, 14), np.r_[0, r.uniform(.1, 1, 12), 0])
@@ -473,6 +493,7 @@ def engine(d=2.6, stop=1.9, seed=0):
 
 
 def door(seed=0):
+    """A door closing."""
     r = rs(seed)
     n = int(.4 * SR)
     t = T(.4)
@@ -482,6 +503,7 @@ def door(seed=0):
 
 
 def click(seed=0):
+    """A tap on a screen, a switch."""
     return nz(modal((2100, 3400, 5200), (.007, .005, .003), (1, .7, .5), .06, seed, .0003))
 
 

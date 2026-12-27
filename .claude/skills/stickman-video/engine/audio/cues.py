@@ -1,100 +1,29 @@
-"""Original score for "Satu Payung".
+"""Music cues: the sound world of the films, one function per mood.
 
-One four-note motif (G C D E, an umbrella going up) carries the film: warm in C major while they are poor together,
-turned to A minor (E A B C) when it breaks, left unfinished in the big empty house, whole again at the end.
-The score is written against the timeline, so it stays in step when a voice line is re-recorded.
-Played by FluidSynth with the MuseScore General sound font (MIT)."""
-import os
-import random
-import subprocess
-import sys
-import mido
+Every cue is cut from the score of the first film and carries the same four-note motif (G C D E, an umbrella going up), the
+same instruments and the same harmony, so any order of cues sounds like one composer. A cue takes the Score and absolute times:
+where it starts, where the story turns, where it ends. Times in the middle are taken from spoken words, so music and story
+stay in step when a line is recorded again. Cues meet edge to edge: give the end of one as the start of the next.
+
+    from cues import *
+    def compose(tl):
+        s = Score()
+        home(s, tl.t("porch"), tl.t("phone"))
+        ...
+        return s"""
 import numpy as np
-import soundfile as sf
+from music import P, Score
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.dirname(HERE))
-SF2 = os.environ.get("SF2", "/usr/share/sounds/sf2/MuseScore_General_Full.sf2")
-SR = 48000
-
-# name: (GM program, pan -1..1, stem)
-INST = {
-    "pf": (0, 0.0, "keys"), "ce": (8, .35, "keys"), "gl": (9, .4, "keys"), "mb": (10, .15, "keys"), "gt": (24, -.35, "keys"), "hp": (46, .45, "keys"),
-    "st": (49, 0.0, "strings"), "vs": (48, -.25, "strings"), "vn": (40, -.2, "strings"), "vc": (42, .3, "strings"), "cb": (43, .35, "strings"),
-    "tr": (44, .1, "strings"), "pz": (45, -.1, "strings"), "fl": (73, -.3, "strings"), "ch": (52, 0.0, "strings"), "hn": (60, .25, "strings"),
-    "ti": (47, .1, "strings"),
-}
-PC = dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11)
-
-
-def P(n):
-    """'F#4' -> midi number"""
-    k = PC[n[0]]
-    i = 1
-    while n[i] in "#b":
-        k += 1 if n[i] == "#" else -1
-        i += 1
-    return k + 12 * (int(n[i:]) + 1)
-
-
-class Score:
-    def __init__(self, seed=5):
-        self.n, self.c, self.r = [], [], random.Random(seed)
-
-    def note(self, inst, t, d, p, v, loose=.007):
-        p = P(p) if isinstance(p, str) else p
-        self.n.append((inst, max(0, t + self.r.gauss(0, loose)), max(.05, d), p, int(max(8, min(120, v + self.r.gauss(0, 2.2))))))
-
-    def chord(self, inst, t, d, names, v, roll=0.0):
-        for i, p in enumerate(names.split()):
-            self.note(inst, t + i * roll, d - i * roll, p, v, .004)
-
-    def line(self, inst, t, beat, s, v, legato=1.02, shape=0.0):
-        """'G4:.5 C5:1 r:2' ; shape > 0 leans into the middle of the phrase."""
-        q = [x.split(":") for x in s.replace("|", " ").split()]
-        tot = sum(float(b) for _, b in q)
-        k = 0.0
-        for p, b in q:
-            b = float(b)
-            if p != "r":
-                self.note(inst, t + k * beat, b * beat * legato, p, v + shape * np.sin(np.pi * min(1, (k + .3) / tot)))
-            k += b
-        return t + tot * beat
-
-    def arp(self, inst, t, d, names, v, n=8, ring=1.6, accent=7):
-        """Broken chord, n equal notes over d seconds, cycling through the given pitches."""
-        ps = names.split()
-        for i in range(n):
-            self.note(inst, t + d * i / n, d / n * ring, ps[i % len(ps)], v + (accent if i % 4 == 0 else -2 if i % 2 else 0))
-
-    def swell(self, inst, *pts, step=.05):
-        """Expression curve (time, 0..127) ..."""
-        ts, vs = zip(*pts)
-        for t in np.arange(ts[0], ts[-1] + step, step):
-            self.c.append((inst, float(t), 11, int(np.interp(t, ts, vs))))
-
-    def pedal(self, t0, t1):
-        self.c.append(("pf", t0 + .03, 64, 100))
-        self.c.append(("pf", t1 - .02, 64, 0))
-
-
-def compose(tl):
-    s = Score()
-    B = {k.name: k.t0 for k in tl.shots}
-    X = {k.name: k.t0 + k.d for k in tl.shots}
-    W = lambda lid, w, n=1: tl.at[lid] + tl.lines[lid].word(w, n)
-    E = lambda lid: tl.at[lid] + tl.lines[lid].dur
-
-    # ---------------------------------------------------------------- hook: minor question, warm answer, cold twist
-    td, t1 = W("n01", "demi"), B["hook_b"]
-    s.swell("st", (0, 40), (1.2, 88), (td - .2, 70), (td + .3, 100), (t1, 92))
-    s.chord("st", 0, td + .1, "A2 E3 A3 C4", 50)
-    s.pedal(0, td)
-    s.chord("pf", .04, td, "A1 A2 E3", 50)
+def question(s, t0, td, t1):
+    """Opening hook. A minor question, and from td a warm answer in F / C. 5-7 s."""
+    s.swell("st", (t0, 40), (t0 + 1.2, 88), (td - .2, 70), (td + .3, 100), (t1, 92))
+    s.chord("st", t0, td - t0 + .1, "A2 E3 A3 C4", 50)
+    s.pedal(t0, td)
+    s.chord("pf", t0 + .04, td - t0, "A1 A2 E3", 50)
     for i, (p, q) in enumerate((("E4", .30), ("A4", .66), ("B4", 1.02), ("C5", 1.38))):
-        s.note("pf", q, 1.6, p, 56 + 3 * i)
-    s.note("pf", 2.30, .8, "B4", 48)
-    s.note("pf", 2.72, .8, "A4", 46)
+        s.note("pf", t0 + q, 1.6, p, 56 + 3 * i)
+    s.note("pf", t0 + 2.30, .8, "B4", 48)
+    s.note("pf", t0 + 2.72, .8, "A4", 46)
     m = (td + t1) / 2
     s.pedal(td, m)
     s.pedal(m, t1)
@@ -105,7 +34,9 @@ def compose(tl):
     s.chord("st", td, m - td + .1, "F3 A3 C4 F4", 52)
     s.chord("st", m, t1 - m + .05, "E3 G3 C4 E4", 52)
 
-    t0, tk, tp, t1 = B["hook_b"], W("n02", "kaya"), W("n02", "aku", 2), B["title"]
+
+def twist(s, t0, tk, tp, t1):
+    """Cold twist. Harp run up to a bright C major at tk (sudden luck), then it falls into A minor at tp."""
     s.swell("tr", (t0, 50), (tk - .1, 112), (tk, 60))
     s.chord("tr", t0, tk - t0 - .05, "G3 B3 D4 F4", 46)
     s.pedal(t0, tk)
@@ -130,8 +61,9 @@ def compose(tl):
     s.chord("st", tp, t1 - tp, "A2 E3 A3 C4 E4", 62)
     s.line("pf", tp + .10, (t1 - tp) / 7, "C5:1.5 B4:.5 A4:1 E5:4", 60)
 
-    # ---------------------------------------------------------------- title: the motif, umbrella up
-    t0, t1 = B["title"], B["leak"]
+
+def motif(s, t0, t1):
+    """Title card. Music box and piano play the four-note motif G C D E, strings bloom under it. 2.5-3 s."""
     s.pedal(t0, t1)
     for i, p in enumerate("G C D E".split()):
         q = t0 + .46 + i * .19
@@ -144,8 +76,9 @@ def compose(tl):
     for i, p in enumerate("C4 E4 G4 C5 E5 G5 C6".split()):
         s.note("hp", q + .62 + i * .075, 1.2, p, 44 + i)
 
-    # ---------------------------------------------------------------- poor but together: the theme (8 bars)
-    t0, t1 = B["leak"], B["arrive"]
+
+def home(s, t0, t1):
+    """Poor but together: guitar, piano and strings in C major, the main theme. 8 bars stretched over the time given; 15-30 s fits best."""
     bar = (t1 - t0) / 8
     bt = bar / 4
     gt = ["C3 G3 C4 E4 G4 E4 C4 G3", "B2 G3 B3 D4 G4 D4 B3 G3", "A2 E3 G3 C4 E4 C4 G3 E3", "F2 C3 F3 A3 C4 A3 F3 C3",
@@ -178,8 +111,9 @@ def compose(tl):
             if k % 4:
                 s.note("pz", t0 + i * bar + k * bt / 2, .2, ("E4 G4 C5" if i == 4 else "F4 A4 C5" if k < 4 else "G4 B4 D5").split()[k % 3], 40)
 
-    # ---------------------------------------------------------------- the rich man: a bass that slides down step by step
-    t0, t1 = B["arrive"], B["reply"]
+
+def threat(s, t0, t1):
+    """Temptation or danger arrives: plucked bass sliding down step by step under a celesta figure, A minor. 5 bars; 10-20 s."""
     bar = (t1 - t0) / 5
     bt = bar / 4
     bass = [("A2", "E3"), ("G#2", "E3"), ("G2", "E3"), ("F#2", "D3"), ("F2", "E2")]
@@ -203,8 +137,9 @@ def compose(tl):
                 s.chord("tr", a + k * bt, bar / 2 * 1.02, h, 46)
     s.line("vc", t0, bt, "r:2 E3:1.5 F3:.5 | E3:3 D#3:.5 E3:.5 | r:1 A3:1 G3:1 E3:1 | F#3:3 r:1 | A3:2 G#3:2", 52, 1.0, 6)
 
-    # ---------------------------------------------------------------- "I never felt poor with him"
-    t0, tm, t2, ta, t1 = B["reply"], W("i01", "Tapi") - .22, B["walkaway"], W("i02", "asalkan"), B["care"]
+
+def devotion(s, t0, tm, t2, ta, t1):
+    """Standing firm: quiet A minor until tm, warm F / C from tm, waiting from t2, and the motif bursts out in strings at ta (the brave act)."""
     s.pedal(t0, tm)
     s.chord("pf", t0, tm - t0, "A2 E3 A3", 44)
     s.line("pf", t0 + .1, (tm - t0) / 6, "r:1 C5:1 B4:1 E4:3", 46)
@@ -248,8 +183,9 @@ def compose(tl):
     s.chord("st", (m + t1) / 2, (t1 - m) / 2, "G3 B3 D4 G4", 54)
     s.line("vs", m, (t1 - m) / 4, "F5:1 A5:1 G5:1 D5:1", 62)
 
-    # ---------------------------------------------------------------- always there: cello and piano
-    c0, c1, c2, te, c3 = B["care"], B["pawn_give"], B["promise"], E("s01"), B["rise"]
+
+def care(s, c0, c1, c2, te, c3):
+    """Always there: cello and piano, six slow bars with borders at c0, c1, c2 and te; from te (the embrace) full C major until c3."""
     segs = [(c0, (c0 + c1) / 2, "A2 E3 A3 C4 E4 C4 A3 E3", "A3 C4 E4", "r:.5 E3:.5 A3:.5 B3:.5 C4:2"),
             ((c0 + c1) / 2, c1, "F2 C3 F3 A3 C4 A3 F3 C3", "A3 C4 F4", "r:.5 C4:.5 B3:.5 A3:.5 A3:1 C4:1"),
             (c1, (c1 + c2) / 2, "C3 G3 C4 E4 G4 E4 C4 G3", "G3 C4 E4", "r:.5 G3:.5 C4:.5 D4:.5 E4:1.5 D4:.5"),
@@ -271,8 +207,9 @@ def compose(tl):
     s.line("vs", te, (c3 - te) / 4, "G4:1 C5:1 E5:2", 64)
     s.line("vc", te, (c3 - te) / 4, "C4:4", 62)
 
-    # ---------------------------------------------------------------- fortune climbs a whole tone at every step
-    t0, t2, t3, t1 = B["rise"], W("n10", "kedai") - .10, W("n10", "syarikat") - .12, B["lonely"]
+
+def fortune(s, t0, t2, t3, t1):
+    """Luck climbs: bouncing piano, pizzicato and flute, a whole tone higher at t2, arriving in a broad E major with timpani at t3."""
     for a, b, ch, low, ml in ((t0, t2, "C4 G4 E4 G4", ("C3", "G2"), "G4 C5 D5 E5 G5 E5 D5 C5"), (t2, t3, "D4 A4 F#4 A4", ("D3", "A2"), "A4 D5 E5 F#5 A5 F#5 E5 D5")):
         n = max(2, round((b - a) / .46))
         bt = (b - a) / n
@@ -302,9 +239,9 @@ def compose(tl):
         s.note("ti", t3 + i * .07, .12, "E2", 44 + 3 * i)
     s.note("ti", t3 + .86, 1.2, "E2", 86)
 
-    # ---------------------------------------------------------------- the big cold house: the motif never reaches its last note
-    t0, t1 = B["lonely"], B["passby"]
-    m = W("n11", "Tapi") - .25
+
+def empty(s, t0, m, t1):
+    """The big cold house: high thin violin, the motif never reaches its last note. The harmony changes at m."""
     s.swell("vn", (t0, 10), (t0 + 1.6, 62), (t1, 44))
     s.note("vn", t0 + .2, m - t0, "E6", 34)
     s.note("vn", m + .1, t1 - m, "B5", 34)
@@ -314,8 +251,10 @@ def compose(tl):
     s.pedal(m, t1)
     s.chord("pf", m, t1 - m, "F1 C2 A2", 42)
     s.line("pf", m + .45, .62, "E5:1.4 C5:1 A4:2.6", 44, 1.6)
-    t0, t1 = B["passby"], B["ironing"]
-    ts, te = tl.at["s02"], E("s02")
+
+
+def distance(s, t0, ts, te, t1):
+    """Two people who no longer talk: single piano notes around one short line spoken from ts to te."""
     s.swell("vn", (t0 + .01, 44), (ts, 30), (te + .6, 58), (t1, 30))
     s.note("vn", t0 + .1, te - t0, "A5", 32)
     s.note("vn", te + .1, t1 - te, "E5", 34)
@@ -326,8 +265,9 @@ def compose(tl):
     s.chord("pf", te + .35, t1 - te, "A1 E2 C3", 42)
     s.line("pf", te + .75, .5, "C5:1 B4:3", 42, 1.3)
 
-    # ---------------------------------------------------------------- the collar
-    t0, tk, tb, t1 = B["ironing"], W("n12", "ada") - .55, W("n12", "Bukan") - .30, B["anniversary"]
+
+def suspicion(s, t0, tk, tg, tb, t1):
+    """Finding out: ticking pizzicato, tremolo rising from tk, a low blow at tg (the thing is seen), lonely violin from tb."""
     s.swell("vc", (t0, 20), (t0 + 1.5, 74), (tk, 82), (tb, 96), (t1, 30))
     s.note("vc", t0, tk - t0 + .1, "A2", 46)
     s.note("vc", t0, tk - t0 + .1, "E3", 40)
@@ -336,7 +276,6 @@ def compose(tl):
     s.line("pf", t0 + .7, .84, "E5:1 r:1 D5:1 C5:1", 38, 1.5)
     s.swell("tr", (tk - .1, 10), (tb - .3, 112), (tb + .2, 70), (t1 - .2, 10))
     s.chord("tr", tk, tb - tk, "B3 C4 E4 A4", 52)
-    tg = W("n12", "gincu")
     s.chord("pf", tg - .02, 2.4, "A0 A1", 78)
     s.note("vc", tk, tb - tk, "A2", 56)
     s.note("vc", tb, t1 - tb, "E2", 50)
@@ -344,8 +283,9 @@ def compose(tl):
     s.line("vn", tb + .1, (t1 - tb) / 5, "E5:1.5 D5:.5 C5:1 B4:2", 58)
     s.swell("vn", (t1 - 2.4, 60), (tb + .4, 96), (t1 - .2, 60), (t1, 10))
 
-    # ---------------------------------------------------------------- anniversary: one more hope
-    t0, tc, t1 = B["anniversary"], W("n13", "aku", 2) - .30, B["reveal"]
+
+def hope(s, t0, tc, t1):
+    """One more hope: theme on piano and music box in C / F, more restless from tc."""
     m = (t0 + tc) / 2
     s.swell("st", (t0, 30), (tc, 78), (t1 - .5, 96), (t1, 60))
     for a, b, l, h, ml in ((t0, m, "C3 G3 C4 E4 G4 E4", "C4 E4 G4", "r:.4 G4:.4 C5:.4 D5:.4 E5:2.4"), (m, tc, "F2 C3 F3 A3 C4 A3", "C4 F4 A4", "F5:1 E5:.5 D5:.5 C5:2")):
@@ -361,8 +301,9 @@ def compose(tl):
         s.chord("st", a, b - a + .05, h, 48)
         s.line("pf", a, (b - a) / 4, ml, 60, 1.15)
 
-    # ---------------------------------------------------------------- she sees them
-    t0, tn, tm, t1 = B["reveal"], W("n14", "aku"), W("n14", "Sedang"), B["impact"]
+
+def discovery(s, t0, tn, tm, t1):
+    """Seeing it with their own eyes: a pulse that hurries, a blow at tn, then from tm their motif played for somebody else, growing to a cut at t1."""
     s.swell("tr", (t0, 24), (tn, 92), (tn + .3, 60), (tm, 88), (t1 - .05, 127))
     s.chord("tr", t0, tn - t0, "G3 B3 D4 F4", 48)
     k, q = .92, t0 + .2
@@ -389,14 +330,15 @@ def compose(tl):
     s.note("vn", m, t1 - m - .02, "B5", 74)
     s.note("cb", m, t1 - m - .02, "E2", 74)
 
-    # ---------------------------------------------------------------- after the fall
-    t0, t1 = B["impact"], B["confront"]
+
+def shock(s, t0, t1):
+    """Right after the fall: near silence, strings creep back in 1.7 s later."""
     s.swell("st", (t0 + 1.7, 10), (t1, 74), (t1 + 1, 88))
     s.chord("st", t0 + 1.82, t1 - t0 - 1.75, "A2 E3 A3", 44)
 
-    t0, r0, t1 = B["confront"], B["reject"], B["breakdown"]
-    tk = W("i03", "Kenapa")
-    ta = W("s03", "Awak")
+
+def confrontation(s, t0, tk, r0, ta, t1):
+    """The hard talk: slow broken chords; her question grows from tk, his answer from r0 with a turn at ta."""
     s.swell("st", (t0 + 1.05, 88), (tk, 74), (tk + 2, 102), (r0, 74), (ta, 66), (t1 - 1.4, 96), (t1, 80))
     q = [(t0, tk, "A2 E3 C4 E4", "A1 E2 A2 E3 C4 E3", "r:1 E5:1 D5:1 C5:1"), (tk, r0, "F2 C3 A3 E4", "F1 C2 F2 C3 A3 C3", "r:.5 C5:.5 E5:1 D5:1 C5:1"),
          (r0, ta, "D3 A3 C4 F4", "D2 A2 D3 F3 A3 F3", "A4:1 D5:1 F5:2"), (ta, t1, "E3 A3 B3 D4", "E2 B2 E3 A3 B3 A3", "E5:2 D5:2")]
@@ -417,8 +359,9 @@ def compose(tl):
     s.swell("vc", (tk, 60), (tk + 1.5, 98), (r0, 60))
     s.line("vc", tk, (r0 - tk) / 4, "A3:1.5 G3:.5 F3:1 E3:1", 54)
 
-    # ---------------------------------------------------------------- left in the rain: full strings, the memory, the break
-    t0, to, tb, t1 = B["breakdown"], W("n15", "orang"), W("n15", "biarkan"), B["child"]
+
+def heartbreak(s, t0, to, tb, t1):
+    """The biggest moment: full strings and piano, a small warm memory of the motif from to, the break with timpani and choir at tb. 8-14 s."""
     bar = (to - t0) / 2
     bt = bar / 4
     s.swell("st", (t0, 80), (t0 + bar, 100), (to - .1, 112), (to + .2, 70), (tb - .1, 84), (tb + .15, 127), (t1 - .6, 104), (t1, 0))
@@ -461,8 +404,9 @@ def compose(tl):
     s.note("ti", tb, 1.8, "A2", 88)
     s.note("ti", m, 1.6, "E2", 78)
 
-    # ---------------------------------------------------------------- the child opens the old umbrella
-    t0, tv, ti, te, t1 = B["child"], tl.at["a01"], W("a01", "Biar"), E("a01"), B["ending"]
+
+def comfort(s, t0, ti, te, t1):
+    """Somebody small cares: music box motif, strings warm from ti, the embrace at te."""
     s.swell("st", (t0 + .05, 0), (t0 + 1.0, 46), (te - .3, 66), (te + .5, 112), (t1 - .5, 90), (t1, 20))
     s.pedal(t0, ti)
     for i, p in enumerate(("G5", "C6", "D6", "E6")):
@@ -484,8 +428,9 @@ def compose(tl):
     s.line("vs", te, (t1 - te) / 4, "G4:1 C5:1 E5:2", 66)
     s.swell("vs", (te - .1, 80), (te + .8, 112), (t1 - .4, 90), (t1, 10))
 
-    # ---------------------------------------------------------------- he has everything; they have each other
-    t0, tc, t1, t2 = B["ending"], W("n16", "Tapi") - .42, B["endcard"], tl.total
+
+def resolve(s, t0, tc, t1, t2):
+    """Ending. Bare and lonely until tc, then the theme opens up in F / C; closing card from t1 with the motif whole again; fades at t2."""
     s.pedal(t0, tc)
     s.chord("pf", t0 + .25, tc - t0, "A1 E2 C3", 44)
     s.line("pf", t0 + .55, .5, "E5:1 B4:2", 40, 1.4)
@@ -523,79 +468,3 @@ def compose(tl):
         s.note("hp", t1 + 1.75 + i * .095, 2.0, p, 46 + i)
     s.note("mb", t1 + 2.75, 1.4, "E6", 58)
     s.note("mb", t1 + 2.75, 1.4, "C7", 52)
-    return s
-
-
-def render(score, out, total):
-    """One wav per stem (dry, stereo, float)."""
-    os.makedirs(out, exist_ok=True)
-    stems = {}
-    for stem in ("keys", "strings"):
-        names = [k for k, v in INST.items() if v[2] == stem]
-        chan = {k: [c for c in range(16) if c != 9][i] for i, k in enumerate(names)}
-        ev = []
-        for k in names:
-            g, p, _ = INST[k]
-            c = chan[k]
-            ev += [(0, 0, mido.Message("program_change", channel=c, program=g)),
-                   (0, 1, mido.Message("control_change", channel=c, control=10, value=int(64 + 63 * p))),
-                   (0, 1, mido.Message("control_change", channel=c, control=7, value=100)),
-                   (0, 1, mido.Message("control_change", channel=c, control=11, value=100))]
-        for i, t, d, p, v in score.n:
-            if i in chan:
-                ev.append((t, 4, mido.Message("note_on", channel=chan[i], note=p, velocity=v)))
-                ev.append((t + d, 2, mido.Message("note_off", channel=chan[i], note=p, velocity=0)))
-        for i, t, cc, v in score.c:
-            if i in chan:
-                ev.append((t, 3, mido.Message("control_change", channel=chan[i], control=cc, value=max(0, min(127, v)))))
-        ev.sort(key=lambda e: (e[0], e[1]))
-        mid = mido.MidiFile(ticks_per_beat=960)
-        tr = mido.MidiTrack()
-        mid.tracks.append(tr)
-        tr.append(mido.MetaMessage("set_tempo", tempo=500000))
-        last = 0
-        for t, _, m in ev:
-            k = int(round(t * 1920))
-            tr.append(m.copy(time=max(0, k - last)))
-            last = max(last, k)
-        tr.append(mido.MetaMessage("end_of_track", time=1920 * 2))
-        f = os.path.join(out, stem)
-        mid.save(f + ".mid")
-        subprocess.run(["fluidsynth", "-ni", "-q", "-R", "0", "-C", "0", "-g", "0.5", "-r", str(SR), "-o", "synth.dynamic-sample-loading=1", "-o", "synth.polyphony=512",
-                        "-O", "float", "-T", "wav", "-F", f + ".wav", SF2, f + ".mid"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        x, sr = sf.read(f + ".wav", dtype="float32", always_2d=True)
-        assert sr == SR
-        n = int(total * SR)
-        x = x[:n] if len(x) >= n else np.concatenate([x, np.zeros((n - len(x), 2), "float32")])
-        stems[stem] = x
-    return stems
-
-
-def audit(score, total):
-    """Harmony check: list sustained semitone rubs, so that nothing sounds like a wrong note."""
-    names = "C C# D D# E F F# G G# A A# B".split()
-    bad = {}
-    for t in np.arange(0, total, .1):
-        on = [(p, i, v) for i, a, d, p, v in score.n if a + .06 <= t < a + d - .06 and i not in ("ti",)]
-        on.sort()
-        for x in range(len(on)):
-            for y in range(x + 1, len(on)):
-                iv = on[y][0] - on[x][0]
-                if iv in (1, 13) or (iv == 11 and on[x][0] < 55):
-                    k = (on[x][1], names[on[x][0] % 12] + str(on[x][0] // 12 - 1), on[y][1], names[on[y][0] % 12] + str(on[y][0] // 12 - 1))
-                    bad.setdefault(k, []).append(round(float(t), 1))
-    return bad
-
-
-if __name__ == "__main__":
-    import timeline
-    TL = timeline.Timeline()
-    S = compose(TL)
-    print(len(S.n), "notes")
-    for k, v in sorted(audit(S, TL.total).items(), key=lambda q: q[1][0]):
-        print(f"{v[0]:6.1f}-{v[-1]:6.1f} ({len(v) / 10:.1f}s)", *k)
-    if len(sys.argv) > 1:
-        st = render(S, sys.argv[1], TL.total)
-        for k, x in st.items():
-            print(k, "peak", round(float(np.abs(x).max()), 3))
-            print("  rms per 5 s (dB):", " ".join(f"{20 * np.log10(np.sqrt((x[i:i + 5 * SR] ** 2).mean()) + 1e-6):.0f}" for i in range(0, len(x), 5 * SR)))

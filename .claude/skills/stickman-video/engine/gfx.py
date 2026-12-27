@@ -1,9 +1,12 @@
 """Small drawing toolkit on top of skia-python: colours, paths, easing, gradients, cached layers."""
 import math
+import os
 import random
 import skia
 
 W, H, FPS = 1080, 1920, 30
+AD = bool(os.environ.get("STICKMAN_AD"))   # drawing the version for a paid Reels advert (studio render --ad)
+CAP_Y = 1150 if AD else 1424               # centre line of the captions; adverts keep the bottom 35 % free, Reels puts its buttons there
 INK = "#24222c"
 LINEAR = skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kNone)
 
@@ -15,6 +18,8 @@ def C(h, a=1.0):
         r, g, b = skia.ColorGetR(h), skia.ColorGetG(h), skia.ColorGetB(h)
         return skia.Color(r, g, b, int(max(0, min(1, a * skia.ColorGetA(h) / 255)) * 255 + .5))
     h = h.lstrip("#")
+    if len(h) == 3:
+        h = "".join(x * 2 for x in h)
     return skia.Color(int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), int(max(0, min(1, a)) * 255 + .5))
 
 
@@ -33,10 +38,12 @@ def shade(h, k):
 
 # ------------------------------------------------------------------ maths / easing
 def clamp(x, a=0.0, b=1.0):
+    """x kept between a and b."""
     return a if x < a else b if x > b else x
 
 
 def lerp(a, b, u):
+    """a at u = 0, b at u = 1."""
     return a + (b - a) * u
 
 
@@ -46,23 +53,28 @@ def prog(t, a, b):
 
 
 def smooth(u):
+    """Ease in and out for u in 0..1."""
     u = clamp(u)
     return u * u * (3 - 2 * u)
 
 
 def ss(t, a, b):
+    """0 before a, 1 after b, a soft ramp in between: the workhorse of every animation."""
     return smooth(prog(t, a, b))
 
 
 def ease_out(u, p=3):
+    """Fast start, soft landing."""
     return 1 - (1 - clamp(u)) ** p
 
 
 def ease_in(u, p=3):
+    """Soft start."""
     return clamp(u) ** p
 
 
 def back_out(u, k=1.7):
+    """Overshoots a little before it settles: things that pop in."""
     u = clamp(u) - 1
     return u * u * ((k + 1) * u + k) + 1
 
@@ -86,6 +98,7 @@ def kf(t, *keys):
 
 
 def wob(t, f=1.0, ph=0.0):
+    """Sine wave, f per second."""
     return math.sin(2 * math.pi * (f * t + ph))
 
 
@@ -99,6 +112,7 @@ def noise1(t, seed=0):
 
 # ------------------------------------------------------------------ paint helpers
 def P(color=None, a=1.0, w=None, cap="round", blur=None, shader=None, blend=None, cf=None, imf=None):
+    """A paint: P('#ff8800', alpha) fills, w=6 draws a line of that width; shader=lin(...), blur=..."""
     p = skia.Paint(AntiAlias=True)
     if color is not None:
         p.setColor(C(color, a))
@@ -128,14 +142,17 @@ ADD, MUL, SCREEN, SOFTL, OVERL = (skia.BlendMode.kPlus, skia.BlendMode.kMultiply
 
 
 def lin(p0, p1, colors, pos=None):
+    """Straight colour gradient from p0 to p1."""
     return skia.GradientShader.MakeLinear([skia.Point(*p0), skia.Point(*p1)], [c if isinstance(c, int) else C(c) for c in colors], pos)
 
 
 def rad(cx, cy, r, colors, pos=None):
+    """Round colour gradient."""
     return skia.GradientShader.MakeRadial(skia.Point(cx, cy), r, [c if isinstance(c, int) else C(c) for c in colors], pos)
 
 
 def poly(pts, close=True):
+    """Path through points."""
     p = skia.Path()
     p.moveTo(*pts[0])
     for q in pts[1:]:
@@ -163,6 +180,7 @@ def spline(pts, close=False, k=1 / 6):
 
 
 def quad(a, b, c):
+    """Curve from a to c, pulled towards b."""
     p = skia.Path()
     p.moveTo(*a)
     p.quadTo(*b, *c)
@@ -170,10 +188,12 @@ def quad(a, b, c):
 
 
 def line(c, a, b, color, w, al=1.0, cap="round"):
+    """A straight line."""
     c.drawLine(a[0], a[1], b[0], b[1], P(color, al, w, cap))
 
 
 def rect(c, x, y, w, h, color=None, a=1.0, r=0, paint=None):
+    """Rectangle, r = corner radius."""
     p = paint or P(color, a)
     if r:
         c.drawRoundRect(skia.Rect.MakeXYWH(x, y, w, h), r, r, p)
@@ -182,6 +202,7 @@ def rect(c, x, y, w, h, color=None, a=1.0, r=0, paint=None):
 
 
 def oval(c, cx, cy, rx, ry, color=None, a=1.0, paint=None):
+    """Ellipse."""
     c.drawOval(skia.Rect.MakeLTRB(cx - rx, cy - ry, cx + rx, cy + ry), paint or P(color, a))
 
 
@@ -203,6 +224,7 @@ def glow(c, x, y, r, color, a=1.0, sy=1.0):
 
 
 def soft_shadow(c, x, y, rx, ry, a=.35, color="#000000"):
+    """Soft dark patch."""
     c.save()
     c.translate(x, y)
     c.scale(1, ry / rx)
@@ -234,6 +256,7 @@ class Bake:
 
 
 def baked(c, key, fn, x=0, y=0, w=W, h=H, scale=1.0, blur=0, a=1.0, blend=None):
+    """Draw fn once, keep the picture, reuse it in every frame."""
     im = Bake.get(key, fn, w, h, scale, blur)
     p = skia.Paint(AntiAlias=False)
     if a < 1:
@@ -293,10 +316,12 @@ def tint(r, g, b, add=(0, 0, 0), sat=1.0):
 
 
 def full(c, color=None, a=1.0, blend=None, shader=None):
+    """Cover the whole screen with a colour."""
     c.drawRect(skia.Rect.MakeXYWH(-600, -600, W + 1200, H + 1200), P(color, a, blend=blend, shader=shader))
 
 
 def vignette(c, a=.55, color="#05060d", cy=.46, r=1.0):
+    """Darker corners: the last thing in every shot, .35 light to .6 heavy."""
     def f(k):
         k.save()
         k.translate(W / 2, H * cy)
@@ -313,7 +338,7 @@ _fonts = {}
 
 
 def font(name, size):
-    import os
+    """Baloo2-ExtraBold (captions, titles) and Poppins-SemiBold / Poppins-Bold (small text)."""
     k = (name, round(size * 4))
     if k not in _fonts:
         tf = _fonts.get(name)
