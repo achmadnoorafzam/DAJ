@@ -1,0 +1,9 @@
+# animasi, muzik dan adunan audio
+skia-python==144.1
+numpy
+scipy
+soundfile
+mido
+pyloudnorm
+fonttools
+pillow
