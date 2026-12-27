@@ -1,0 +1,398 @@
+"""Panduan Stickman: the guide for the owner, in Malay, with the approved reference sheets.
+
+  python3 buat_panduan.py        -> output/panduan.docx   (Google Drive turns it into a Google Doc)
+                                    output/rujukan/*.png  (the sheets in full size)
+
+Run it again when the design has grown (new character, prop or place): the pictures come from the skill, the words are below.
+Needs python-docx and Pillow, and the drawing part of the skill (setup.sh draw) for the cover."""
+import glob
+import os
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "output")
+IMG = os.path.join(OUT, "img")
+SKILL = os.path.join(HERE, "..", "..", ".claude", "skills", "stickman-video")
+
+
+def cover(f):
+    """The whole cast in front of the kampung."""
+    sys.path.insert(0, os.path.join(SKILL, "engine"))
+    import acting as A
+    import skia
+    top, g = 960, .52
+    sf = skia.Surface(2160, 900)
+    c = sf.getCanvas()
+    c.scale(2, 2)
+    c.translate(0, -top)
+    A.kampung(c, "dusk", cx=600, cy=960, z=1.0, t=1.0, house=False)
+    c.translate(0, A.GY + 96)
+    c.scale(g, g)
+    c.translate(0, -A.GY)
+    for i, (who, face, e) in enumerate([("father", 1, A.SMILE), ("mother", 1, A.WARM), ("hub_home", 1, A.SMILE), ("wife", -1, A.JOY), ("girl_school", -1, A.JOY),
+                                        ("boy", 1, A.JOY), ("hub_rich", 1, A.SOFT), ("woman", -1, A.SMUG), ("tycoon", 1, A.SMUG), ("neighbour", -1, A.SMILE),
+                                        ("doctor", -1, A.SOFT), ("man", -1, A.SMILE)]):
+        A.Actor(who, (62 + i * 87) / g, f=face, e=e, seed=i).draw(c, .6 + i * .37)
+    sf.makeImageSnapshot().save(f, skia.kPNG)
+
+
+if sys.argv[1:2] == ["--cover"]:
+    cover(sys.argv[2])
+    sys.exit()
+
+from PIL import Image
+from docx import Document
+from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+from docx.shared import Cm, Pt, RGBColor
+
+os.makedirs(IMG, exist_ok=True)
+os.makedirs(os.path.join(OUT, "rujukan"), exist_ok=True)
+home = os.path.expanduser(os.environ.get("STICKMAN_HOME", "~/.cache/stickman"))
+muka = os.path.join(IMG, "muka.png")
+subprocess.run([os.path.join(home, "render", "bin", "python"), os.path.abspath(__file__), "--cover", muka], check=True, env=dict(os.environ, OMP_NUM_THREADS="1"))
+Image.open(muka).convert("RGB").resize((1800, 750), Image.LANCZOS).save(os.path.join(IMG, "muka.jpg"), quality=90, optimize=True)
+for f in sorted(glob.glob(os.path.join(SKILL, "references", "sheets", "*.webp"))):
+    n, im = os.path.basename(f)[:-5], Image.open(f).convert("RGB")
+    im.resize((1700, round(im.height * 1700 / im.width)), Image.LANCZOS).save(os.path.join(IMG, n + ".jpg"), quality=88, optimize=True)
+    im.save(os.path.join(OUT, "rujukan", n + ".png"), optimize=True)
+
+INK, SOFTINK, LINE, HEAD = "2B2A33", "5B5966", "D9D3C4", "FFE9A8"
+WIDTH = 17.0                                                              # cm of text on an A4 page
+d = Document()
+sec = d.sections[0]
+sec.page_width, sec.page_height = Cm(21), Cm(29.7)
+sec.left_margin = sec.right_margin = Cm(2)
+sec.top_margin, sec.bottom_margin = Cm(1.8), Cm(1.8)
+
+
+def style(name, font, size, bold=False, col=INK, before=0, after=6, line=1.15, keep=False):
+    s = d.styles[name]
+    s.font.name, s.font.size, s.font.bold, s.font.italic = font, Pt(size), bold, False
+    s.font.color.rgb = RGBColor.from_string(col)
+    rp = s.element.get_or_add_rPr()
+    rf = rp.find(qn("w:rFonts"))
+    if rf is None:
+        rf = OxmlElement("w:rFonts")
+        rp.append(rf)
+    for k in ("w:ascii", "w:hAnsi", "w:cs", "w:eastAsia"):
+        rf.set(qn(k), font)
+    for k in ("w:asciiTheme", "w:hAnsiTheme", "w:cstheme", "w:eastAsiaTheme"):
+        if rf.get(qn(k)) is not None:
+            del rf.attrib[qn(k)]
+    for k in ("w:spacing", "w:kern"):
+        for e in rp.findall(qn(k)):
+            rp.remove(e)
+    f = s.paragraph_format
+    f.space_before, f.space_after, f.line_spacing, f.keep_with_next = Pt(before), Pt(after), line, keep
+
+
+BODY = "Nunito"
+style("Normal", BODY, 11)
+style("Title", "Poppins", 26, True, before=8, after=2, line=1.0)
+style("Subtitle", BODY, 13, False, SOFTINK, after=10)
+style("Heading 1", "Poppins", 17, True, before=22, after=6, line=1.0, keep=True)
+style("Heading 2", "Poppins", 12.5, True, before=12, after=4, line=1.0, keep=True)
+style("List Bullet", BODY, 11, after=3)
+style("List Number", BODY, 11, after=3)
+b = d.styles["Title"].element.find(qn("w:pPr")).find(qn("w:pBdr"))
+if b is not None:
+    b.getparent().remove(b)
+
+
+def text(par, s):
+    """**bold** inside a line."""
+    for i, bit in enumerate(s.split("**")):
+        if bit:
+            par.add_run(bit).bold = True if i % 2 else None
+    return par
+
+
+def p(s, st=None, after=None, before=None, keep=False):
+    q = text(d.add_paragraph(style=st), s)
+    if after is not None:
+        q.paragraph_format.space_after = Pt(after)
+    if before is not None:
+        q.paragraph_format.space_before = Pt(before)
+    q.paragraph_format.keep_with_next = keep or None
+    return q
+
+
+def link(par, s, url):
+    """A real link at the end of a paragraph."""
+    rid = d.part.relate_to(url, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink", is_external=True)
+    h = OxmlElement("w:hyperlink")
+    h.set(qn("r:id"), rid)
+    r = par.add_run(s)
+    r.font.color.rgb, r.font.underline = RGBColor.from_string("1155CC"), True
+    h.append(r._r)
+    par._p.append(h)
+    return par
+
+
+def fresh_numbers():
+    """A new numbered list that starts at 1 again."""
+    n = d.part.numbering_part.numbering_definitions._numbering
+    ab = n.num_having_numId(d.styles["List Number"].element.pPr.numPr.numId.val).abstractNumId.val
+    num = n.add_num(ab)
+    num.add_lvlOverride(ilvl=0).add_startOverride(1)
+    return num.numId
+
+
+def bullets(*rows, st="List Bullet"):
+    nid = fresh_numbers() if st == "List Number" else None
+    for i, r in enumerate(rows):
+        q = p(r, st)
+        if nid:
+            np = q._p.get_or_add_pPr().get_or_add_numPr()
+            np.get_or_add_ilvl().val = 0
+            np.get_or_add_numId().val = nid
+        if i == len(rows) - 1:
+            q.paragraph_format.space_after = Pt(8)
+
+
+def picture(name, w=WIDTH, alt="", after=10):
+    q = d.add_paragraph()
+    q.alignment = WD_ALIGN_PARAGRAPH.LEFT if w >= WIDTH else WD_ALIGN_PARAGRAPH.CENTER
+    q.paragraph_format.space_before, q.paragraph_format.space_after = Pt(4), Pt(after)
+    r = q.add_run().add_picture(os.path.join(IMG, name), width=Cm(w))
+    r._inline.docPr.set("descr", alt)
+
+
+def table(head, rows, widths):
+    t = d.add_table(rows=1 + len(rows), cols=len(head))
+    t.alignment, t.autofit = WD_TABLE_ALIGNMENT.LEFT, False
+    tp = t._tbl.tblPr
+    bd = OxmlElement("w:tblBorders")
+    for k in ("top", "left", "bottom", "right", "insideH", "insideV"):
+        e = OxmlElement(f"w:{k}")
+        for a, v in (("val", "single"), ("sz", "6"), ("space", "0"), ("color", LINE)):
+            e.set(qn(f"w:{a}"), v)
+        bd.append(e)
+    tp.append(bd)
+    mar = OxmlElement("w:tblCellMar")
+    for k, v in (("top", 70), ("left", 110), ("bottom", 70), ("right", 110)):
+        e = OxmlElement(f"w:{k}")
+        e.set(qn("w:w"), str(v))
+        e.set(qn("w:type"), "dxa")
+        mar.append(e)
+    tp.append(mar)
+    for i, w in enumerate(widths):
+        t.columns[i].width = Cm(w)
+    for r, row in enumerate([head] + rows):
+        tr = t.rows[r]._tr.get_or_add_trPr()
+        e = OxmlElement("w:cantSplit")
+        tr.append(e)
+        if r == 0:
+            e = OxmlElement("w:tblHeader")
+            tr.append(e)
+        for i, s in enumerate(row):
+            c = t.cell(r, i)
+            c.width = Cm(widths[i])
+            q = c.paragraphs[0]
+            q.paragraph_format.space_after = Pt(0)
+            q.paragraph_format.line_spacing = 1.05
+            text(q, f"**{s}**" if r == 0 else s)
+            for run in q.runs:
+                run.font.size = Pt(10)
+            if r == 0:
+                sh = OxmlElement("w:shd")
+                for a, v in (("val", "clear"), ("color", "auto"), ("fill", HEAD)):
+                    sh.set(qn(f"w:{a}"), v)
+                c._tc.get_or_add_tcPr().append(sh)
+    gap = d.add_paragraph()
+    gap.paragraph_format.space_after = Pt(4)
+    gap.paragraph_format.line_spacing = .7
+
+
+H1 = lambda s: d.add_paragraph(s, style="Heading 1")
+H2 = lambda s: d.add_paragraph(s, style="Heading 2")
+
+# ================================================================ the text
+picture("muka.jpg", alt="Semua watak siri stickman berdiri sebaris di kampung waktu senja", after=6)
+d.add_paragraph("Dokumentasi Stickman", style="Title")
+d.add_paragraph("Panduan tetap untuk semua video stickman. Yang berubah hanya cerita.", style="Subtitle")
+p("Stickman dalam video “Satu Payung” kini dijadikan satu siri. Watak, cara mereka bergerak, suara, muzik, sari kata dan semakan kualiti sudah dikunci dalam satu "
+  "skill bernama **stickman-video**. Setiap kali anda minta video baharu, Claude guna skill itu dan hanya menulis cerita baharu.")
+
+H1("Cara minta video baharu")
+p("Satu ayat sudah cukup. Contoh:", keep=True)
+bullets("“Buat video stickman: anak yang malu dengan kerja ayahnya.”",
+        "“Buat video stickman pasal menantu yang jaga mak mertua, tapi tak pernah dihargai. Akhirnya dia dihargai.”",
+        "“Buat sambungan Satu Payung.”",
+        "“Buat video stickman 60 saat, dan buat versi iklan sekali.”")
+p("Kalau anda ceritakan jalan cerita atau penamat, itu yang diikut. Kalau tidak, ini yang dipakai:", keep=True)
+table(["Perkara", "Kalau tidak disebut", "Contoh permintaan lain"],
+      [["Panjang", "1 hingga 3 minit, ikut keperluan cerita", "“buat 45 saat”"],
+       ["Bentuk", "Menegak 9:16, 1080 x 1920", "-"],
+       ["Saiz fail", "Kecil, sekitar 6 hingga 11 MB seminit", "“kecilkan lagi”"],
+       ["Bahasa", "Bahasa Melayu harian, sari kata dalam video", "“guna loghat Utara”"],
+       ["Gaya cerita", "Menyentuh perasaan, bermaruah, berakhir dengan soalan untuk komen", "“buat lawak”, “ending gembira”"],
+       ["Versi iklan", "Tidak dibuat", "“buat versi iklan sekali”"]],
+      [3.0, 7.6, 6.4])
+
+H1("Yang tetap dan yang berubah")
+table(["Sentiasa sama", "Berubah setiap video"],
+      [["Bentuk stickman: kepala, badan, tangan, kaki, warna kulit, garis luar", "Cerita dan pengajarannya"],
+       ["Cara berjalan, pusing, duduk, pegang barang dan peluk", "Apa yang berlaku dan di mana"],
+       ["Pakaian dan warna setiap watak", "Watak mana yang muncul"],
+       ["Sembilan suara watak dan warna sari katanya", "Siapa bercakap dan apa yang dikatakan"],
+       ["Alat muzik, lagu tema, tahap bunyi", "Muzik mana untuk babak mana"],
+       ["Semakan kualiti sebelum video dihantar", "Satu barang yang menjadi ingatan cerita, contohnya payung"]],
+      [8.9, 8.1])
+
+H1("Watak")
+picture("1-watak.jpg", alt="Helaian 1: semua watak dengan saiz dan nama")
+table(["Watak", "Ciri yang tidak berubah", "Suara", "Nama dalam skill"],
+      [["Isteri", "Tudung merah jambu, baju ungu berbunga", "isteri", "wife, wife_apron"],
+       ["Suami", "Rambut tercacak satu, lima pakaian: rumah, tapak bina, letih, kedai, kaya", "suami atau lelaki", "hub_home, hub_site, hub_tired, hub_shop, hub_rich"],
+       ["Lelaki kaya", "Sut hitam, cermin mata hitam, misai", "kaya", "tycoon"],
+       ["Perempuan lain", "Rambut panjang, gaun hijau, gincu merah", "perempuan", "woman"],
+       ["Anak kecil, anak sekolah", "Rambut ikat dua, reben merah, baju kuning", "anak", "girl, girl_school"],
+       ["Budak lelaki", "Baju oren, seluar biru", "budak", "boy"],
+       ["Ibu tua", "Tudung kelabu, baju coklat, sedikit bongkok", "ibu", "mother"],
+       ["Ayah tua", "Songkok, misai putih, baju biru", "bapa", "father"],
+       ["Lelaki biasa", "Baju kuning tua, rambut sikat", "lelaki", "man"],
+       ["Jiran, kawan", "Tudung hijau muda, baju biru", "ikut cerita", "neighbour"],
+       ["Doktor", "Kot putih, cermin mata, stetoskop", "ikut cerita", "doctor"]],
+      [3.0, 6.6, 2.9, 4.5])
+p("Watak baharu boleh ditambah bila cerita perlukannya. Rangka dan mukanya tetap sama, hanya pakaian dan rambut yang berbeza.")
+
+H1("Emosi")
+p("Ada lapan belas wajah siap. Emosi ditunjukkan dengan mata, kening, mulut dan air mata sahaja.", keep=True)
+picture("3-emosi.jpg", alt="Helaian 3: lapan belas emosi")
+
+H1("Kenapa gerakan tidak cacat")
+p("Setiap watak ada rangka seperti manusia: siku, lutut, bahu dan pinggang. Komputer mengira sendi, jadi anggota badan tidak boleh memanjang, terputus atau bertambah.", keep=True)
+picture("2-rangka.jpg", alt="Helaian 2: rangka, ukuran dan had sendi")
+bullets("**Panjang tulang tetap** dalam setiap pose dan setiap video.",
+        "**Dua tangan, dua kaki, sentiasa.** Semasa berpeluk pun tiada tangan tambahan.",
+        "**Tapak kaki yang memijak tanah tidak menggelongsor.** Setiap langkah dirancang dahulu.",
+        "**Tangan mesti sampai** pada payung, bahu, meja atau tangan orang lain.",
+        "**Gerakan mengambil masa.** Tangan 0.4 hingga 0.6 saat, wajah 0.4 saat, pusing badan 0.32 saat. Tiada lompatan.",
+        "**Kain ikut badan.** Semasa duduk, baju menutup lutut dengan kemas.",
+        "**Barang tidak hilang** antara babak, dan baju yang basah kekal basah.")
+picture("4-gerakan.jpg", alt="Helaian 4: berjalan, pusing, duduk dan mencapai")
+
+H1("Posisi dan sentuhan")
+picture("5-posisi.jpg", alt="Helaian 5: memegang, memberi, memeluk, duduk, telefon, motosikal, katil")
+
+H1("Barang")
+picture("6-barang.jpg", alt="Helaian 6: barang yang sudah dilukis")
+
+H1("Latar")
+picture("7-latar.jpg", alt="Helaian 7: lapan belas latar")
+p("Barang atau latar yang belum ada akan dilukis dalam gaya yang sama.")
+
+H1("Bingkai, sari kata dan kamera")
+picture("8-bingkai.jpg", w=15.5, alt="Helaian 8: susun atur skrin, warna sari kata dan jarak kamera")
+bullets("Sari kata besar di bahagian bawah. Perkataan yang sedang disebut bertukar warna mengikut watak.",
+        "Aksi penting tidak pernah terlindung di belakang sari kata.",
+        "Kamera bergerak perlahan. Jarak bertukar antara babak supaya penonton tidak bosan.")
+
+H1("Suara")
+p("Semua suara dicipta oleh komputer daripada penerangan. Tiada suara orang sebenar ditiru. Contoh setiap suara ada dalam folder **Suara**.", keep=True)
+table(["Suara", "Siapa", "Warna perkataan"],
+      [["isteri", "Perempuan 30-an, pencerita atau isteri", "kuning"],
+       ["lelaki", "Lelaki 30-an, pencerita atau anak lelaki", "kuning"],
+       ["suami", "Lelaki 30-an yang merendah diri", "biru"],
+       ["kaya", "Lelaki kaya, dalam dan yakin", "oren"],
+       ["perempuan", "Perempuan muda, elegan dan dingin", "biru kehijauan"],
+       ["ibu", "Mak yang sudah tua, lembut", "ungu"],
+       ["bapa", "Ayah yang sudah tua, serak sedikit", "hijau"],
+       ["anak", "Budak perempuan lima tahun", "merah jambu"],
+       ["budak", "Budak lelaki lapan tahun", "oren muda"]],
+      [3.4, 9.2, 4.4])
+
+H1("Muzik dan bunyi")
+bullets("Lapan belas potongan muzik asli untuk lapan belas suasana, contohnya rumah yang hangat, kesunyian, harapan dan patah hati. Semuanya berkongsi lagu tema empat not yang sama.",
+        "Bunyi persekitaran dan tapak kaki dibuat sendiri, tepat pada masa kaki mencecah tanah.",
+        "Suara sentiasa sekurang-kurangnya 10 desibel lebih kuat daripada muzik dan bunyi hujan.",
+        "Semua alat yang dipakai percuma dan sumber terbuka. Lesennya membenarkan video dipakai untuk iklan dan perniagaan.")
+
+H1("Cara cerita dibina")
+p("Bahagian inilah yang baharu setiap kali. Susunannya:", keep=True)
+table(["Bahagian", "Tugasnya", "Contoh"],
+      [["Pembuka, 3 hingga 6 saat", "Seluruh konflik dalam satu nafas", "“Setiap malam, mak telefon aku. Dan setiap malam... aku cakap aku sibuk.”"],
+       ["Sebelum", "Kehidupan kecil yang hangat, barang cerita diperkenalkan", "Satu payung untuk tiga orang"],
+       ["Ujian", "Seseorang membayar harga demi kasih sayang", "Gelang kahwin digadai"],
+       ["Perubahan", "Rezeki, kerja atau masa mengubah keadaan", "Rumah makin besar, hati makin sunyi"],
+       ["Kebenaran", "Ayat paling pedih, paling pendek", "“Awak dah tak sepadan dengan abang.”"],
+       ["Titik balik", "Orang paling kecil atau barang itu memberi jawapan", "Anak memayungi ibunya"],
+       ["Penutup", "Satu ayat yang diingat dan satu soalan untuk komen", "“Siapa yang masih ada mak?”"]],
+      [4.2, 6.4, 6.4])
+bullets("Pilih **satu barang** harian dan ulang sekurang-kurangnya tiga kali dengan makna yang berubah.",
+        "Orang yang disakiti kekal bermaruah. Tiada balas dendam dan tiada keganasan.",
+        "Watak rekaan sahaja, tanpa nama orang atau jenama sebenar.",
+        "Tanya soalan yang betul-betul mengajak orang bercerita. Elakkan “share kalau setuju”, kerana Facebook mengurangkan sebaran ayat begitu.")
+
+H1("Semakan sebelum video dihantar")
+bullets("**Reka bentuk:** lapan helaian rujukan dilukis semula dan dibandingkan dengan yang asal.",
+        "**Gerakan:** setiap bingkai diukur. Tulang, tangan, lompatan, gelongsoran, jangkauan dan wajah yang terlindung semuanya disemak.",
+        "**Mata:** setiap babak dilihat sebagai gambar, gerakan sukar dilihat bingkai demi bingkai.",
+        "**Suara:** komputer mendengar video siap dan menulis semula ayatnya. Ayat yang susah difahami dirakam semula.",
+        "**Fail:** empat belas ujian, termasuk saiz, kekuatan bunyi, gambar dan bunyi seiring, serta tiada maklumat peribadi dalam fail.",
+        st="List Number")
+
+H1("Muat naik ke Facebook")
+q = p("**Hidupkan label AI.** Suara dalam video dijana oleh AI dan kedengaran seperti manusia. Meta mahu audio begini ditandakan, walaupun gambarnya kartun. "
+      "Video yang tidak ditandakan boleh hilang sebaran cadangan. ", "List Bullet")
+link(q, "Peraturan Meta", "https://transparency.meta.com/enforcement/taking-action/transparency-for-ai-generated-media/")
+p("**Kapsyen:** setiap video dihantar bersama dua atau tiga cadangan kapsyen dengan satu soalan yang mengajak orang bercerita.", "List Bullet")
+q = p("**Untuk iklan berbayar,** minta “versi iklan”. Meta mencadangkan 35% bahagian bawah skrin iklan Reels bebas daripada tulisan, jadi sari kata dinaikkan ke kawasan selamat. ", "List Bullet", after=8)
+link(q, "Panduan iklan Reels", "https://www.facebook.com/business/ads-guide/update/video/facebook-facebook-reels/outcome-traffic")
+
+H1("Episod")
+p("Video dan skrip setiap episod ada dalam folder **Episod**. Setiap video baharu ditambah di situ dengan nombor seterusnya. Dua yang pertama:", keep=True)
+table(["No.", "Tajuk", "Cerita", "Barang", "Panjang", "Saiz"],
+      [["01", "Satu Payung", "Isteri menolak lelaki kaya demi suami yang miskin. Bila suami senang, dia pula yang ditolak.", "Payung", "2:49", "29.9 MB"],
+       ["02", "Mak Masih Tunggu", "Anak yang selalu sibuk akhirnya balik kepada mak yang menunggu di sebelah telefon.", "Telefon", "0:45", "4.3 MB"]],
+      [1.2, 3.5, 6.6, 2.0, 1.8, 1.9])
+p("Claude boleh memuat naik fail sehingga kira-kira 7 MB sahaja ke Drive. Bagi video yang lebih besar, yang disimpan ialah salinan kecil. "
+  "Seret video penuh ke folder episod itu kalau mahu arkib yang lengkap.")
+
+H1("Pasang skill (sekali sahaja)")
+bullets("Buka folder **Skill** dan muat turun fail **stickman-video.skill**.",
+        "Di web, buka **claude.ai/customize/skills/yours**. Tekan **Add**, kemudian **Upload skill** (pada sesetengah akaun: **Upload plugin**), dan pilih fail itu.",
+        "Pastikan skill itu dihidupkan, dan **Code execution and file creation** dihidupkan dalam Settings, Capabilities.",
+        st="List Number")
+p("Selepas itu, setiap sesi **Claude Code** yang baharu di web atau app akan mengenal skill ini.", after=4)
+bullets("Minta video dalam Claude Code, bukan dalam chat biasa. Rakaman suara perlukan komputer awan yang lebih besar.",
+        "Pilih environment dengan akses internet penuh, contohnya “Default”. Kalau guna environment “DAJ”, benarkan dahulu huggingface.co, us.aws.cdn.hf.co dan download.pytorch.org.",
+        "Kalau skill dikemas kini nanti, padam yang lama dan muat naik fail yang baharu.")
+
+H1("Apa yang ada dalam folder ini")
+table(["Folder", "Isi"],
+      [["Gambar Rujukan", "Lapan helaian reka bentuk dalam saiz penuh"],
+       ["Suara", "Contoh sembilan suara, boleh didengar terus"],
+       ["Skill", "Fail skill untuk dipasang dalam Claude"],
+       ["Episod", "Satu folder untuk setiap video: video dan skrip"]],
+      [4.2, 12.8])
+
+H1("Catatan versi")
+table(["Versi", "Tarikh", "Perubahan"],
+      [["1", "27 Disember 2026", "Skill pertama, dibina daripada video “Satu Payung”. Ditambah lima suara baharu, lapan belas latar dan lebih empat puluh barang. "
+        "Baju kini menutup lutut semasa duduk dan menunggang motosikal, dan telefon tidak lagi melintasi muka."]],
+      [1.6, 4.0, 11.4])
+
+# page number at the foot
+f = sec.footer.paragraphs[0]
+f.alignment = WD_ALIGN_PARAGRAPH.CENTER
+for kind, s in (("begin", None), (None, "PAGE"), ("end", None)):
+    r = f.add_run()
+    r.font.size = Pt(9)
+    if kind:
+        e = OxmlElement("w:fldChar")
+        e.set(qn("w:fldCharType"), kind)
+    else:
+        e = OxmlElement("w:instrText")
+        e.text = s
+    r._r.append(e)
+
+d.core_properties.author, d.core_properties.title, d.core_properties.comments = "", "Dokumentasi Stickman", ""
+f = os.path.join(OUT, "panduan.docx")
+d.save(f)
+print(f, round(os.path.getsize(f) / 1e6, 2), "MB")

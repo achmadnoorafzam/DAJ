@@ -33,6 +33,7 @@ bash $K/studio make stickman-video/episodes/nama        # semak setiap bingkai, 
 | `sound.py` | bunyi persekitaran, tapak kaki, kesan bunyi |
 
 Panduan penuh ada dalam `.claude/skills/stickman-video/references/`, termasuk gambar rujukan semua watak dalam `references/sheets/`.
+Panduan bergambar dalam Bahasa Melayu dibina dengan `python3 stickman-video/panduan/buat_panduan.py`.
 
 ## Nota tentang `satu_payung`
 
