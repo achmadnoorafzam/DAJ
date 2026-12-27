@@ -18,6 +18,8 @@
   bash studio list [topic ...]                every function a story may use, straight from the engine:
                                               acting faces looks sets props voices music sound drawing
   bash studio model <folder>                  reference sheets of the whole cast, moods, movement, props and places
+  bash studio same                            design lock: is every stickman still drawn exactly like the approved sheets?
+                                              (after an addition you wanted: same --accept)
   bash studio doctor                          is everything installed?"""
 import argparse
 import json
@@ -97,7 +99,7 @@ def frames(a):
     import render
     t, n = float(a.rest[0]), int(a.rest[1]) if len(a.rest) > 1 else 16
     f = out_file(a, ep, f"frames_{t:.2f}.png")
-    render.sheet(f, [round(t * 30 + i * a.step) / 30 for i in range(n)], cols=8, w=246, caps=False, crop=crop(a) or (0, 330, 1080, 1600))
+    render.sheet(f, [(round(t * 30) + i * a.step) / 30 for i in range(n)], cols=8, w=246, caps=False, crop=crop(a) or (0, 330, 1080, 1600))
     print(f)
 
 
@@ -299,9 +301,23 @@ def model(a):
     sheets.main(os.path.abspath(a.episode))
 
 
+def same(a):
+    sys.path[:0] = [ENGINE, os.path.join(ENGINE, "audio")]
+    import sheets
+    ref = os.path.join(SKILL, "references", "sheets")
+    if a.accept:
+        return sheets.main(ref, "webp")
+    if sheets.same(ref, os.path.abspath(a.out or os.path.join(HOME, "changed"))):
+        print("the design is unchanged")
+        return True
+    print("The red places differ from the approved design. Not intended: undo the change in the engine. Something new on a sheet that")
+    print("the user wants, and nothing else: look at the new sheets (studio model <folder>), then  bash studio same --accept")
+    return False
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("do", choices="new plan sheet frames at voice audition take audit mix render check listen make list model doctor".split())
+    ap.add_argument("do", choices="new plan sheet frames at voice audition take audit mix render check listen make list model same doctor".split())
     ap.add_argument("episode", nargs="?", default=".")
     ap.add_argument("rest", nargs="*")
     ap.add_argument("--every", type=float, default=2.0, help="sheet: seconds between pictures")
@@ -313,6 +329,7 @@ def main():
     ap.add_argument("--jobs", type=int)
     ap.add_argument("--preview", action="store_true")
     ap.add_argument("--ad", action="store_true", help="version for a paid Reels advert: captions higher, inside Meta's safe zone")
+    ap.add_argument("--accept", action="store_true", help="same: the sheets as they are drawn now become the approved ones")
     ap.add_argument("--crf", type=float, default=29.5, help="higher = smaller file")
     a = ap.parse_args()
     if a.ad:

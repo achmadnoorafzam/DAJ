@@ -2,13 +2,17 @@
   bash studio model <folder>"""
 import math
 import os
+import numpy as np
 import skia
+from PIL import Image
 from acting import *
 import props
 import rig
 import sets
 from voices import BANK
 
+KIND = "png"                                                              # or webp: a third of the size, still without any loss
+DRAWN = {}
 PAPER, DARK, SOFT_INK, RED = "#f6f1e7", "#24222c", "#7b7480", "#e8604c"
 
 
@@ -38,8 +42,12 @@ class Sheet:
         return _At(self.c, x, y, k)
 
     def save(self, folder, name):
-        self.S.makeImageSnapshot().save(os.path.join(folder, name + ".png"), skia.kPNG)
-        print(os.path.join(folder, name + ".png"))
+        """folder None: keep the picture in DRAWN instead of writing a file."""
+        q = self.S.makeImageSnapshot().toarray(colorType=skia.kRGB_888x_ColorType)[..., :3]
+        DRAWN[name] = q
+        if folder:
+            Image.fromarray(q).save(os.path.join(folder, f"{name}.{KIND}"), **({"lossless": True, "quality": 70, "method": 4} if KIND == "webp" else {"optimize": True}))
+            print(os.path.join(folder, f"{name}.{KIND}"))
 
 
 class _At:
@@ -254,7 +262,7 @@ def poses(folder):
         Actor("boy", 88, f=-1, e=JOY).draw(c, 1)
 
     def call():
-        Actor("mother", 0, e=SMILE).hands(-2, -1, F=EAR, bend=-1).hold("F", held(phone, 4, -14, s=.95, ang=-6, lit=.25)).draw(c, 1)
+        Actor("mother", 0, e=SMILE).hands(-2, -1, F=EAR).hold("F", held(phone, 4, -14, s=.95, ang=-6, lit=.25)).draw(c, 1)
 
     def bike():
         ride(c, 1.0, "father", 0, 1, GY, SMILE, behind="girl_school", e2=JOY)
@@ -285,7 +293,7 @@ def poses(folder):
     cell(7, "Duduk di bangku", "Actor.sit()", benchy)
     cell(8, "Peluk (dewasa)", "hug(c, t, t0, a, b)", hugs, .84)
     cell(9, "Peluk anak", "hug(c, t, t0, a, b)", childhug)
-    cell(10, "Telefon di telinga", "hands(F=EAR, bend=-1)", call)
+    cell(10, "Telefon di telinga", "hands(F=EAR)", call)
     cell(11, "Naik motosikal", "ride(c, t, siapa, x)", bike, .80)
     cell(12, "Jaga orang sakit", "bed(), pegang tangan", visit, .50)
     cell(13, "Duduk di sofa", "sofa() + Actor.sit()", settee, .78)
@@ -400,7 +408,51 @@ def screen(folder):
     S.save(folder, "8-bingkai")
 
 
-def main(folder):
+SHEETS = (cast, bones, moods, movement, poses, things, places, screen)
+
+
+def main(folder, kind="png"):
+    global KIND
+    KIND = kind
     os.makedirs(folder, exist_ok=True)
-    for f in (cast, bones, moods, movement, poses, things, places, screen):
+    for f in SHEETS:
         f(folder)
+
+
+def _draw(i):
+    DRAWN.clear()
+    SHEETS[i](None)
+    return next(iter(DRAWN.items()))
+
+
+def same(folder, out):
+    """The design lock: draws every reference sheet again and compares it with the approved pictures in folder.
+    Returns True when nothing a viewer could notice has changed; otherwise the changed places are marked in pictures in out."""
+    import multiprocessing as mp
+    with mp.get_context("spawn").Pool(min(4, os.cpu_count() or 1)) as pool:
+        got = pool.map(_draw, range(len(SHEETS)), chunksize=1)
+    fine = True
+    for name, now in got:
+        f = os.path.join(folder, name + ".webp")
+        if not os.path.exists(f):
+            print(f"  NEW     {name}: no approved picture yet")
+            fine = False
+            continue
+        was = np.asarray(Image.open(f).convert("RGB"))
+        if was.shape != now.shape:
+            print(f"  CHANGED {name}: other size {was.shape[1]}x{was.shape[0]} -> {now.shape[1]}x{now.shape[0]}")
+            fine = False
+            continue
+        d = np.abs(now.astype(np.int16) - was).max(2)
+        n = int((d > 6).sum())                                            # another processor may round a colour differently, by 1 or 2
+        if n <= 20:
+            print(f"  ok      {name}")
+            continue
+        fine = False
+        os.makedirs(out, exist_ok=True)
+        y, x = np.nonzero(d > 6)
+        mark = (was * .35 + 160).astype(np.uint8)
+        mark[d > 6] = (232, 40, 40)
+        Image.fromarray(mark).save(os.path.join(out, name + ".png"))
+        print(f"  CHANGED {name}: {n} pixels between x {x.min()}-{x.max()}, y {y.min()}-{y.max()}  -> {os.path.join(out, name + '.png')}")
+    return fine

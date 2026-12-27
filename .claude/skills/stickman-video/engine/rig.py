@@ -395,6 +395,80 @@ def torso_suit(c, j, L, t):
         c.drawCircle(low[0], low[1] + 5 * s, 5.5 * s, P("#dfe6ee"))
 
 
+def _split(q, *at):
+    """One cubic (4 points) cut at the given places -> its points as a chain of cubics; the shape stays the same."""
+    out, last = [q[0]], 0.0
+    for t in at:
+        u = (t - last) / (1 - last)
+        a, b, c = seg(q[0], q[1], u), seg(q[1], q[2], u), seg(q[2], q[3], u)
+        d, e = seg(a, b, u), seg(b, c, u)
+        m = seg(d, e, u)
+        out += [a, d, m]
+        q, last = (m, e, c, q[3]), t
+    return out + [q[1], q[2], q[3]]
+
+
+def sitting(p, a, b):
+    """0 on the feet .. 1 on a seat, for the shape of a skirt: by the height of the hip; astride a motorbike it is always 1."""
+    return 1.0 if p.get("ride") else 1 - ss(p["hip"], a, b)
+
+
+def lap(j, w, front, back, r, short):
+    """A skirt when the knees bend (w: 0 standing .. 1 sitting). Cloth runs over the lap and round the knees and closes under the
+    seat, so that no leg shows through. front and back are its two edges from waist to hem while standing, r is how far it lies
+    from the bone, short: the hem is at the knees. -> both edges as three cubics each, and the places where a pattern can go."""
+    s, f = j.s, j.f
+    inn = lambda q: ((q[0] - j.hip[0]) * f / s, (q[1] - j.hip[1]) / s)               # ahead / down from the hip
+    out = lambda q: (j.hip[0] + q[0] * f * s, j.hip[1] + q[1] * s)
+    legs = [(inn(j.pF), inn(j.kF)), (inn(j.pB), inn(j.kB))]
+    (hip, top), far = min(legs, key=lambda q: q[1][1]), max((q[1] for q in legs), key=lambda q: q[0])
+    n = math.dist(hip, top) or 1
+    d = ((top[0] - hip[0]) / n, (top[1] - hip[1]) / n)                                # along the thigh
+    over = lambda q, a, h: (q[0] + d[0] * a + d[1] * h, q[1] + d[1] * a - d[0] * h)      # a further along it, h above it
+    F, B = [inn(q) for q in _split(front, .38, .62)], [inn(q) for q in _split(back, .38, .62)]
+    wf, wb, hf, hb = F[0], B[0], F[-1], B[-1]
+    crease = (wf[0], min(wf[1], -34))
+    a, k = over((0, 0), 44, r), over(top, -3, r)
+    if short:                                                                        # the skirt ends like a sleeve at the knees
+        hf, hb = over(far, 5, r - 3), over(far, -3, -r)
+        round_knee = [over(top, 0, r), over(far, 3, r)]
+        under = [over((0, 0), 22, -r - 1), over(far, -30, -r)]
+    else:
+        hf = (max(hf[0] - 6, far[0] - 8), hf[1])
+        hb = (hb[0] + 6, hb[1])
+        round_knee = [over(top, 34, r), (max(hf[0], far[0]) + 12, far[1] + .32 * (hf[1] - far[1]))]
+        under = [over((0, 0), 30, -r - 1), (hb[0] + 4, hb[1] - 34)]
+    seat, low = (wb[0] - 6, -1), over((0, 0), -4, -r - 1)
+    F1 = [crease, (crease[0], crease[1] + 13), over(a, -13, 0), a, over(a, 10, 0), over(k, -10, 0), k, *round_knee, hf]
+    B1 = [wb, (wb[0] - 1, wb[1] + 8), (seat[0], seat[1] - 9), seat, (seat[0], seat[1] + 11), over(low, -12, 0), low, *under, hb]
+    mix = lambda P0, P1: [out((lerp(u[0], v[0], w), lerp(u[1], v[1], w))) for u, v in zip(P0, P1)]
+    way = [(4, -8), (far[0] - 6, (top[1] + far[1]) / 2)] + ([] if short else [((hf[0] + hb[0]) / 2, (hf[1] + hb[1]) / 2)])
+    return mix(F, F1), mix(B, B1), [out(q) for q in way], (d[0] * f, d[1])
+
+
+def along(pts, v, side):
+    """The place v (0..1) of the way along a line of points, moved sideways by side px: patterns follow a bent skirt."""
+    n = [math.dist(p, q) for p, q in zip(pts, pts[1:])]
+    v *= sum(n)
+    for p, q, k in zip(pts, pts[1:], n):
+        if v <= k or q is pts[-1]:
+            x, y = seg(p, q, v / k)
+            return x - (q[1] - p[1]) / k * side, y + (q[0] - p[0]) / k * side
+        v -= k
+
+
+def edge(chain, n):
+    """n points on a chain of cubics, evenly by parameter."""
+    k, out = len(chain) // 3, []
+    for i in range(n):
+        t = i * k / (n - 1)
+        a = min(int(t), k - 1)
+        p, u = chain[a * 3:a * 3 + 4], t - a
+        w = ((1 - u) ** 3, 3 * u * (1 - u) ** 2, 3 * u * u * (1 - u), u ** 3)
+        out.append((sum(h * q[0] for h, q in zip(w, p)), sum(h * q[1] for h, q in zip(w, p))))
+    return out
+
+
 def torso_dress(c, j, p, L, t):
     """Dress follows spine + legs, so it always covers a complete lower body."""
     s, f = j.s, j.f
@@ -415,12 +489,22 @@ def torso_dress(c, j, p, L, t):
     hl, hr = (min(xs) - fl + sw, y0), (max(xs) + fl + sw, y0)
     q = skia.Path()
     m = seg(a, b, .5)
+    left, right = [wl, (wl[0] - 6 * s, wl[1] + 36 * s), (hl[0] + 2 * s, hl[1] - 60 * s), hl], [wr, (wr[0] + 6 * s, wr[1] + 36 * s), (hr[0] - 2 * s, hr[1] - 60 * s), hr]
+    low, hem = sitting(p, *((.66, .95) if L.get("short") else (.58, .84))), (0, 13 * s)
+    if low:
+        front, back, way, d = lap(j, low, *((right, left) if f > 0 else (left, right)), 17, L.get("short"))
+        left, right = (back, front) if f > 0 else (front, back)
+        wl, hl, wr, hr = left[0], left[-1], right[0], right[-1]
+        if L.get("short"):
+            hem = (d[0] * 9 * s * low, lerp(13, d[1] * 9, low) * s)
     q.moveTo(*seg(a, b, .28))
     q.quadTo(*a, a[0] - 1 * s, a[1] + 14 * s)
     q.cubicTo(a[0] + 2 * s, a[1] + 50 * s, wl[0] + 1 * s, wl[1] - 24 * s, *wl)
-    q.cubicTo(wl[0] - 6 * s, wl[1] + 36 * s, hl[0] + 2 * s, hl[1] - 60 * s, *hl)
-    q.quadTo((hl[0] + hr[0]) / 2, y0 + 13 * s, *hr)
-    q.cubicTo(hr[0] - 2 * s, hr[1] - 60 * s, wr[0] + 6 * s, wr[1] + 36 * s, *wr)
+    for i in range(1, len(left), 3):
+        q.cubicTo(*left[i], *left[i + 1], *left[i + 2])
+    q.quadTo((hl[0] + hr[0]) / 2 + hem[0], (hl[1] + hr[1]) / 2 + hem[1], *hr)
+    for i in range(len(right) - 2, 0, -3):
+        q.cubicTo(*right[i], *right[i - 1], *right[i - 2])
     q.cubicTo(wr[0] - 1 * s, wr[1] - 24 * s, b[0] - 2 * s, b[1] + 50 * s, b[0] + 1 * s, b[1] + 14 * s)
     q.quadTo(*b, *seg(a, b, .72))
     q.close()
@@ -432,6 +516,11 @@ def torso_dress(c, j, p, L, t):
     c.drawPath(poly([(xx - f * 60 * s, a[1] - 30 * s), (xx + f * 8 * s, a[1] - 30 * s), (xx + f * 4 * s, y0 + 40 * s),
                      (xx - f * 160 * s, y0 + 40 * s)]), P("#000000", .13))
     h2 = quad((hl[0] - 9 * s, hl[1] - 10 * s), ((hl[0] + hr[0]) / 2, y0 + 3 * s), (hr[0] + 9 * s, hr[1] - 10 * s))
+    if low and L.get("short"):
+        k = 9 * s / max(1, math.dist(hl, hr))
+        o = -d[0] * 10 * s * low, lerp(-10, -d[1] * 10, low) * s
+        h2 = quad((hl[0] - (hr[0] - hl[0]) * k + o[0], hl[1] - (hr[1] - hl[1]) * k + o[1]), ((hl[0] + hr[0]) / 2 + hem[0] + o[0], (hl[1] + hr[1]) / 2 + hem[1] + o[1]),
+                  (hr[0] + (hr[0] - hl[0]) * k + o[0], hr[1] + (hr[1] - hl[1]) * k + o[1]))
     c.drawPath(h2, P(L["col2"], 1, 11 * s))
     if L.get("dots"):
         rr = random.Random(5)
@@ -441,6 +530,9 @@ def torso_dress(c, j, p, L, t):
             ww = lerp(22 * s, (hr[0] - hl[0]) / 2, clamp((yy - wl[1]) / max(1, y0 - wl[1])) if yy > wl[1] else 0)
             xc = lerp(m[0], (hl[0] + hr[0]) / 2, v)
             px = xc + (u * 2 - 1) * ww * .88
+            if low:
+                qx, qy = along([(m[0], a[1] + 16 * s), *way], v * .94, (u * 2 - 1) * 13 * s)
+                px, yy = lerp(px, qx, low), lerp(yy, qy, low)
             for k in range(4):
                 an = k * math.pi / 2 + i
                 c.drawCircle(px + math.cos(an) * 2.6 * s, yy + math.sin(an) * 2.6 * s, 2.1 * s, P(L["dots"], .85))
@@ -451,8 +543,16 @@ def torso_dress(c, j, p, L, t):
         o = f * 9 * s
         ap = poly([(m[0] - 13 * s + o, m[1] + 30 * s), (m[0] + 13 * s + o, m[1] + 30 * s), (wr[0] - 4 * s + o, wr[1]),
                    (hr[0] - 20 * s + o, y0 - 26 * s), (hl[0] + 20 * s + o, y0 - 26 * s), (wl[0] + 4 * s + o, wl[1])])
+        if low:                                                     # it lies on the lap and hangs down over the knees
+            side = lambda x, u, v: edge(_split((seg(x, u, 0), seg(x, u, .33), seg(x, u, .67), u)), 5) + edge(_split((u, seg(u, v, .33), seg(u, v, .67), v)), 13)[1:]
+            up = [side((m[0] + k * 13 * s + o, m[1] + 30 * s), (w_[0] - k * 4 * s + o, w_[1]), (h_[0] - k * 20 * s + o, y0 - 26 * s)) for k, w_, h_ in ((f, front[0], front[-1]), (-f, back[0], back[-1]))]
+            e = side((m[0] + f * 22 * s, m[1] + 30 * s), front[0], front[0])[:5] + edge(front, 14)[1:-1]
+            ins = [(x - f * (y1 - y_) / g * 31 * s, y + f * (x1 - x_) / g * 31 * s) for (x, y), (x_, y_), (x1, y1) in zip(e, e[:1] + e, e[1:] + e[-1:]) for g in (math.hypot(x1 - x_, y1 - y_) or 1,)]
+            mv = lambda P0, P1: [(lerp(u[0], v[0], low), lerp(u[1], v[1], low)) for u, v in zip(P0, P1)]
+            ap = poly(mv(up[0], e) + mv(up[1], ins)[::-1])
         shape(c, ap, L["apron"], shade(L["apron"], -.35), 3 * s)
-        line(c, (wl[0] - 6 * s, wl[1]), (wr[0] + 6 * s, wr[1]), shade(L["apron"], -.25), 5 * s)
+        y_ = front[0][1] if low else wl[1]
+        line(c, (wl[0] - 6 * s, y_), (wr[0] + 6 * s, y_), shade(L["apron"], -.25), 5 * s)
         c.restore()
     if p.get("wet"):
         c.save()
@@ -536,13 +636,21 @@ def torso_gown(c, j, p, L, t):
     kn = [(lerp(k[0], j.hip[0], .45), k[1]) for k in kn]
     y0 = (kn[0][1] + kn[1][1]) / 2 + 12 * s
     hl, hr = (min(k[0] for k in kn) - 17 * s, y0), (max(k[0] for k in kn) + 17 * s, y0)
+    left, right = [wl, (wl[0] - 13 * s, wl[1] + 34 * s), (hl[0] - 3 * s, hl[1] - 50 * s), hl], [wr, (wr[0] + 13 * s, wr[1] + 34 * s), (hr[0] + 3 * s, hr[1] - 50 * s), hr]
+    low, hem = sitting(p, .66, .95), (0, 9 * s)
+    if low:
+        front, back, way, d = lap(j, low, *((right, left) if f > 0 else (left, right)), 15, True)
+        left, right = (back, front) if f > 0 else (front, back)
+        hl, hr, hem = left[-1], right[-1], (d[0] * 8 * s * low, lerp(9, d[1] * 8, low) * s)
     q = skia.Path()
     q.moveTo(*a)
     q.quadTo(*seg(seg(a, b, .5), j.hip, .16), *b)
     q.cubicTo(b[0] + 1 * s, b[1] + 40 * s, wr[0], wr[1] - 20 * s, *wr)
-    q.cubicTo(wr[0] + 13 * s, wr[1] + 34 * s, hr[0] + 3 * s, hr[1] - 50 * s, *hr)
-    q.quadTo((hl[0] + hr[0]) / 2, y0 + 9 * s, *hl)
-    q.cubicTo(hl[0] - 3 * s, hl[1] - 50 * s, wl[0] - 13 * s, wl[1] + 34 * s, *wl)
+    for i in range(1, len(right), 3):
+        q.cubicTo(*right[i], *right[i + 1], *right[i + 2])
+    q.quadTo((hl[0] + hr[0]) / 2 + hem[0], (hl[1] + hr[1]) / 2 + hem[1], *hl)
+    for i in range(len(left) - 2, 0, -3):
+        q.cubicTo(*left[i], *left[i - 1], *left[i - 2])
     q.cubicTo(wl[0], wl[1] - 20 * s, a[0] - 1 * s, a[1] + 40 * s, *a)
     q.close()
     c.drawPath(q, P(L["col"]))
@@ -552,7 +660,10 @@ def torso_gown(c, j, p, L, t):
                      (j.hip[0] - f * 90 * s, y0 + 20 * s)]), P(L["col2"], .7))
     rr = random.Random(9)
     for i in range(26):
-        x, y = lerp(hl[0], hr[0], rr.random()), lerp(a[1] + 10 * s, y0, rr.random())
+        u, v = rr.random(), rr.random()
+        x, y = lerp(hl[0], hr[0], u), lerp(a[1] + 10 * s, y0, v)
+        if low:
+            x, y = (lerp(o, q_, low) for o, q_ in zip((x, y), along([((a[0] + b[0]) / 2, a[1] + 10 * s), *way], v, (u * 2 - 1) * 13 * s)))
         tw = .5 + .5 * math.sin(t * 5 + i * 1.7)
         c.drawCircle(x, y, 1.7 * s, P("#eafff6", .25 + .7 * tw))
     c.restore()

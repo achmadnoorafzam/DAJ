@@ -353,7 +353,7 @@ def ride(c, t, look, x, f=1, y=GY + 20, e=NEUTRAL, behind=None, e2=SMILE, speed=
 
 
 REST = dict(F=(6, 122), B=(-4, 122))     # hanging hands, measured from the shoulder
-EAR = (-22, -56)                         # near hand holding a phone to the ear: hands(t0, t1, F=EAR, bend=-1); the face stays free
+EAR = (-22, -56)                         # near hand holding a phone to the ear: hands(t0, t1, F=EAR); the face stays free
 STAGE = None                             # sound cues listen here to learn who walks when (see audio/foley.py)
 
 
@@ -414,6 +414,21 @@ def swing_to(a, b, u):
     return r * math.cos(w), r * math.sin(w)
 
 
+def elbow_over(a, b, sa, sb, u):
+    """Hand on its way between two targets where the elbow points to different sides (ear -> chest): both joints turn, so the hand
+    passes the shoulder like a real one and never the face. -> hand (offset from the shoulder), side of the elbow."""
+    if u <= 0 or u >= 1:
+        return (b, sb) if u >= 1 else (a, sa)
+
+    def joints(h, side):
+        e, q = ik((0, 0), h, UARM, FARM, side)
+        return math.atan2(e[1], e[0]), math.atan2(q[1] - e[1], q[0] - e[0])
+    w, v = (p + u * ((q - p + math.pi) % (2 * math.pi) - math.pi) for p, q in zip(joints(a, sa), joints(b, sb)))
+    e = UARM * math.cos(w), UARM * math.sin(w)
+    h = e[0] + FARM * math.cos(v), e[1] + FARM * math.sin(v)
+    return h, min((1, -1), key=lambda q: math.dist(ik((0, 0), h, UARM, FARM, q)[0], e))
+
+
 class Actor:
     """One character inside one shot.
 
@@ -434,7 +449,7 @@ class Actor:
         self.look, self.x, self.f, self.y, self.e, self.base = look, x, f, y, e, posture
         self.s, self.seed = s or L["size"], L["seed"] if seed is None else seed
         self._walks, self._turns, self._mood, self._post = [], [], [], []
-        self._arms, self._hold, self._bend = dict(R=[], L=[]), dict(R=[], L=[]), dict(R=[], L=[])
+        self._arms, self._hold = dict(R=[], L=[]), dict(R=[], L=[])
         self.j = None
 
     # ---- what happens
@@ -462,15 +477,14 @@ class Actor:
 
     def hands(self, t0, t1, F=None, B=None, bend=None):
         """Move one or both hands between t0 and t1. A target is (ahead, down) from the shoulder, Wd(x, y) for a fixed
-        point in the scene, a function of time returning one of these, or "rest". The elbow points down and back by itself;
-        bend=-1 turns it the other way (phone at the ear, hand behind the back) and bend=1 brings it back."""
+        point in the scene, a function of time returning one of these, or "rest". The elbow points where a real one would: down and
+        back, and for a hand at the ear (behind the shoulder and above it) out to the back. bend=1 or -1 decides it by hand."""
         f = self._facing(t1)[0]
         for side, q in (("F", F), ("B", B)):
             if q is not None:
                 k = "R" if (side == "F") == (f > 0) else "L"
-                self._arms[k].append((t0, t1, q))
-                if bend:
-                    self._bend[k].append((t0, t1, bend))
+                up = isinstance(q, tuple) and not isinstance(q, World) and q[0] < 0 and q[1] < -20
+                self._arms[k].append((t0, t1, q, bend or (-1 if up else 1)))
         return self
 
     def rest(self, t0, t1):
@@ -548,7 +562,7 @@ class Actor:
             p["turn"] = turn
         f0, f1, u = mix or (f, f, 0)
         side = lambda k, ff: "F" if (k == "R") == (ff > 0) else "B"
-        at = {}
+        at, bend = {}, {}
         for ff in {f0, f1}:                                  # the same arm seen from both directions: turns stay continuous
             z = dict(p, f=ff)
             if z["seat"]:
@@ -557,22 +571,24 @@ class Actor:
             for k in "RL":
                 root = j.sF if side(k, ff) == "F" else j.sB
                 rel = lambda v: ((v[0] - root[0]) * ff / s, (v[1] - root[1]) / s) if isinstance(v, World) else v
-                h = base = rest[side(k, ff)]
-                for t0, t1, goal in self._arms[k]:
+                h, bend[k] = rest[side(k, ff)], 1
+                base = h
+                for t0, t1, goal, way in self._arms[k]:
                     if t > t0:
                         goal = goal(t) if callable(goal) else goal
-                        h = swing_to(h, base if isinstance(goal, str) else rel(goal), ss(t, t0, t1))
+                        goal = base if isinstance(goal, str) else rel(goal)
+                        if way != bend[k]:
+                            h, bend[k] = elbow_over(h, goal, bend[k], way, ss(t, t0, t1))
+                        else:
+                            h = swing_to(h, goal, ss(t, t0, t1))
                 if mix:                                      # a raised hand comes down to the chest in the middle of a turn
                     h = (h[0], h[1] + math.sin(math.pi * u) * max(0, (40 if self._hold[k] else 84) - h[1]))
                 at[ff, k] = (root[0] + h[0] * ff * s, root[1] + h[1] * s)
         for k in "RL":
-            bend = 1
-            for t0, t1, goal in self._bend[k]:
-                bend = lerp(bend, goal, ss(t, t0, t1))
             if "a" + side(k, f) not in over:
                 p["a" + side(k, f)] = Wd(lerp(at[f0, k][0], at[f1, k][0], u), lerp(at[f0, k][1], at[f1, k][1], u))
             # the elbow swings through the viewer's direction while turning, instead of flipping over
-            p["b" + side(k, f)] = bend * lerp(f0, f1, u) * f
+            p["b" + side(k, f)] = bend[k] * lerp(f0, f1, u) * f
         return p
 
     def face_at(self, t):

@@ -76,7 +76,7 @@ Children sit on a bench with `y=GY - 10`, their legs do not reach the floor.
 | `(42, -40)` | hand over the mouth, sobbing |
 | `(30, 44)` + `(26, 52)` | holds something to the heart |
 | `(48, -88)` | waves (let it swing: `F=lambda q: (48 + 12 * math.sin(q * 9), -88)`) |
-| `EAR` with `bend=-1` | phone at the ear, the face stays free |
+| `EAR` | phone at the ear; the elbow goes to the back by itself, the face stays free |
 | `BAG_HAND` for B | bag at the far side |
 | `(52, 80)` + `(46, 84)` | in the lap, sitting |
 | `Wd(x, y)` | a fixed point of the scene: a shoulder, a table, another hand (`Wd(*other.j.hF)` after other.draw) |

@@ -1,0 +1,67 @@
+# "Tidak cacat": the checks and what to do about findings
+
+The user's first wish was a stickman that is not deformed, and what they praised was that it moves without defects. A viewer notices one wrong
+hand and stops believing the story. So a film is finished when the machine *and* your own eyes are satisfied, in this order: pictures, movement,
+sound, file.
+
+## 1. While drawing: look
+
+A shot that was not looked at is not done. After each shot: `bash studio sheet <ep> <shot> --every .5`, open the picture and ask:
+
+- Is it clear within half a second who is where and what they feel?
+- Do hands touch what they should: handle, shoulder, table, other hand? Is something floating or stuck in a body?
+- Is anybody hidden, cut off at the edge, or under the captions? Two heads need 60 px of air (unless they hug).
+- Is the thing from the last shot still there (phone on the bench, wet hair, same clothes, same side of the picture)?
+- Does it look different from the shot before?
+
+For every walk, turn, hug, hand-over and sitting down also `bash studio frames <ep> <t> 16`: go through the movement picture by picture.
+
+## 2. The audit: `bash studio audit <ep>`
+
+It draws every frame and measures it: bones, hands, jumps, gliding, reach, captions on faces.
+
+| finding | meaning | cure |
+|---|---|---|
+| bones that change length | a pose was built from raw coordinates | use `Actor` or `pose()`; never move joints by hand |
+| hands without an arm | an extra hand or arm was painted | draw the same arm again on top (see `hug`), never a new one |
+| sudden jumps `hand moves 90 px in one frame` | two orders for one hand overlap, a turn with raised hands, `if t > x` switching a position | longer time (.4-.6 s), `.rest()` before `.turn()`, blend with `ss(t, a, b)`; if it is at a cut, put the change on the cut |
+| figures that glide | x changes without steps | `.walk()`; for a step of 20-60 px also `.walk(t0, t0 + .4, x)` |
+| hands that do not reach `stops 40 px short` | the person stands too far away | move the person closer, or `.body(lean=8)`; ignore under 12 px if the picture looks right |
+| captions over a face | person too low or too big | camera up or smaller zoom; if it is a close-up, let the face sit higher |
+
+Look at every finding with `frames`. If it is meant to be so (a blow, a comic jump), write it down in story.py:
+`LOOKED_AT = {"slap": "she pulls her hand back in shock, checked frame by frame"}`. Never silence a finding without having looked.
+
+The audit cannot see taste: legs crossing oddly in a turn, a face that does not fit the line, an empty picture. That is what section 1 is for.
+
+## 3. The finished file: `bash studio check <ep>`
+
+Fourteen objective checks: format, length, size, loudness, peak, picture and sound in step, no black or frozen parts, no holes in the sound, no dangerous
+flashing, no private data. All have to be ok.
+
+- too big: `render --crf 31`; every +1 saves about 8 %. Rain and falling things cost most.
+- frozen picture: a shot without any movement; add a camera `push`, dust, breathing people.
+- limiter or loudness: one very loud sound; lower that `hit`.
+
+## 4. `bash studio listen <ep>`
+
+The recogniser listens to the finished film, with music and rain. A line marked CHECK is hard to understand for people too: more distance to
+the music, a clearer take, or simpler words. Names and rare words may be spelled differently by the machine; compare by sound.
+
+## 5. Your own eyes, last time
+
+`bash studio sheet <ep>` for the whole film, plus `at` for the four pictures that matter (hook, hardest line, turn, closing card). Read the captions
+in one go: spelling, no Indonesian words, every line there. Then hand it over.
+
+## 6. Mistakes already made once
+
+- Phone held in front of the face, or passing it on the way down: use `EAR`; elbow and hand then find the natural way by themselves.
+- A thing vanished between two shots: put it down in the picture first.
+- The visitor's hand stopped in the air above the bed: chair 200 px closer.
+- A caption of one word left alone ("nak."): write the rows by hand in CAPS.
+- An embrace with four arms: the arm in front is the same arm, drawn again.
+- Feet and important things under the captions: action stays above y 1390.
+- A two-word line that sounded like a bark: `say=` with a longer sentence.
+- A car driving through the house: `house=False` in shots with traffic.
+- Everybody moving at once: nobody was watched. One movement at a time.
+- A big scene that nobody understood without sound: the picture has to tell it alone.

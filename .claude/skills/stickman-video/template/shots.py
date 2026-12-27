@@ -27,7 +27,7 @@ def call(c, t, d, A):
         with layer(q, cf=WARMT):
             hut(q, 560, 930, 1.5, t)
             with cam(q, 560, 930, 1.5):
-                m = Actor("mother", 545, f=1, e=SMILE).hands(-2, -1, F=EAR, bend=-1).hold("F", PHONE)
+                m = Actor("mother", 545, f=1, e=SMILE).hands(-2, -1, F=EAR).hold("F", PHONE)
                 m.feel(ta + .3, SOFT).feel(tb, SAD).body(tb, tb + .5, nod=.5)
                 m.draw(q, t)
 
@@ -50,9 +50,9 @@ def mother(c, t, d, A):
     with layer(c, cf=WARMT):
         hut(c, cx, cy, z, t)
         with cam(c, cx, cy, z):
-            m = (Actor("mother", 540, f=1, e=SMILE).hands(-2, -1, F=EAR, bend=-1).hold("F", PHONE)
+            m = (Actor("mother", 540, f=1, e=SMILE).hands(-2, -1, F=EAR).hold("F", PHONE)
                  .feel(A.w("m01", "cuma"), ex(mc=.5, mw=.3, ba=.6, well=.7, blush=.5))
-                 .hands(te + .05, te + .60, F=(46, 62), bend=1).body(te, te + .5, nod=.7).feel(te + .1, SAD))
+                 .hands(te + .05, te + .60, F=(46, 62)).body(te, te + .5, nod=.7).feel(te + .1, SAD))
             m.draw(c, t, A.talk("m01", t))
     vignette(c, .55)
 
@@ -95,10 +95,10 @@ def drive(c, t, d, A):
 
 
 # ---------------------------------------------------------------- 4. she fell asleep waiting
-def waiting():
-    """The mother asleep on her bench, the phone pressed to her chest."""
+def waiting(until=1e9):
+    """The mother asleep on her bench, holding the phone to her chest where everybody can see it, until she puts it down."""
     return (Actor("mother", 340, f=1, e=SLEEP).sit(-3, -2).body(-2, -1, nod=.8, tilt=7)
-            .hands(-2, -1, F=(26, 40), B=(30, 48)))
+            .hands(-2, -1, F=(34, 74), B=(50, 66)).hold("F", held(phone, 9, -20, s=1.15, ang=14, lit=.35), t1=until))
 
 
 def asleep(c, t, d, A):
@@ -106,7 +106,7 @@ def asleep(c, t, d, A):
     yard(c, t, cx, cy, z)
     with cam(c, cx, cy, z):
         with layer(c, cf=NIGHT):
-            waiting().hold("F", held(phone, 4, -6, ang=20), where="mid").draw(c, t)
+            waiting().draw(c, t)
             s = Actor("man", 1100, f=-1, e=SHOCK).walk(-.2, 1.7, 655).feel(1.6, HURT).hands(2.0, 2.5, F=(42, -40)).body(1.9, 2.4, nod=.4)
             s.draw(c, t)
     vignette(c, .55)
@@ -121,8 +121,7 @@ def sorry(c, t, d, A):
         with layer(c, cf=NIGHT):
             if t >= down:
                 phone(c, 300, 1150, .95, 80, .2)
-            m = (waiting().hold("F", held(phone, 4, -6, ang=20), t1=down, where="mid")
-                 .feel(tb - .1, ex(by=.4, mc=.1, mw=.2)).body(tb - .1, tb + .3, nod=-.1, tilt=0).feel(tb + .6, ex(mc=.7, mw=.34, ba=.5, well=1, blush=.6))
+            m = (waiting(down).feel(tb - .1, ex(by=.4, mc=.1, mw=.2)).body(tb - .1, tb + .3, nod=-.1, tilt=0).feel(tb + .6, ex(mc=.7, mw=.34, ba=.5, well=1, blush=.6))
                  .hands(tb + .35, down, F=Wd(300, 1152)).sit(tb + .85, tb + 1.7, down=False).hands(tb + .95, tb + 1.7, F=(74, 58), B=(68, 66)))
             s = (Actor("man", 655, f=-1, e=CRY, nod=.4).hands(-2, -1, F=(42, -40)).hands(.1, .5, F="rest")
                  .walk(tm, tm + .8, 580).hands(tm + .5, tm + 1.0, F=(74, 66), B=(70, 74)))

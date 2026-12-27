@@ -1,8 +1,9 @@
 """Records the script with an open-source voice model (VoxCPM2, Apache-2.0) and checks every recording by listening to it
 again with a speech recogniser (Whisper large-v3, MIT). Run through  studio.py voice  /  studio.py audition.
 
-For each line a few takes are spoken. A take is judged on: are the words right, does it sound like the character's sample,
-is the pace natural, is it clean. The best one is trimmed and copied to work/voice; its word times drive captions, lips,
+For each line a few takes are spoken. A take is judged on: are the words right, does it sound like the character's sample, is it
+spoken at the character's own height (a sad line may go up or down a little, not turn into another person), is the pace natural,
+is it clean. The best one is trimmed and copied to work/voice; its word times drive captions, lips,
 music and camera. A line is recorded again only when its words or delivery changed, so running it twice costs nothing.
 
 story.TAKES can steer one line:  "s02": dict(style="flat, tired", say="Abang dah makan. Awak makanlah dulu.", seed=501)
@@ -58,7 +59,7 @@ class Studio:
         from faster_whisper import WhisperModel
         from voxcpm import VoxCPM
         torch.set_num_threads(threads)
-        self.torch, self.refs, self.enc = torch, {}, None
+        self.torch, self.refs, self.tone, self.enc = torch, {}, {}, None
         with contextlib.redirect_stdout(io.StringIO()):
             self.tts = VoxCPM.from_pretrained(voice_model, load_denoiser=False, optimize=False, device="cpu", local_files_only=True)
         self.sr = self.tts.tts_model.sample_rate
@@ -88,6 +89,12 @@ class Studio:
             self.refs[who] = self.print_of(sample_file(who))
         return float(np.dot(self.print_of(path), self.refs[who]))
 
+    def shift(self, hz, who):
+        """Semitones between the height of this take and the character's sample."""
+        if who not in self.tone:
+            self.tone[who] = pitch(*sf.read(sample_file(who), dtype="float32"))
+        return 12 * float(np.log2(hz / self.tone[who])) if hz and self.tone[who] else 0.0
+
 
 def cut_after(words, text, x, sr):
     """Where to stop when a longer sentence was spoken but only its beginning is wanted: the quietest moment before the next word."""
@@ -107,7 +114,8 @@ def cut_after(words, text, x, sr):
 def judge(m):
     """Lower is better."""
     rate = m["rate"]
-    return 12 * m["cer"] + 2.0 * max(0, .90 - m["like"]) + .5 * max(0, 1.35 - rate) + .5 * max(0, rate - 3.0) + (.4 if m["clip"] else 0)
+    return (12 * m["cer"] + 2.0 * max(0, .90 - m["like"]) + .5 * max(0, 1.35 - rate) + .5 * max(0, rate - 3.0) + (.4 if m["clip"] else 0)
+            + .04 * max(0, abs(m.get("shift", 0)) - 3))
 
 
 def record(st, lid, who, text, style, seed, say=None, cut=None):
@@ -127,6 +135,7 @@ def record(st, lid, who, text, style, seed, say=None, cut=None):
     talk = max(.1, words[-1][2] - words[0][1]) if words else .1
     m = dict(text=text, style=style, seed=seed, say=say, end=end, dur=round(len(x) / st.sr, 2), cer=round(error_rate(text, heard), 3), hyp=heard, words=words,
              like=round(st.likeness(path + ".wav", who), 3), rate=round(len(text.split()) / talk, 2), clip=bool(np.abs(x).max() > .985), hz=round(pitch(x, st.sr)))
+    m["shift"] = round(st.shift(m["hz"], who), 1)
     json.dump(m, open(path + ".json", "w"), ensure_ascii=False)
     return m
 
@@ -162,7 +171,7 @@ def fresh(lid, text, style, say):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("what", choices=("lines", "audition", "choose"))
-    ap.add_argument("names", nargs="*", help="lines: ids to record again; audition: voice names; choose: id=seed ...")
+    ap.add_argument("names", nargs="*", help="lines: ids to record again; audition: voice names, ustaz=5-9 for these seeds; choose: id=seed ...")
     ap.add_argument("--takes", type=int, default=3, help="most takes per line")
     ap.add_argument("--voice-model")
     ap.add_argument("--asr-model")
@@ -185,8 +194,10 @@ def main():
     if a.what == "audition":                                              # a new character: several inventions of the same description
         known = {f[:-5]: st.print_of(os.path.join(SAMPLES, f)) for f in sorted(os.listdir(SAMPLES)) if f.endswith(".flac")} if os.path.isdir(SAMPLES) else {}
         for who in a.names:
+            who, _, q = who.partition("=")
             v = story.VOICES[who]
-            for seed in range(1, a.takes + 1):
+            lo, _, hi = q.partition("-")
+            for seed in range(int(lo), int(hi or lo) + 1) if q else range(1, a.takes + 1):
                 t = time.time()
                 x = st.speak(v["text"], v["design"], seed)
                 f = os.path.join(RAW, "samples", f"{who}_{seed}.wav")
@@ -206,6 +217,12 @@ def main():
             os.makedirs(os.path.dirname(f), exist_ok=True)
             sf.write(f, st.speak(v["text"], v["design"], v["seed"]), st.sr, subtype="PCM_24")
             print(f"sample of {who} recorded", flush=True)
+    cast = [k for k in story.VOICES if os.path.exists(sample_file(k))]
+    for i, a1 in enumerate(cast):
+        for b1 in cast[i + 1:]:
+            q = st.likeness(sample_file(a1), b1)
+            if q > .75:
+                print(f"note: {a1} and {b1} sound alike ({q:.2f}); people may mix them up when they talk to each other", flush=True)
     bad = []
     for i, lid, who, text, style, r in todo:
         if len(text.split()) < 4 and not r.get("say"):
@@ -218,7 +235,7 @@ def main():
             t = time.time()
             m = record(st, lid, who, text, style, seed, r.get("say"), r.get("cut"))
             q = judge(m)
-            print(f"{lid} take {seed}: {m['dur']:5.2f} s  {'words ok' if m['cer'] < .04 else 'WRONG WORDS'}  like {m['like']:.2f}  {m['rate']:.1f} words/s  {m['hz']} Hz  score {q:.2f}  ({time.time() - t:.0f} s)  {m['hyp']}", flush=True)
+            print(f"{lid} take {seed}: {m['dur']:5.2f} s  {'words ok' if m['cer'] < .04 else 'WRONG WORDS'}  like {m['like']:.2f}  {m['rate']:.1f} words/s  {m['hz']} Hz ({m['shift']:+.0f})  score {q:.2f}  ({time.time() - t:.0f} s)  {m['hyp']}", flush=True)
             if best is None or q < best[0]:
                 best = (q, seed, m)
             if q < .10:                                                   # good enough, do not waste time on more takes

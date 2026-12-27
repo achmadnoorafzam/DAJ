@@ -6,11 +6,11 @@ VOICES = {k: BANK[k] for k in ("lelaki", "ibu")}           # permanent voices, s
 
 LINES = [  # id, speaker, narrator?, text, delivery (English, 3-6 words)
     ("n01", "lelaki", 1, "Setiap malam, mak telefon aku. Dan setiap malam... aku cakap aku sibuk.", "quiet, regretful, intimate storytelling, slow"),
-    ("m01", "ibu", 0, "Tak apalah, nak. Mak cuma nak dengar suara kamu.", "gentle, loving, hiding her sadness, slow"),
+    ("m01", "ibu", 0, "Tak apalah, nak... Mak cuma nak dengar suara kamu.", "very slow, gentle, tired, loving"),
     ("n02", "lelaki", 1, "Satu malam... telefon aku tak berbunyi langsung.", "uneasy, quiet, slow"),
     ("n03", "lelaki", 1, "Malam tu juga, aku balik kampung.", "worried, breathless, quiet"),
     ("n04", "lelaki", 1, "Mak tertidur di pangkin... sambil peluk telefon.", "heartbroken, soft, almost whispering, slow"),
-    ("s01", "lelaki", 0, "Mak... saya dah balik. Maafkan saya.", "crying softly, sincere, slow"),
+    ("s01", "lelaki", 0, "Mak... saya dah balik. Maafkan saya.", "holding back tears, low voice, sincere, slow"),
     ("m02", "ibu", 0, "Mak tahu... kamu mesti balik.", "tender, relieved, close to tears, slow"),
     ("n05", "lelaki", 1, "Mak kita tak perlukan duit kita. Dia cuma perlukan kita.", "calm, wise, warm, slow"),
 ]
