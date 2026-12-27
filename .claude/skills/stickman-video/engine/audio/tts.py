@@ -22,7 +22,7 @@ import soundfile as sf
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from episode import ENGINE, LINES, WORK, story                             # noqa: E402
-from hear import error_rate, letters                                      # noqa: E402
+from hear import error_rate, letters, wrong_words                         # noqa: E402
 
 SAMPLES = os.path.join(ENGINE, "voice_samples")
 RAW = os.path.join(WORK, "tts")
@@ -114,7 +114,7 @@ def cut_after(words, text, x, sr):
 def judge(m):
     """Lower is better."""
     rate = m["rate"]
-    return (12 * m["cer"] + 2.0 * max(0, .90 - m["like"]) + .5 * max(0, 1.35 - rate) + .5 * max(0, rate - 3.0) + (.4 if m["clip"] else 0)
+    return (12 * m["cer"] + .3 * len(m["wrong"]) + 2.0 * max(0, .90 - m["like"]) + .5 * max(0, 1.35 - rate) + .5 * max(0, rate - 3.0) + (.4 if m["clip"] else 0)
             + .04 * max(0, abs(m.get("shift", 0)) - 3))
 
 
@@ -135,7 +135,7 @@ def record(st, lid, who, text, style, seed, say=None, cut=None):
     talk = max(.1, words[-1][2] - words[0][1]) if words else .1
     m = dict(text=text, style=style, seed=seed, say=say, end=end, dur=round(len(x) / st.sr, 2), cer=round(error_rate(text, heard), 3), hyp=heard, words=words,
              like=round(st.likeness(path + ".wav", who), 3), rate=round(len(text.split()) / talk, 2), clip=bool(np.abs(x).max() > .985), hz=round(pitch(x, st.sr)))
-    m["shift"] = round(st.shift(m["hz"], who), 1)
+    m["shift"], m["wrong"] = round(st.shift(m["hz"], who), 1), wrong_words(text, heard)
     json.dump(m, open(path + ".json", "w"), ensure_ascii=False)
     return m
 
@@ -144,6 +144,9 @@ def choose(lid, seed):
     """Copy a take to work/voice with silence trimmed off both ends."""
     os.makedirs(VOICE, exist_ok=True)
     f = os.path.join(RAW, lid, str(seed))
+    if not os.path.exists(f + ".wav"):
+        there = sorted(q[:-4] for q in os.listdir(os.path.dirname(f)) if q.endswith(".wav")) if os.path.isdir(os.path.dirname(f)) else []
+        raise SystemExit(f"{lid} has no take {seed}; there are: {', '.join(there) or 'none yet, run voice first'}")
     m = json.load(open(f + ".json"))
     x, sr = sf.read(f + ".wav", dtype="float32")
     h = sr // 100
@@ -180,6 +183,7 @@ def main():
     if a.what == "choose":
         for q in a.names:
             choose(*q.split("="))
+            print(f"{q.replace('=', ' -> take ')}  (its length may be new: look at  studio plan)")
         return
     recipe = getattr(story, "TAKES", {})
     todo = []
@@ -235,13 +239,13 @@ def main():
             t = time.time()
             m = record(st, lid, who, text, style, seed, r.get("say"), r.get("cut"))
             q = judge(m)
-            print(f"{lid} take {seed}: {m['dur']:5.2f} s  {'words ok' if m['cer'] < .04 else 'WRONG WORDS'}  like {m['like']:.2f}  {m['rate']:.1f} words/s  {m['hz']} Hz ({m['shift']:+.0f})  score {q:.2f}  ({time.time() - t:.0f} s)  {m['hyp']}", flush=True)
+            print(f"{lid} take {seed}: {m['dur']:5.2f} s  {'heard ' + ', '.join(m['wrong']) if m['wrong'] else 'words ok'}  like {m['like']:.2f}  {m['rate']:.1f} words/s  {m['hz']} Hz ({m['shift']:+.0f})  score {q:.2f}  ({time.time() - t:.0f} s)  {m['hyp']}", flush=True)
             if best is None or q < best[0]:
                 best = (q, seed, m)
             if q < .10:                                                   # good enough, do not waste time on more takes
                 break
         choose(lid, best[1])
-        if best[0] > .45 or best[2]["cer"] >= .04:
+        if best[0] > .45 or best[2]["wrong"]:
             bad.append(lid)
         print(f"{lid} -> take {best[1]}", flush=True)
     print("done." + (f" Listen again / re-record with another style or say=: {', '.join(bad)}" if bad else " All lines are clean."), flush=True)

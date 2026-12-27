@@ -28,11 +28,12 @@ BANK = {
     "lelaki": dict(seed=1, tint="#ffffff", hot="#ffd83d", over=13.0,
                    design="A warm emotional Malay man narrator in his thirties, soft natural voice, regretful and heartfelt, telling his own story slowly",
                    text="Aku ingat duit boleh beli semuanya. Rupanya, masa dengan mak... tak boleh dibeli semula."),
-    "budak": dict(seed=1, tint="#ffe0c4", hot="#ff9d52", over=12.5,
+    "budak": dict(seed=10, tint="#ffe0c4", hot="#ff9d52", over=12.5,
                   design="A young boy, 8 years old kid, clear sweet high-pitched voice, sincere",
                   text="Ayah, bila ayah nak balik? Adik dah lama tunggu dekat depan pintu."),
-    "perempuan": dict(seed=1, tint="#c9f5ef", hot="#3fd9c3", over=12.5,
+    "perempuan": dict(seed=2, tint="#c9f5ef", hot="#3fd9c3", over=12.5,
                       design="A confident elegant Malay woman in her late twenties, bright smooth clear voice, slightly cold",
                       text="Awak tak layak berdiri di sini. Tengoklah diri awak dulu, sebelum bercakap dengan saya."),
 }
 DEFAULT = dict(tint="#ffffff", hot="#ffd83d", over=12.5)
+NAMES = dict(isteri="Isteri", suami="Suami", lelaki="Lelaki", kaya="Lelaki kaya", perempuan="Perempuan", ibu="Mak", bapa="Ayah", anak="Anak", budak="Budak")

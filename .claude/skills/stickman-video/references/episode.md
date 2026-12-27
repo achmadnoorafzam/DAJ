@@ -10,7 +10,7 @@
   output/      the finished MP4                    (never commit)
 ```
 
-`bash studio new <folder> "Title"` copies `template/`, a complete 47-second film ("Mak Masih Tunggu"). It is meant to be read and
+`bash studio new <folder> "Title"` copies `template/`, a complete 45-second film ("Mak Masih Tunggu"). It is meant to be read and
 then replaced: it shows a phone call in two strips, a title, a drive, somebody asleep, a hug, a shared meal and a closing card.
 
 ## story.py
@@ -25,6 +25,7 @@ then replaced: it shows a phone call in two strips, a title, a drive, somebody a
 | `PLAN` | the film: `(shot, line or None, pre, post, (transition, seconds))` |
 | `PLACE` | optional position of a voice: `(left -1 .. right 1, "room" / "open" / "hall", share of the space)` |
 | `LOOKED_AT` | `{"shot": "reason"}` for things the audit reports and you decided to keep after looking at them |
+| `ABOUT` | what it is about in three sentences, people, object, closing words, three captions for Facebook that end in a real question. `studio script` makes the archive page from it |
 | `CAPTION_Y` | optional, only if the captions of the whole film must sit elsewhere (normal: 1424) |
 
 **A shot lasts pre + length of its line + post.** `pre` is silence before the line (.2-.6), `post` after it (.3 in flowing narration,
@@ -63,10 +64,12 @@ Run them with `bash <skill>/studio ...`; `bash studio --help` lists them all.
 | before every render | `audit <ep>` | 15 s per minute of film |
 | sound | `mix <ep>` → `work/mix.wav` | 10-20 s |
 | quick film to watch the flow | `render <ep> --preview` (works before the voices exist) | 25 s per minute of film |
-| the real one | `render <ep>` → `output/<name>.mp4` | 90 s per minute of film |
+| the real one | `render <ep>` → `output/<name>.mp4` | 2 minutes per minute of film |
 | afterwards | `check <ep>`, `listen <ep>` | 15 s, 60 s |
-| all of it | `make <ep>` = audit + mix + render + check | |
+| all of it | `make <ep>` = audit + mix + render + check | 2.5 minutes per minute of film |
 | paid advert | add `--ad` to audit, render, check, listen → `<name>-iklan.mp4` | |
+| the page for the archive | `script <ep> 03` → `<name>-skrip.html`: story, captions for the upload, every line | 1 s |
+| a copy below 6.4 MB | `small <ep>` → `<name>-kecil.mp4`, for an archive or chat that refuses big files | 10-40 s |
 
 A single slow command may run longer than a tool call allows: start `voice` and `render` in the background with their output in a
 file and look at it from time to time. Do not run `voice`, `listen` and `render` at the same moment; each of them uses the whole machine.

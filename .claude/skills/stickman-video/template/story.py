@@ -43,3 +43,13 @@ PLACE = {"m01": (-.10, "room", .12), "s01": (.10, "open", .08), "m02": (-.08, "o
 
 # Shots the audit points at that you have looked at and want to keep: "shot": "why"
 LOOKED_AT = {}
+
+# For the archive and the upload (studio script): what it is about and three captions with a question people like to answer
+ABOUT = dict(
+    plot="Setiap malam mak menelefon, dan setiap malam anaknya kata dia sibuk. Satu malam telefon tidak berbunyi langsung. Dia bergegas balik kampung dan "
+         "mendapati maknya tertidur di pangkin sambil memeluk telefon.",
+    people="Mak, lelaki muda", thing="Telefon", end="Telefon mak anda malam ini. Siapa yang masih ada mak?",
+    captions=["Setiap malam mak telefon. Setiap malam aku cakap aku sibuk. Bila kali terakhir anda telefon mak?",
+              "Mak tak perlukan duit kita. Dia cuma nak dengar suara kita. Apa ayat mak yang anda paling rindu?",
+              "Telefon mak anda malam ini. Lepas tu, ceritakan di sini apa yang mak cakap."],
+    who={"lelaki": "Anak lelaki"})                         # only if somebody should be called differently from voices.NAMES

@@ -28,7 +28,7 @@ user's project, `stickman-video/episodes/<name>/`, never inside the skill.
 | `references/story.md` | always, before writing: what makes people stay, comment and remember |
 | `references/episode.md` | always: the four files, times from spoken words, commands |
 | `references/acting.md` | always, before drawing: Actor, hands, movement rules, scenes to copy |
-| `template/*.py` | always: a complete 47-second film to learn from |
+| `template/*.py` | always: a complete 45-second film to learn from |
 | `references/audio.md` | when recording and when writing score.py and sound.py |
 | `references/quality.md` | before the audit, and for every finding |
 | `references/design.md` | before changing anything in `engine/`, or when the user wants another look |
@@ -49,8 +49,8 @@ Then `bash $S/studio same`: the stickman is still the approved one.
 list. If the user described events or an ending, keep to them exactly. `studio plan` shows the length; the default is 60-170 seconds, always
 under 175 unless they ask for something else.
 
-**2. Voices**, in the background, as soon as the words are final: `studio voice <ep> > <ep>/voice.log 2>&1`. It takes the longest, and everything
-else can go on meanwhile. Changed words later cost only that line.
+**2. Voices**, in the background, as soon as the words are final: `studio voice <ep> > <ep>/work/voice.log 2>&1`. It takes the longest, and
+everything else can go on meanwhile. Changed words later cost only that line.
 
 **3. Pictures.** `shots.py`, shot by shot. After each one draw it (`studio sheet <ep> <shot> --every .5`) and look at the picture; after each walk, turn, hug or
 hand-over also `studio frames`. A mistake found now costs a minute, after rendering it costs the film. Vary size and place from shot to shot, show
@@ -64,14 +64,18 @@ read the captions in one go.
 **6. Film.** `studio render <ep>` (in the background if the film is long), `studio check <ep>`, `studio listen <ep>`. Both have to pass; look at the rendered hook,
 hardest line, turn and closing card once more.
 
-**7. Hand over.** Send the MP4 with the file tool this session has. Say in a few lines: what it is about, length and size, two or three
-caption texts for Facebook with a real question in them (no "share kalau setuju"), and honestly what you could not check: you see
-pictures, but voices and music were only judged by machine. Offer the advert version (`--ad`) if they want to pay for reach: Meta asks to
-keep the lower 35 % of a Reels advert free of text, so the captions move up.
+**7. Hand over.** Send the MP4 with the file tool this session has. Say in a few lines: what it is about, length and size, the caption
+texts from ABOUT (each with a real question, no "share kalau setuju"), and honestly what you could not check: you see
+pictures, but voices and music were only judged by machine. Remind them to switch on the AI label when they upload: the voices are made by AI, and
+Meta wants realistic AI audio to be marked, also in a cartoon. Offer the advert version (`--ad`) if they want to pay for reach: Meta asks to keep the
+lower 35 % of a Reels advert free of text, so the captions move up.
 
 **8. Keep it.** Commit the four files of the episode if the project is a git repository and the user wants changes committed; never recordings or
-videos (`work/`, `output/`). If Google Drive tools are available and the user has a folder called "Dokumentasi Stickman", put the
-video and the story text into its `Episod` folder, numbered like the others, so that their archive stays complete, and leave its sharing as it is.
+videos (`work/`, `output/`). If Google Drive tools are available and the user has a folder called "Dokumentasi Stickman", make a folder for this film in
+its `Episod` folder, numbered like the others ("03 Judul"), with the video ("Judul.mp4") and the page that `studio script <ep> 03` writes, uploaded as
+text/html so that it becomes a Google Doc ("Skrip Judul"). So their archive stays complete and every film looks the same in it. Leave the sharing as it is.
+The Drive connection takes files up to about 7 MB: of a larger film upload the copy that `studio small <ep>` makes ("Judul (salinan kecil).mp4"), and ask
+them to drag the full MP4 into the same folder.
 
 ## Why nothing looks broken, and how to keep it so
 

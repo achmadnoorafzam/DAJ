@@ -1,7 +1,7 @@
 # Drawing and acting: shots.py
 
 How to put characters, places and movement together so that they look like every earlier film. The complete list of functions,
-always up to date: `bash studio list acting faces looks sets props`. What everything looks like: `sheets/*.png` in this folder.
+always up to date: `bash studio list acting faces looks sets props`. What everything looks like: `sheets/*.webp` in this folder.
 
 Contents: 1 the picture · 2 a shot · 3 the Actor · 4 hands · 5 rules of movement · 6 scenes to copy · 7 light · 8 special pictures ·
 9 something new
@@ -208,12 +208,7 @@ def remembers(c, t, d, A):
         Actor("man", 400, f=1, e=TIRED).sit(-3, -2).hands(-2, -1, F=(66, 28), B=(72, 26)).feel(1.0, SAD).body(.6, 1.1, nod=-.2).draw(c, t)
         desk(c, 590, GY - 164)
         laptop(c, 540, GY - 164, 1.05, -1)
-
-        def picture(q):
-            q.scale(.62, .62)
-            q.translate(0, -GY + 250)
-            Actor("mother", 0, f=1, e=JOY).draw(q, t)
-        bubble_pic(c, 760, 760, 130, back_out(prog(t, 1.0, 1.5)), picture)
+        bubble_who(c, 760, 760, 130, prog(t, 1.0, 1.4) * (1 - prog(t, d - .5, d - .2)), Actor("mother", 0, f=1, e=JOY), t)
     vignette(c, .55)
 ```
 
@@ -236,10 +231,13 @@ is drawn after the people. `vignette` .35 by day, .5-.6 at night.
 
 ## 8. Special pictures
 
-`label(c, "5 TAHUN LALU", t)` time and place · `title_words`, `end_words` always for title and closing card · `strip` two places at
-once · `bubble_pic` thoughts · `stage(c, spots)` a black room when only the feeling counts · `mirror` wet ground · `flash(c, bump(t, a,
-a + .05, a + .08, a + .4))` a blow; not more than two in one second · hearts, sparkles and coins rarely: one small effect is charming,
-five are cheap.
+- `label(c, "5 TAHUN LALU", t)`: time and place.
+- `title_words`, `end_words`: always for the title and the closing card. The closing words stand at y 290-500, so keep faces, lamps and
+  bubbles out of the upper third of that picture; a bubble has to be gone before they come.
+- `strip`: two places at once. `stage(c, spots)`: a black room when only the feeling counts. `mirror`: wet ground.
+- `bubble_who`: a person somebody thinks of, always complete from head to feet. `bubble_pic`: any other thought. Both pop by themselves.
+- `flash(c, bump(t, a, a + .05, a + .08, a + .4))`: a blow; not more than two in one second.
+- Hearts, sparkles and coins rarely: one small effect is charming, five are cheap.
 
 ## 9. Something new
 

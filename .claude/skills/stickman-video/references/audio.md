@@ -36,6 +36,9 @@ lengths. The last line says which lines need attention.
 n04 take 204:  4.00 s  words ok  like 0.83  2.0 words/s  141 Hz (+2)  score 0.15  ...
 ```
 
+Instead of `words ok` it may say `heard bekal/bekas`: the script says "bekal", the recogniser heard "bekas". It is hardly ever mistaken in
+these voices, so do not wave it through, least of all for the word the line is about.
+
 `like` .80 or more is the same person. `score` below .3 is good, above .45 it is reported. `(+2)` = two semitones above the sample; beyond
 about 5 it starts to sound like somebody else. You cannot listen, so trust these numbers, and tell the user that the voices were judged by
 machine if they have not heard them yet.

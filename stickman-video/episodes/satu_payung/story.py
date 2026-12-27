@@ -129,3 +129,13 @@ LOOKED_AT = {
     "rise": "stall changes into a shop behind a puff of smoke",
     "reject": "the couple starts walking from one frame to the next (137.0 s); in new films use Actor.walk",
 }
+
+# For the archive and the upload (studio script)
+ABOUT = dict(
+    plot="Seorang isteri menolak pujukan lelaki kaya kerana setia kepada suaminya yang miskin. Dia menjaga rumah, anak dan suami, malah menggadai "
+         "gelang kahwin supaya suami boleh berniaga. Bila rezeki berubah, suaminya memayungi perempuan lain. Akhirnya anak kecil mereka yang memayungi ibunya.",
+    people="Isteri, suami, lelaki kaya, perempuan elegan, anak perempuan", thing="Payung",
+    end="Hargai dia yang ada waktu kita susah. Siapa yang pernah payungkan anda?",
+    captions=["Dulu satu payung untuk tiga orang. Sekarang dia payungkan orang lain. Setia waktu susah atau setia waktu senang, yang mana lebih susah?",
+              "Dia tolak lelaki kaya demi suaminya yang miskin. Bila suaminya kaya, dia pula yang ditolak. Kalau anda di tempat dia, apa yang anda buat?",
+              "“Biar adik payungkan ibu.” Siapa yang payungkan anda waktu anda paling susah?"])

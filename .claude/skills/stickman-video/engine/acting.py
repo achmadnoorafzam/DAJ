@@ -41,7 +41,8 @@ def push(t, d, x, z=(1.5, 1.6), feet=1290, shake=.6, seed=0):
 # ---------------------------------------------------------------- movement helpers
 def face_push(t, d, x, s=1.1, z=(2.8, 3.1), y=830, seed=0):
     """Close-up, head and shoulders: like push, but the face of a standing person of size s (LOOKS[look]["size"]) stays at height y
-    of the screen."""
+    of the screen and is equally large for everybody, children too."""
+    z = tuple(q * 1.1 / s for q in z) if isinstance(z, tuple) else z * 1.1 / s
     cx, _, z = push(t, d, x, z, shake=.5, seed=seed)
     return cx, GY - s * (LEG + TORSO + NECK + R) + (960 - y) / z, z
 
@@ -129,6 +130,18 @@ def bubble_pic(c, x, y, r, k, fn, col="#fff8e2", ring="#ffd766"):
     c.drawCircle(0, 0, r, P(INK, 1, 15))
     c.drawCircle(0, 0, r, P(ring, 1, 7))
     c.restore()
+
+
+def bubble_who(c, x, y, r, k, who, t):
+    """Thought bubble (k 0..1) with one whole person in it, head to feet whatever their size. who = an Actor at x = 0."""
+    h = who.s * (LEG + TORSO + NECK + 2 * R) + 30             # 30: hair or hat
+    s = 1.8 * r / h
+
+    def picture(q):
+        q.scale(s, s)
+        q.translate(0, h / 2 - GY)
+        who.draw(q, t)
+    bubble_pic(c, x, y, r, k, picture)
 
 
 def panel(c, y, h, k, side, fn):

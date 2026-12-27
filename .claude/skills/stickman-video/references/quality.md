@@ -57,11 +57,15 @@ in one go: spelling, no Indonesian words, every line there. Then hand it over.
 
 - Phone held in front of the face, or passing it on the way down: use `EAR`; elbow and hand then find the natural way by themselves.
 - A thing vanished between two shots: put it down in the picture first.
+- "Mak peluk telefon", but the phone was hidden under the scarf: what the narrator names has to be seen, in front, big enough, from the first moment.
+- Knees showing through a skirt: engine repaired, cloth now runs over the lap. Look at the knees whenever somebody sits in a new way.
 - The visitor's hand stopped in the air above the bed: chair 200 px closer.
 - A caption of one word left alone ("nak."): write the rows by hand in CAPS.
 - An embrace with four arms: the arm in front is the same arm, drawn again.
 - Feet and important things under the captions: action stays above y 1390.
 - A two-word line that sounded like a bark: `say=` with a longer sentence.
 - A car driving through the house: `house=False` in shots with traffic.
+- A thought bubble cut off by the edge once the camera had moved in, or still there behind the closing words: judge its place at the end of the shot.
+- "Bekal" that sounded like "bekas": the recording check now names such words. The cure was "very slow" and a "..." where he breathes.
 - Everybody moving at once: nobody was watched. One movement at a time.
 - A big scene that nobody understood without sound: the picture has to tell it alone.

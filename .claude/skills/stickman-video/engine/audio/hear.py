@@ -1,7 +1,10 @@
 """Compares what a speech recogniser hears with what the script says.
 
 As a program:  hear.py spans.json model i n   checks every n-th line of the finished film, with music and rain around it."""
+import difflib
 import re
+
+SPELLING = {"kawin": "kahwin"}                                            # the recogniser's way to write a word it heard correctly
 
 
 def letters(s):
@@ -17,6 +20,13 @@ def error_rate(want, got):
         for j, y in enumerate(b, 1):
             prev, d[j] = d[j], min(d[j] + 1, d[j - 1] + 1, prev + (x != y))
     return d[-1] / max(1, len(a))
+
+
+def wrong_words(want, got):
+    """Words that were heard differently: ["bekal/bekas"], [] if every single word is right. One letter can change the meaning of a line."""
+    a, b = ([SPELLING.get(w, w) for w in re.findall(r"[a-z0-9]+", s.lower())] for s in (want, got))
+    return ["/".join((" ".join(a[i:j]) or "-", " ".join(b[k:l]) or "-")) for t, i, j, k, l in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes()
+            if t != "equal" and "".join(a[i:j]) != "".join(b[k:l])]
 
 
 def main(spans, model, i, n):
@@ -37,7 +47,8 @@ def main(spans, model, i, n):
         got = " ".join(p.text.strip() for p in s)
         e = error_rate(text, got)
         bad += e > .12
-        print(f"  {'ok   ' if e <= .12 else 'CHECK'} {lid}: {e:4.0%} of the letters misheard | {got}", flush=True)
+        other = wrong_words(text, got)
+        print(f"  {'ok   ' if e <= .12 else 'CHECK'} {lid}: {e:4.0%} of the letters misheard{' (' + ', '.join(other) + ')' if other else ''} | {got}", flush=True)
     sys.exit(1 if bad else 0)
 
 

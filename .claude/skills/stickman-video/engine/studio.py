@@ -15,6 +15,8 @@
   bash studio check <episode>                 inspect the finished file
   bash studio listen <episode>                can every line be understood in the finished film? (speech recogniser)
   bash studio make  <episode>                 audit + mix + render + check
+  bash studio small <episode> [--mb 6.4]      copy of the finished film below that size, for an archive that takes no big files
+  bash studio script <episode> <number>       the page for the archive: story, captions for the upload, every line (HTML)
   bash studio list [topic ...]                every function a story may use, straight from the engine:
                                               acting faces looks sets props voices music sound drawing
   bash studio model <folder>                  reference sheets of the whole cast, moods, movement, props and places
@@ -58,6 +60,7 @@ def new(a):
     if os.path.exists(dst) and os.listdir(dst):
         sys.exit(f"{dst} is not empty")
     shutil.copytree(os.path.join(SKILL, "template"), dst, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__", "work", "output"))
+    os.makedirs(os.path.join(dst, "work"))
     title = " ".join(a.rest) or os.path.basename(dst).replace("_", " ").replace("-", " ").title()
     f = os.path.join(dst, "story.py")
     s = open(f).read().replace("TITLE_HERE", title)
@@ -97,6 +100,8 @@ def sheet(a):
 def frames(a):
     ep = open_episode(a.episode)
     import render
+    if len(a.rest) > 2 or "." in "".join(a.rest[1:]):
+        sys.exit("frames wants one start and a number of frames; for several moments use  studio at <episode> <t> <t> ...")
     t, n = float(a.rest[0]), int(a.rest[1]) if len(a.rest) > 1 else 16
     f = out_file(a, ep, f"frames_{t:.2f}.png")
     render.sheet(f, [(round(t * 30) + i * a.step) / 30 for i in range(n)], cols=8, w=246, caps=False, crop=crop(a) or (0, 330, 1080, 1600))
@@ -222,6 +227,60 @@ def make(a):
     return fine
 
 
+def small(a):
+    """A copy that fits where only small files are accepted; the film itself stays as it is."""
+    ep = open_episode(a.episode)
+    src = video(a, ep)
+    if not os.path.exists(src):
+        sys.exit(f"{src} does not exist yet: render it first")
+    if os.path.getsize(src) <= a.mb * 1e6:
+        print(f"{src} is small enough: {os.path.getsize(src) / 1e6:.1f} MB")
+        return
+    q = ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", src]
+    room = a.mb * 8000 * .94 / float(subprocess.run(q, capture_output=True, text=True).stdout) - 56      # kbit/s for the picture
+    w, dst = 720 if room > 600 else 540, src[:-4] + "-kecil.mp4"
+    for n in "12":
+        end = ["-an", "-f", "null", os.devnull] if n == "1" else ["-c:a", "aac", "-b:a", "56k", "-map_metadata", "-1", "-movflags", "+faststart", dst]
+        if subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", src, "-vf", f"scale={w}:-2:flags=lanczos", "-c:v", "libx264", "-preset", "slow", "-tune", "animation",
+                           "-b:v", f"{room:.0f}k", "-pass", n, "-passlogfile", os.path.join(ep.WORK, "small"), "-pix_fmt", "yuv420p", *end]).returncode:
+            sys.exit("the small copy failed")
+    print(f"{dst}  {os.path.getsize(dst) / 1e6:.1f} MB, {w} px wide")
+
+
+def script(a):
+    """The archive page, laid out the same for every film. HTML: Google Drive turns it into a Google Doc."""
+    ep = open_episode(a.episode)
+    import ast
+    from html import escape as e
+    import timeline
+    from voices import NAMES
+    s, q = ep.story, getattr(ep.story, "ABOUT", None)
+    old = {t.id: n.value for n in ast.parse(open(os.path.join(SKILL, "template", "story.py")).read()).body if isinstance(n, ast.Assign) for t in n.targets}
+    if not q or q["plot"] == ast.literal_eval(old["ABOUT"].keywords[0].value) and [l[3] for l in s.LINES] != [l.elts[3].value for l in old["LINES"].elts]:
+        sys.exit("ABOUT in story.py is missing or still describes the example story")
+    sec, f, who = round(timeline.Timeline().total), video(a, ep), {**NAMES, **q.get("who", {})}
+    long = " ".join(([f"{sec // 60} minit"] if sec >= 60 else []) + ([f"{sec % 60} saat"] if sec % 60 else []))
+    size = f", saiz {os.path.getsize(f) / 1e6:.1f} MB" if os.path.exists(f) else ""
+    rows = "".join(f"<tr><td><b>{e(who.get(w, w.capitalize()))}</b>{' (pencerita)' if n else ''}</td><td>{e(t)}</td></tr>" for _, w, n, t, *_ in s.LINES)
+    h2 = '<h2 style="font-family:Poppins;font-size:14pt">'
+    page = f"""<html><head><meta charset="utf-8"></head><body style="font-family:Nunito;font-size:11pt;color:#2b2a33">
+<h1 style="font-family:Poppins;font-size:22pt">{e(s.TITLE)}</h1>
+<p>Episod {e(' '.join(a.rest) or '-')}. Panjang {long}{size}, nisbah 9:16.</p>
+{h2}Cerita</h2>
+<p>{e(q['plot'])}</p>
+<p><b>Watak:</b> {e(q['people'])}<br><b>Barang cerita:</b> {e(q['thing'])}<br><b>Kad penutup:</b> {e(q['end'])}</p>
+{h2}Cadangan kapsyen Facebook</h2>
+<ol>{''.join(f'<li>{e(c)}</li>' for c in q['captions'])}</ol>
+{h2}Skrip penuh</h2>
+<table border="1" cellpadding="6" style="border-collapse:collapse;border-color:#d9d3c4;width:100%">
+<tr style="background-color:#ffe9a8"><td style="width:26%"><b>Siapa</b></td><td><b>Ayat</b></td></tr>{rows}</table>
+</body></html>"""
+    dst = f[:-4] + "-skrip.html"
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    open(dst, "w").write(page)
+    print(dst)
+
+
 def doctor(a=None):
     import importlib.util as iu
     fine = True
@@ -317,7 +376,7 @@ def same(a):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("do", choices="new plan sheet frames at voice audition take audit mix render check listen make list model same doctor".split())
+    ap.add_argument("do", choices="new plan sheet frames at voice audition take audit mix render check listen make small script list model same doctor".split())
     ap.add_argument("episode", nargs="?", default=".")
     ap.add_argument("rest", nargs="*")
     ap.add_argument("--every", type=float, default=2.0, help="sheet: seconds between pictures")
@@ -326,6 +385,7 @@ def main():
     ap.add_argument("--crop", help="x0,y0,x1,y1 in film pixels")
     ap.add_argument("--out")
     ap.add_argument("--takes", type=int, default=3)
+    ap.add_argument("--mb", type=float, default=6.4, help="small: largest size of the copy")
     ap.add_argument("--jobs", type=int)
     ap.add_argument("--preview", action="store_true")
     ap.add_argument("--ad", action="store_true", help="version for a paid Reels advert: captions higher, inside Meta's safe zone")

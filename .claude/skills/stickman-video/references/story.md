@@ -13,7 +13,7 @@ for a question they want answered, and they comment when they recognise their ow
 
 ## 2. The shape
 
-| part | share | what happens | "Satu Payung" (169 s) | "Mak Masih Tunggu" (47 s, `template/`) |
+| part | share | what happens | "Satu Payung" (169 s) | "Mak Masih Tunggu" (45 s, `template/`) |
 |---|---|---|---|---|
 | Hook | first 3-6 s | the whole contradiction in one breath, told by "aku" | "Aku pernah tolak lelaki kaya demi suami aku yang miskin. Tapi bila suami aku dah kaya, aku pula yang dia tolak." | "Setiap malam, mak telefon aku. Dan setiap malam... aku cakap aku sibuk." |
 | Title | 2-3 s | the promise: object or feeling | SATU PAYUNG | MAK MASIH TUNGGU |
