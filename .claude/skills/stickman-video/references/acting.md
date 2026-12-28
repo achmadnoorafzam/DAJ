@@ -253,5 +253,11 @@ in `INK` (5-6 px; 4 for small details) around simple closed shapes via `shape(c,
 `bg(c, "key", fn)` and moved with `with cam(c, cx, cy, z)`. Look at `ward` in sets.py as a pattern. If a later film could use it too, move
 it into the engine, add it to sheets.py and run `bash studio same` (quality.md).
 
+**Drawn already in an earlier film**: look into the `shots.py` of the other episodes before drawing it again, and copy the function. In
+`episodes/satu_payung_2`: a child ill on the mattress with a cloth on her forehead (`fever`), the father running through the rain with her in his arms
+(`carrying`, `running`), the entrance of the emergency ward (`emergency`), a hospital payment desk by day and by night (`hall`, `desk_front`), a bill as large
+as the screen with a sum that counts up and a stamp (`bill_page`), a table with kuih and a visitor with presents (`kuih_table`, `visit`), two hands and a ring
+(`big_hand`, `ring`, `rings`), an umbrella sewn by hand (`cloth`, `sewing`), a dark stage with one light (`chose_him`).
+
 **A pose that Actor does not know**: `person(c, look, pose(x=, y=, s=, f=, lean=, aF=, aB=, lF=, lB=, ...), face, t, seed)` draws any pose from the same
 bones. Look at frames of it (`studio frames`) before you trust it.

@@ -41,7 +41,7 @@ flashing, no private data. All have to be ok.
 
 - too big: `render --crf 31`; every +1 saves about 8 %. Rain and falling things cost most.
 - frozen picture: a shot without any movement; add a camera `push`, dust, breathing people.
-- limiter or loudness: one very loud sound; lower that `hit`.
+- limiter, loudness or "no clipping": one very loud sound; lower that `hit`, then `studio sound <ep>` puts the new mix into the finished film in a minute.
 
 ## 4. `bash studio listen <ep>`
 
@@ -69,3 +69,9 @@ in one go: spelling, no Indonesian words, every line there. Then hand it over.
 - "Bekal" that sounded like "bekas": the recording check now names such words. The cure was "very slow" and a "..." where he breathes.
 - Everybody moving at once: nobody was watched. One movement at a time.
 - A big scene that nobody understood without sound: the picture has to tell it alone.
+- Footsteps far too loud (the desk counted the same walk once for every picture it looked at): engine repaired; the levels in audio.md now mean what they say.
+- An umbrella that swung from side to side while its holder turned: keep the hand on a fixed point (`Wd`) from before the turn, and set the elbow for the new
+  direction exactly in the middle of the turn: `.turn(t, 1).hands(t + .1595, t + .1605, F=POINT)`; start to walk after the turn (`t + .40`).
+- "Kejarkan dia ke hospital", but they strolled: for running, 200 px/s or more, long steps, lean 12, and let them come into the picture from the side.
+- A picture that changed two seconds too early: "Dia" was found in "demi dia", because capital letters make no difference. A word spoken twice in a line
+  is asked for with `A.w("n15", "Dia", n=2)`; the engine now says so when the number is missing.

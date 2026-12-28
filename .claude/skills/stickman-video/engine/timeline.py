@@ -3,11 +3,13 @@ anchors such as "when does she say 'tolak'" instead of using fixed numbers."""
 import json
 import os
 import re
+import sys
 import numpy as np
 import soundfile as sf
 from episode import NARR, TEXT, WHO, WORK, story
 
 VOICE = os.path.join(WORK, "voice")
+TWICE = set()                                            # words already complained about
 
 
 def norm(s):
@@ -91,13 +93,15 @@ class Line:
             out.append((w, a, max(b, a + .06)))
         self.words = out
 
-    def word(self, word, n=1):
-        for w, a, b in self.words:
-            if norm(w) == norm(word):
-                n -= 1
-                if n == 0:
-                    return a
-        raise KeyError(f"{self.id}: no word {word!r}")
+    def word(self, word, n=None):
+        """Start of a word inside the line; capital letters make no difference. A word spoken twice wants n=1 or n=2."""
+        hits = [a for w, a, b in self.words if norm(w) == norm(word)]
+        if len(hits) < (n or 1):
+            raise KeyError(f"{self.id}: no word {word!r}" + (f" number {n}" if hits else ""))
+        if n is None and len(hits) > 1 and (self.id, norm(word)) not in TWICE:
+            TWICE.add((self.id, norm(word)))
+            print(f"  {self.id}: {word!r} is spoken {len(hits)} times and the first one was taken; say n=1 or n=2", file=sys.stderr)
+        return hits[(n or 1) - 1]
 
 
 class Shot:
@@ -129,7 +133,7 @@ class Timeline:
     def end(self, shot):
         return self.byname[shot].t0 + self.byname[shot].d
 
-    def w(self, lid, word, n=1):
+    def w(self, lid, word, n=None):
         """Moment at which a word of a line is spoken (n-th time it occurs)."""
         return self.at[lid] + self.lines[lid].word(word, n)
 
@@ -155,7 +159,7 @@ class Anchors:
     def __init__(self, tl, shot):
         self.tl, self.shot = tl, shot
 
-    def w(self, lid, word, default=None, n=1):
+    def w(self, lid, word, default=None, n=None):
         return self.tl.at[lid] + self.tl.lines[lid].word(word, n) - self.shot.t0
 
     def s(self, lid):

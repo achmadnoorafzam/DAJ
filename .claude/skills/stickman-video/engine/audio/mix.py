@@ -75,7 +75,7 @@ def treat(w):
     return w
 
 
-def limiter(x, ceil=-1.25, target=-14.0, look=.004):
+def limiter(x, ceil=-1.6, target=-14.0, look=.004):
     """Loudness to target, with a look-ahead limiter that works on the 4x oversampled peak."""
     pk = np.zeros(len(x))
     blk = 20 * SR

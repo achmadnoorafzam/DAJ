@@ -60,7 +60,7 @@ class Board:
             getattr(shots, shot)(c, t, sh.d, self.V[shot])
             c.restore()
             for a in acting.STAGE:
-                key = (a.look, tuple(a._walks))
+                key = (a.look, tuple(tuple(round(v, 2) for v in w[:4]) for w in a._walks))   # when and where, not the plan object: it is new in every picture
                 if key in done or (only and a.look not in only):
                     continue
                 done.add(key)

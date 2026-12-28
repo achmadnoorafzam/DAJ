@@ -15,6 +15,8 @@
   bash studio check <episode>                 inspect the finished file
   bash studio listen <episode>                can every line be understood in the finished film? (speech recogniser)
   bash studio make  <episode>                 audit + mix + render + check
+  bash studio sound <episode>                 new mix into the finished film, pictures copied: 1 minute instead of 7. Only after changes in
+                                              score.py and sound.py; other words, times or pictures need  render
   bash studio small <episode> [--mb 6.4]      copy of the finished film below that size, for an archive that takes no big files
   bash studio script <episode> <number>       the page for the archive: story, captions for the upload, every line (HTML)
   bash studio list [topic ...]                every function a story may use, straight from the engine:
@@ -133,6 +135,9 @@ def voice(a, what="lines"):
         sys.exit("recording failed")
 
 
+AAC = ["-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-map_metadata", "-1", "-movflags", "+faststart"]            # sound and file head of every finished film
+
+
 def audit(a):
     open_episode(a.episode)
     import check as ch
@@ -189,7 +194,7 @@ def render(a):
                                                                   "-bufsize", "5M", "-profile:v", "high", "-level", "4.1", "-g", "90"]
     if subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", os.path.join(seg, "list.txt"), "-i", wav, "-map", "0:v", "-map", "1:a",
                        "-c:v", "libx264", *how, "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
-                       "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-map_metadata", "-1", "-movflags", "+faststart", dst]).returncode:
+                       *AAC, dst]).returncode:
         sys.exit("final encoding failed")
     for p in parts:                                                       # the intermediate parts are large
         os.remove(p)
@@ -225,6 +230,23 @@ def make(a):
     fine &= check(a)
     print("everything passed" if fine else "NOT finished: go through the lines marked LOOK / FAIL above")
     return fine
+
+
+def sound(a):
+    """Mix again and put the new sound into the finished film; the pictures are copied, not drawn again."""
+    ep = open_episode(a.episode)
+    dst, wav = video(a, ep), os.path.join(ep.WORK, "mix.wav")
+    if not os.path.exists(dst):
+        sys.exit(f"{dst} does not exist yet: render it first")
+    mix(a)
+    long = [float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f], capture_output=True, text=True).stdout) for f in (dst, wav)]
+    if abs(long[0] - long[1]) > .06:
+        sys.exit(f"the film lasts {long[0]:.2f} s, the sound {long[1]:.2f} s: words or times have changed, so render it")
+    new = dst[:-4] + "-baru.mp4"
+    if subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", dst, "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "copy", *AAC, new]).returncode:
+        sys.exit("putting the sound in failed; the old film is untouched")
+    os.replace(new, dst)
+    print(f"{dst}  {os.path.getsize(dst) / 1e6:.1f} MB, new sound")
 
 
 def small(a):
@@ -376,7 +398,7 @@ def same(a):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("do", choices="new plan sheet frames at voice audition take audit mix render check listen make small script list model same doctor".split())
+    ap.add_argument("do", choices="new plan sheet frames at voice audition take audit mix sound render check listen make small script list model same doctor".split())
     ap.add_argument("episode", nargs="?", default=".")
     ap.add_argument("rest", nargs="*")
     ap.add_argument("--every", type=float, default=2.0, help="sheet: seconds between pictures")
