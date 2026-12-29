@@ -5,6 +5,9 @@
   kualiti yang sama setiap kali; yang berubah hanya cerita.
 - Sesi baharu tidak ingat perbualan lama. Sebelum buat sambungan, atau cerita dengan watak yang sama, baca buku siri
   `.claude/skills/stickman-video/references/series.md`: siapa setiap watak, apa sudah berlaku, apa yang pemilik suka. Selepas setiap filem, kemas kini buku itu.
+- Sesi baharu bermula dari versi utama repo ini. Filem, buku siri atau skill yang hanya ada di cabang kerja tidak dijumpai oleh sesi seterusnya. Jadi selepas
+  setiap filem siap dan disimpan, minta izin pemilik untuk memasukkannya ke versi utama. Kalau buku siri tidak menyebut filem yang pemilik maksudkan, cari dahulu di
+  cabang lain (`git ls-remote --heads origin`).
 - Suara asal tidak ada dalam repo. Ambil dari fail `stickman-video.skill` dalam folder Drive "Dokumentasi Stickman" > "Skill" (caranya dalam skill, langkah 0).
 - `stickman-video/panduan/buat_panduan.py` membina panduan bergambar untuk pemilik (Google Doc dalam folder Drive "Dokumentasi Stickman").
   Kalau watak, barang, latar atau suara bertambah, bina semula panduan itu supaya sentiasa sama dengan skill.
