@@ -86,11 +86,11 @@ def count():
 def save(who, x, sr, elsewhere):
     """Keep a new sample in the skill, so that every later film finds it; where the skill may not be written to, with the story."""
     bits = approved().get(who, {}).get("bits", 24)
-    if bits == 24 and x.dtype != np.int32:                                # rounded once, the way takes are written, then kept without loss
-        b = io.BytesIO()
+    if x.dtype != np.int32:                                               # the way the approved ones came about: 24 bit first, like every take,
+        b = io.BytesIO()                                                  # and the older ones then rounded to 16. Any other order changes last digits
         sf.write(b, x, sr, format="WAV", subtype="PCM_24")
         b.seek(0)
-        x = sf.read(b, dtype="int32")[0]
+        x = sf.read(b, dtype="int32" if bits == 24 else "float32")[0]
     for f in (file_of(who), os.path.join(elsewhere, who + ".flac")):
         try:
             os.makedirs(os.path.dirname(f), exist_ok=True)

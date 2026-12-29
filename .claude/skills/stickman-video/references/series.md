@@ -44,7 +44,7 @@ torn; he sewed a yellow patch on it by hand. In the rain he held it over them an
    wavers. The sewn umbrella in her hand holds her back: "Budi awak, saya akan balas. Tapi... bukan dengan hati saya."
 2. She pawns her wedding bangle, pays him back, and gives the rest to her husband to start a business. He promises: "Abang takkan lupa semua ni."
 3. He becomes rich, wants the ugly umbrella thrown away, is praised by an elegant woman, takes off his ring. On their wedding anniversary the wife sees him
-   hold an umbrella over her. "Abang dah cuba tahan diri. Tapi... abang tak kuat."
+   hold an umbrella over that woman. "Abang dah cuba tahan diri. Tapi... abang tak kuat."
 4. She stands in the rain. The daughter opens the old umbrella over her: "Ibu... jangan menangis. Biar adik payungkan ibu."
 
 **"Satu Payung 2: Bawah bumbung dia"** (`episodes/bawah_bumbung_dia`, 4:11):

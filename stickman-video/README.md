@@ -15,13 +15,18 @@ Video, rakaman suara dan model tidak disimpan dalam repo ini.
 ## Buat episod baharu
 
 Dalam Claude Code, minta sahaja: *"Buat video stickman: anak yang malu dengan kerja ayahnya."* Skill `stickman-video` dalam
-`.claude/skills/` akan digunakan secara automatik.
+`.claude/skills/` akan digunakan secara automatik. Untuk sambungan, sebut tajuk filemnya: *"Buat sambungan Satu Payung 2: ..."*
+
+Sesi baharu tidak ingat perbualan lama. Ia membaca `CLAUDE.md`, skill, buku siri
+(`.claude/skills/stickman-video/references/series.md`: siapa setiap watak dan apa sudah berlaku) dan fail episod lama di sini.
 
 Kalau mahu buat sendiri:
 
 ```bash
 K=.claude/skills/stickman-video
 bash $K/setup.sh                                        # sekali untuk setiap komputer: 11 GB, tanpa akaun, tanpa kad grafik
+bash $K/studio voices ~/Downloads/stickman-video.skill  # ambil rakaman asal sepuluh suara daripada pakej skill
+bash $K/studio same                                     # bukti bahawa lukisannya masih sama
 bash $K/studio new stickman-video/episodes/nama "Judul" # salin contoh, kemudian tulis semula 4 fail di dalamnya
 bash $K/studio voice stickman-video/episodes/nama       # rakam suara
 bash $K/studio make stickman-video/episodes/nama        # semak setiap bingkai, adun bunyi, render, uji fail
@@ -33,6 +38,7 @@ bash $K/studio make stickman-video/episodes/nama        # semak setiap bingkai, 
 | `shots.py` | apa yang dilihat dalam setiap babak |
 | `score.py` | muzik mana untuk babak mana |
 | `sound.py` | bunyi persekitaran, tapak kaki, kesan bunyi |
+| `takes.json` | ditulis sendiri: rakaman mana yang dipilih untuk setiap ayat, supaya filem boleh dibuat semula sama tepat |
 
 Panduan penuh ada dalam `.claude/skills/stickman-video/references/`, termasuk gambar rujukan semua watak dalam `references/sheets/`.
 Panduan bergambar dalam Bahasa Melayu dibina dengan `python3 stickman-video/panduan/buat_panduan.py`.
