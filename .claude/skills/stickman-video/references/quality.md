@@ -87,3 +87,6 @@ in one go: spelling, no Indonesian words, every line there. Then hand it over.
 - An arm that swung once round the whole body: from behind-below to behind-above the only way leads through the front. Give a target on the same side
   (`B=(-88, 36)`: her hand stays in front of the child she protects).
 - A ring that waited outside the picture was peeping in at the edge for two seconds: park things at least 200 px outside, or draw them only when they are needed.
+- A sequel in a new session that began with questions the last session had answered: who is who, what happened, what the user likes. It is written down now: series.md. Keep it true.
+- The published film could not be made again in another session, because nobody had noted which take was in it: `takes.json` is committed with the story.
+- "The recipe gives the same voice" was true for one kind of processor only. The voice lock compares; the originals are in the package in Drive.

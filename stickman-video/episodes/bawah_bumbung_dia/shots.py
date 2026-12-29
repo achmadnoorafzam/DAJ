@@ -16,115 +16,7 @@ _s.loader.exec_module(before)
 folded, tied, big_hand, ring, kuih_table = before.folded, before.tied, before.big_hand, before.ring, before.kuih_table
 
 KIND = ex(eye=.9, mc=.45, mw=.30, ba=.18, blush=.25)                 # the new man outside: warm, playful
-CHARM = ex(eye=.92, mc=.62, mw=.34, smirk=.35, ba=.05, by=.12, blush=.2)
-FLUSTER = ex(by=.32, ba=.35, mc=.16, mw=.2, blush=1, eye=1.05)
-SHY = ex(happy=.55, by=.2, ba=.3, mc=.4, mw=.24, blush=1, ly=.7)
-MOVED = ex(mc=.35, ba=.65, well=1, eye=.95, blush=.65)
-WORRY = ex(mc=-.32, mw=.22, ba=.75, by=.3, eye=1.05, blush=.3)
-FEAR = ex(eye=1.28, by=.75, ba=.85, mc=-.45, mw=.2, blush=.15, well=.8)
-ANGRY = ex(eye=.86, lid=-.62, ba=-1.0, by=-.15, mc=-.55, mw=.34, blush=0)
-RAGE = ex(eye=1.0, lid=-.70, ba=-1.25, by=-.05, mc=-.75, mw=.38, mo=.30, blush=.3)
-EMPTY = ex(eye=.8, lid=.4, ba=.55, mc=-.28, mw=.22, blush=.1, ly=.35)
-
-
-# ================================================================= the cast of this story
-LOOKS["bos"] = dict(size=1.19, seed=12, hair="slick", top="suit", col="#efe5cf", tie="#dbe8f4", shirt="#dbe8f4", pants="#3a4358", shoe="#7b4a2b", beard="#1d1b20")
-LOOKS["bos_rumah"] = dict(LOOKS["bos"], top="tee", col="#3b3f52", collar="#565b72", pants="#262936", roll=False, shoe="#15151b")
-LOOKS["bos_nikah"] = dict(LOOKS["bos"], hair="short", haircol="#1d1b20", cap="songkok", capcol="#23212b", top="tee", col="#f7edd6", collar="#d9ac45", pants="#f7edd6", roll=False,
-                          shoe="#2b2320")
-LOOKS["pengantin"] = dict(LOOKS["wife"], tudung="#f9cfd3", col="#fbf0da", col2="#fffaf0", dots="#dcb04a", shoe="#d9ac45", crown=True)
-LOOKS["wife_rumah"] = dict(LOOKS["wife"], tudung="#e2a0ab", col="#7d8398", col2="#a3a9bb", dots="#cfd4e0")
-LOOKS["isteri_dia"] = dict(LOOKS["neighbour"], tudung="#5b6fb0", col="#2f3a63", col2="#6a78ab", dots="#c6cfee", seed=31)
-LOOKS["anak_dia"] = dict(LOOKS["boy"], col="#7ec48a", seed=32)
-SB = LOOKS["bos"]["size"]
-
-_head = rig.head
-
-
-def head(c, j, p, L, e, t, bl, talk):
-    """The engine's head, and what only this story needs on it: a trimmed beard with a wave of hair, and a bride's crown."""
-    _head(c, j, p, L, e, t, bl, talk)
-    if not (L.get("beard") or L.get("crown")):
-        return
-    tr = j.turn
-    c.save()
-    c.translate(*j.head)
-    c.rotate(j.ha)
-    c.scale(j.r, j.r)
-    if L.get("beard"):
-        col = L["beard"]
-        mx, my = tr * .39, .47 + p["nod"] * .13
-        op = max(e["mo"], talk)
-        low = max(my + .105 + .07 * max(0, e["mc"]), my + .375 * op + .07)          # stays clear of the open mouth
-        q = skia.Path()
-        q.moveTo(-1.02, -.02)
-        q.cubicTo(-.93, .34, -.74 + tr * .2, .56, mx - .33, my - .02)
-        q.quadTo(mx - .26, my - .17, mx, my - .135)
-        q.quadTo(mx + .26, my - .17, mx + .33, my - .02)
-        q.cubicTo(.74 + tr * .2, .56, .93, .34, 1.02, -.02)
-        q.lineTo(1.2, 1.2)
-        q.lineTo(-1.2, 1.2)
-        q.close()
-        hole = skia.Path()
-        hole.moveTo(mx - .27, my - .055)
-        hole.quadTo(mx, my - .10, mx + .27, my - .055)
-        hole.quadTo(mx + .30, low - .10, mx, low)
-        hole.quadTo(mx - .30, low - .10, mx - .27, my - .055)
-        hole.close()
-        c.save()
-        k = skia.Path()
-        k.addCircle(0, 0, .955)
-        c.clipPath(k, doAntiAlias=True)
-        c.clipPath(hole, skia.ClipOp.kDifference, True)
-        c.drawPath(q, P(col, .93))
-        c.restore()
-        if not L.get("cap"):
-            f = 1 if tr >= 0 else -1
-            q = skia.Path()
-            q.moveTo(-.99 * f, -.06)
-            q.cubicTo(-1.20 * f, -.74, -.78 * f, -1.27, -.14 * f, -1.30)
-            q.cubicTo(.18 * f, -1.60, .98 * f, -1.54, 1.00 * f, -.98)
-            q.cubicTo(1.00 * f, -.72, .86 * f, -.60, .64 * f, -.62)
-            q.cubicTo(.26 * f, -.86, -.22 * f, -.86, -.62 * f, -.60)
-            q.cubicTo(-.84 * f, -.46, -.92 * f, -.26, -.99 * f, -.06)
-            q.close()
-            shape(c, q, col, INK, OUT / R * .8)
-            for a, b, w in (((-.52, -.80), (.30, -1.30), .92), ((-.30, -.92), (.40, -1.38), .82), ((.10, -.92), (.62, -1.22), .86)):
-                c.drawPath(quad((a[0] * f, a[1]), ((a[0] + b[0]) / 2 * f, b[1] - .02), (w * f, -.90)), P("#6b5a52", .75, .035))
-    if L.get("crown"):
-        o = tr * .16
-        q = skia.Path()
-        q.moveTo(-.66 + o, -.93)
-        for i in range(5):
-            x = -.66 + o + i * .33
-            q.lineTo(x + .02, -1.20 - .13 * (i == 2) - .05 * (i in (1, 3)))
-            q.lineTo(x + .165, -1.02 - .10 * (1 - abs(i - 1.5) / 2.5)) if i < 4 else None
-        q.lineTo(.66 + o, -.93)
-        q.quadTo(o, -1.13, -.66 + o, -.93)
-        q.close()
-        shape(c, q, "#ffd25e", INK, .06)
-        for i in range(5):
-            c.drawCircle(-.64 + o + i * .33, -1.20 - .13 * (i == 2) - .05 * (i in (1, 3)), .05, P("#ffffff"))
-    c.restore()
-
-
-rig.head = head
-
-
-def sampin(c, j):
-    """Gold cloth round the groom's hips, over the trousers."""
-    s, n, u = j.s, j.nrm, j.up
-    at = lambda x, y: (j.hip[0] + n[0] * x * s - u[0] * y * s, j.hip[1] + n[1] * x * s - u[1] * y * s)
-    q = poly([at(-27, -20), at(27, -20), at(35, 66), at(-35, 66)])
-    c.drawPath(q, P(shader=lin(at(-30, 0), at(32, 0), ["#b57d22", "#f2c75a", "#b57d22"], [0, .5, 1])))
-    c.save()
-    c.clipPath(q, doAntiAlias=True)
-    for i in range(-3, 4):
-        c.drawLine(*at(i * 13, -24), *at(i * 16, 70), P("#8a5a16", .55, 3))
-    for y in (-2, 20, 42):
-        c.drawLine(*at(-44, y), *at(44, y), P("#fff0b8", .75, 4))
-    c.restore()
-    c.drawPath(q, P(INK, 1, 5.2 * s))
+SB = LOOKS["bos"]["size"]                                            # the new husband and everybody else of this film: engine/rig.py
 
 
 # ================================================================= things
@@ -683,7 +575,6 @@ def paper_ball(c, x, y, r=40, ang=0.0):
     c.restore()
 
 
-LOOKS["girl_nikah"] = dict(LOOKS["girl_school"], col="#ffd9df", col2="#ffeef0", shoe="#d9ac45")
 
 
 def beg(c, x, y, s=1.0):
@@ -733,7 +624,7 @@ def janji(c, t, d, A):
         h.feel(tt - .15, ex(eye=.72, lid=.20, mc=.42, smirk=.8, mw=.30, ba=-.15, by=.08, blush=0), .7)            # one moment too long, his smile is not a smile
         w = Actor("pengantin", 676, f=-1, e=SOFT).hands(-2, -1, F=(40, 58), B=(34, 64)).feel(.35, WARM).body(tk - .25, tk + .3, nod=.45, tilt=-4).hands(tk - .25, tk + .30, F=(66, 96))
         g = Actor("girl_nikah", 578, f=1, y=GY + 24, e=SMILE).hands(-2, -1, F=(26, 58), B=(22, 62)).hold("F", lambda k, x, y: flower(k, x, y, 1.0, 6, "#ffffff")).body(.5, 1.0, nod=-.55).feel(.55, JOY)
-        h.draw(c, t, mid=sampin)
+        h.draw(c, t)
         w.draw(c, t)
         g.draw(c, t)
     petals(c, t + 3, 9, sides=True)
@@ -2027,7 +1918,7 @@ def nikah(c, t, d, A):
             for i in range(5):                                       # she throws petals
                 q = i * .74
                 g.hands(q, q + .34, F=(52, -34)).hands(q + .36, q + .70, F=(26, 58))
-            h.draw(c, t, mid=sampin)
+            h.draw(c, t)
             w.draw(c, t)
             j = g.draw(c, t, hy=-7 * abs(math.sin(t * 6.4)))
             r = random.Random(5)

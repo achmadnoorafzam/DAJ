@@ -6,10 +6,7 @@ from voices import BANK
 
 TITLE = "Satu Payung 2: Bawah bumbung dia"
 LONGEST = 290                                              # asked for: longer than 3 minutes, shorter than 5
-VOICES = {**{k: BANK[k] for k in ("isteri", "anak")},
-          "bos": dict(seed=1, tint="#ffd9d2", hot="#ff6b5e", over=12.5,
-                      design="A Malaysian man in his late forties, very deep husky bass voice, rough and gravelly, calm, charming, confident, slow",
-                      text="Kuih awak sedap. Tapi senyuman awak, lagi manis. Setiap pagi saya datang ke sini, bukan sebab kuih. Saya datang sebab awak.")}
+VOICES = {k: BANK[k] for k in ("isteri", "anak", "bos")}
 
 LINES = [  # id, speaker, narrator?, text, delivery
     ("n01", "isteri", 1, "Aku kahwin lagi... supaya anak aku ada tempat berteduh.", "quiet, confessing, intimate storytelling, slow"),
@@ -177,5 +174,4 @@ ABOUT = dict(
     end="Bumbung besar, belum tentu tempat berteduh. Patut dia bertahan, atau pergi?",
     captions=["Dia kahwin lagi supaya anaknya ada tempat berteduh. Sekarang, setiap kali pintu dibuka, anaknya menyorok. Kalau anda di tempat dia: bertahan, atau pergi?",
               "“Kau mahu apa lagi?” Dia cuma mahu anaknya tak takut bila pintu dibuka. Pada anda, apa yang lebih penting: rumah besar atau rumah yang tenang?",
-              "“Aku rindu kita yang dulu...” Ayat seorang anak yang paling susah dijawab oleh ibunya. Apa kenangan masa susah yang anda paling rindu?"],
-    who={"bos": "Suami baru"})
+              "“Aku rindu kita yang dulu...” Ayat seorang anak yang paling susah dijawab oleh ibunya. Apa kenangan masa susah yang anda paling rindu?"])

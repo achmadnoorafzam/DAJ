@@ -6,11 +6,15 @@ spoken at the character's own height (a sad line may go up or down a little, not
 is it clean. The best one is trimmed and copied to work/voice; its word times drive captions, lips,
 music and camera. A line is recorded again only when its words or delivery changed, so running it twice costs nothing.
 
+Which take was chosen for which line is written into takes.json next to story.py. It is committed with the story, so another
+computer makes the same recordings again instead of choosing anew.
+
 story.TAKES can steer one line:  "s02": dict(style="flat, tired", say="Abang dah makan. Awak makanlah dulu.", seed=501)
   say    speak this longer text and keep only the beginning that matches the line (lines of 1-3 words sound bad on their own)
   seed   use exactly this take; seeds=(5, 9) tries these;  cut = seconds, if the automatic cut after `say` is not right"""
 import argparse
 import contextlib
+import hashlib
 import io
 import json
 import os
@@ -21,12 +25,15 @@ import numpy as np
 import soundfile as sf
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from episode import ENGINE, LINES, WORK, story                             # noqa: E402
+import samples                                                            # noqa: E402
+from episode import DIR, LINES, WORK, story                               # noqa: E402
 from hear import error_rate, letters, wrong_words                         # noqa: E402
+from voices import BANK                                                   # noqa: E402
 
-SAMPLES = os.path.join(ENGINE, "voice_samples")
+SAMPLES = samples.FOLDER
 RAW = os.path.join(WORK, "tts")
 VOICE = os.path.join(WORK, "voice")
+KEPT = os.path.join(DIR, "takes.json")
 
 
 def pitch(x, sr):
@@ -47,10 +54,41 @@ def pitch(x, sr):
     return float(np.median(out)) if out else 0.0
 
 
+def permanent(who):
+    """Does this story use the permanent voice of that name, or did it invent its own?"""
+    return who in BANK and all(story.VOICES[who][k] == BANK[who][k] for k in ("seed", "design", "text"))
+
+
 def sample_file(who):
     """The reference recording of a character: from the skill, or recorded for this story."""
-    a = os.path.join(SAMPLES, who + ".flac")
-    return a if os.path.exists(a) else os.path.join(RAW, "samples", who + ".wav")
+    own = os.path.join(RAW, "samples", who)
+    if not permanent(who):
+        return own + ".wav"
+    return next((f for f in (samples.file_of(who), own + ".flac") if os.path.exists(f)), samples.file_of(who))
+
+
+def sample(st, who):
+    """Make a missing reference from its recipe, and make sure that a permanent voice is the person the owner approved."""
+    v, f = story.VOICES[who], sample_file(who)
+    if not os.path.exists(f) and permanent(who) and samples.installed(who):
+        f = sample_file(who)
+    new = not os.path.exists(f)
+    if new:
+        x = st.speak(v["text"], v["design"], v["seed"])
+        if permanent(who):
+            f = samples.save(who, x, st.sr, os.path.join(RAW, "samples"))
+        else:
+            os.makedirs(os.path.dirname(f), exist_ok=True)
+            sf.write(f, x, st.sr, subtype="PCM_24")
+        print(f"sample of {who} recorded", flush=True)
+    if permanent(who):
+        ok, why = samples.verdict(who, f, st.print_of)
+        print(f"voice {who}: {why}", flush=True)
+        if not ok:
+            if new:
+                os.remove(f)
+            raise SystemExit("Nothing was recorded, so that no stranger speaks in the film. " + ("This computer reads the recipe differently." if new else f"Look at {f}.") +
+                             "\nTake the original recordings (references/audio.md, section 1):  bash studio voices <stickman-video.skill>")
 
 
 class Studio:
@@ -160,6 +198,27 @@ def choose(lid, seed):
     sf.write(os.path.join(VOICE, lid + ".wav"), y, sr, subtype="PCM_24")
     m["cut"] = a / sr
     json.dump(m, open(os.path.join(VOICE, lid + ".json"), "w"), ensure_ascii=False)
+    keep(lid, seed, m)
+
+
+def words_id(text, style, say):
+    """A take belongs to exactly these words, spoken like this."""
+    return hashlib.sha1("\n".join((text, style, say or "")).encode()).hexdigest()[:12]
+
+
+def kept():
+    """{line: {seed, of, score}}: the takes that are in the film."""
+    try:
+        return json.load(open(KEPT))
+    except (OSError, ValueError):
+        return {}
+
+
+def keep(lid, seed, m):
+    q = {k: v for k, v in kept().items() if k in {x[0] for x in LINES}}
+    q[lid] = dict(seed=int(seed), of=words_id(m["text"], m["style"], m.get("say")), score=round(judge(m), 3))
+    with open(KEPT, "w") as f:
+        f.write("{\n" + ",\n".join(f"{json.dumps(k)}: {json.dumps(q[k])}" for k in (x[0] for x in LINES) if k in q) + "\n}\n")
 
 
 def fresh(lid, text, style, say):
@@ -196,7 +255,7 @@ def main():
         return
     st = Studio(a.voice_model, a.asr_model, a.threads)
     if a.what == "audition":                                              # a new character: several inventions of the same description
-        known = {f[:-5]: st.print_of(os.path.join(SAMPLES, f)) for f in sorted(os.listdir(SAMPLES)) if f.endswith(".flac")} if os.path.isdir(SAMPLES) else {}
+        known = {k: q["print"] for k, q in samples.approved().items()}
         for who in a.names:
             who, _, q = who.partition("=")
             v = story.VOICES[who]
@@ -214,26 +273,26 @@ def main():
                 print(f"{who} seed {seed}: {len(x) / st.sr:.1f} s, {pitch(x, st.sr):.0f} Hz, {len(v['text'].split()) / talk:.1f} words/s, wrong letters {error_rate(v['text'], heard):.0%}, "
                       f"closest voice {near[1]} {near[0]:.2f}, peak {np.abs(x).max():.2f} ({time.time() - t:.0f} s) | {heard}", flush=True)
         return
-    for who in dict.fromkeys(q[2] for q in todo):                          # characters without a sample: record it from the recipe
-        if not os.path.exists(sample_file(who)):
-            v = story.VOICES[who]
-            f = os.path.join(RAW, "samples", who + ".wav")
-            os.makedirs(os.path.dirname(f), exist_ok=True)
-            sf.write(f, st.speak(v["text"], v["design"], v["seed"]), st.sr, subtype="PCM_24")
-            print(f"sample of {who} recorded", flush=True)
+    for who in dict.fromkeys(q[2] for q in todo):
+        sample(st, who)
     cast = [k for k in story.VOICES if os.path.exists(sample_file(k))]
     for i, a1 in enumerate(cast):
         for b1 in cast[i + 1:]:
             q = st.likeness(sample_file(a1), b1)
             if q > .75:
                 print(f"note: {a1} and {b1} sound alike ({q:.2f}); people may mix them up when they talk to each other", flush=True)
-    bad = []
+    bad, before = [], kept()
     for i, lid, who, text, style, r in todo:
         if len(text.split()) < 4 and not r.get("say"):
             print(f"{lid}: only {len(text.split())} words. If it sounds rushed or odd, give TAKES['{lid}'] a longer say=...", flush=True)
         done = os.path.join(RAW, lid)
         used = {int(f[:-5]) for f in os.listdir(done) if f.endswith(".json")} if os.path.isdir(done) and lid in a.names else set()
         seeds = [r["seed"]] if "seed" in r else list(r.get("seeds", ())) or [s for s in range(100 + i, 100 + i + 50 * (a.takes + len(used)), 50) if s not in used][:a.takes]
+        was = before.get(lid, {}) if "seed" not in r and "seeds" not in r and lid not in a.names else {}
+        if was.get("of") == words_id(text, style, r.get("say")):          # recorded before, on another computer: the same take first
+            seeds = [was["seed"]] + [s for s in seeds if s != was["seed"]]
+        else:
+            was = {}
         best = None
         for seed in seeds:
             t = time.time()
@@ -242,7 +301,7 @@ def main():
             print(f"{lid} take {seed}: {m['dur']:5.2f} s  {'heard ' + ', '.join(m['wrong']) if m['wrong'] else 'words ok'}  like {m['like']:.2f}  {m['rate']:.1f} words/s  {m['hz']} Hz ({m['shift']:+.0f})  score {q:.2f}  ({time.time() - t:.0f} s)  {m['hyp']}", flush=True)
             if best is None or q < best[0]:
                 best = (q, seed, m)
-            if q < .10:                                                   # good enough, do not waste time on more takes
+            if q < .10 or was and seed == was["seed"] and q < was["score"] + .02:      # good enough, or the very take that is in the film
                 break
         choose(lid, best[1])
         if best[0] > .45 or best[2]["wrong"]:

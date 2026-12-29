@@ -24,6 +24,10 @@
   bash studio model <folder>                  reference sheets of the whole cast, moods, movement, props and places
   bash studio same                            design lock: is every stickman still drawn exactly like the approved sheets?
                                               (after an addition you wanted: same --accept)
+  bash studio voices [package]                voice lock: are the reference recordings here the approved people? With a package of
+                                              this skill (stickman-video.skill): take the original recordings from it first
+                                              (a new permanent voice: voices <episode it was made for> --accept)
+  bash studio package <folder>                this skill as one file, stickman-video.skill, with the original voices: for the owner's archive
   bash studio doctor                          is everything installed?"""
 import argparse
 import json
@@ -324,9 +328,12 @@ def doctor(a=None):
     say("voice tools", os.path.exists(VOICE_PY), "bash setup.sh voice")
     say("voice model (VoxCPM2)", os.path.exists(os.path.join(MODELS, "voxcpm2", ".ok")), "bash setup.sh voice")
     say("speech recogniser (Whisper)", os.path.exists(os.path.join(MODELS, "whisper", ".ok")), "bash setup.sh voice")
-    s = os.path.join(ENGINE, "voice_samples")
-    n = len([f for f in os.listdir(s) if f.endswith(".flac")]) if os.path.isdir(s) else 0
-    print(f"  {'ok     ' if n else 'note   '} voice samples: {n}" + ("" if n else "   (they will be recorded again from the recipes in voices.py)"))
+    if iu.find_spec("soundfile"):
+        sys.path[:0] = [ENGINE, os.path.join(ENGINE, "audio")]
+        import samples
+        n, top = samples.count()
+        print(f"  {'ok     ' if n == top else 'note   '} approved voice recordings: {n} of {top}" +
+              ("" if n == top else "   (normal in a fresh copy; get the originals: references/audio.md, section 1)"))
     return fine
 
 
@@ -401,9 +408,33 @@ def same(a):
     return False
 
 
+def voices(a):
+    if not os.path.exists(VOICE_PY):
+        sys.exit("the voice tools are not installed: bash setup.sh voice")
+    src = ["--from", os.path.abspath(a.episode)] if a.episode != "." else []
+    return not subprocess.run([VOICE_PY, "-W", "ignore", os.path.join(ENGINE, "audio", "samples.py"), *src, *(["--accept"] if a.accept else [])]).returncode
+
+
+def package(a):
+    """One file with the whole skill. Later sessions take the original voices from it, so it is not made without them."""
+    import zipfile
+    sys.path[:0] = [ENGINE, os.path.join(ENGINE, "audio")]
+    import samples
+    n, top = samples.count()
+    if n < top:
+        sys.exit(f"only {n} of {top} approved voice recordings are here; get the originals first (references/audio.md, section 1)")
+    dst = os.path.join(os.path.abspath(a.episode), "stickman-video.skill")
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    files = sorted(os.path.join(d, f) for d, _, fs in os.walk(SKILL) if "__pycache__" not in d for f in fs if not f.startswith(".") and not f.endswith(".pyc"))
+    with zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in files:
+            z.write(f, os.path.join("stickman-video", os.path.relpath(f, SKILL)))
+    print(f"{dst}  {os.path.getsize(dst) / 1e6:.1f} MB, {len(files)} files, {n} voices")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("do", choices="new plan sheet frames at voice audition take audit mix sound render check listen make small script list model same doctor".split())
+    ap.add_argument("do", choices="new plan sheet frames at voice audition take audit mix sound render check listen make small script list model same voices package doctor".split())
     ap.add_argument("episode", nargs="?", default=".")
     ap.add_argument("rest", nargs="*")
     ap.add_argument("--every", type=float, default=2.0, help="sheet: seconds between pictures")
@@ -416,7 +447,7 @@ def main():
     ap.add_argument("--jobs", type=int)
     ap.add_argument("--preview", action="store_true")
     ap.add_argument("--ad", action="store_true", help="version for a paid Reels advert: captions higher, inside Meta's safe zone")
-    ap.add_argument("--accept", action="store_true", help="same: the sheets as they are drawn now become the approved ones")
+    ap.add_argument("--accept", action="store_true", help="same: the sheets as they are drawn now become the approved ones; voices: keep a new permanent voice")
     ap.add_argument("--crf", type=float, default=29.5, help="higher = smaller file")
     a = ap.parse_args()
     if a.ad:

@@ -36,11 +36,14 @@ draw_ready() { [ -f "$ROOT/render/.ok" ]; }
 voice_ready() { [ -f "$ROOT/voice/.ok" ] && [ -f "$ROOT/models/voxcpm2/.ok" ] && [ -f "$ROOT/models/whisper/.ok" ]; }
 
 # ---------------------------------------------------------------- can this machine reach the sites, is there room
+reach() { curl -sS -I -m 25 -o /dev/null "https://$1/" 2>/dev/null; }
 HOSTS=""
 if wants draw && ! draw_ready; then HOSTS="pypi.org files.pythonhosted.org"; fi
-if wants voice && ! voice_ready; then HOSTS="pypi.org files.pythonhosted.org download.pytorch.org huggingface.co us.aws.cdn.hf.co"; fi
+if wants voice && ! voice_ready; then HOSTS="pypi.org files.pythonhosted.org huggingface.co us.aws.cdn.hf.co"; fi
 BLOCKED=""
-for h in $HOSTS; do curl -sS -I -m 25 -o /dev/null "https://$h/" 2>/dev/null || BLOCKED="$BLOCKED $h"; done
+for h in $HOSTS; do reach "$h" || BLOCKED="$BLOCKED $h"; done
+TORCH=small
+if wants voice && [ ! -f "$ROOT/voice/.ok" ] && ! reach download.pytorch.org; then TORCH=pypi; fi
 if [ -n "$BLOCKED" ]; then
   cat >&2 <<MSG
 This session may not reach:$BLOCKED
@@ -51,7 +54,8 @@ MSG
 fi
 if wants voice && ! voice_ready; then
   free_gb=$(( $(df -Pk "$ROOT" | awk 'NR==2{print $4}') / 1048576 ))
-  [ "$free_gb" -ge 11 ] || { echo "The voice tools need 11 GB of free disk space, there are $free_gb GB in $ROOT." >&2; exit 4; }
+  need=11; [ "$TORCH" = small ] || need=15
+  [ "$free_gb" -ge "$need" ] || { echo "The voice tools need $need GB of free disk space, there are $free_gb GB in $ROOT." >&2; exit 4; }
   if [ -r /proc/meminfo ] && [ "$(awk '/MemTotal/{print int($2/1048576)}' /proc/meminfo)" -lt 13 ]; then
     echo "note: recording voices takes 12 GB of memory; this machine has less, expect it to be stopped or very slow."
   fi
@@ -96,8 +100,13 @@ if wants voice; then
     echo "voice tools (2.5 GB) ..."
     (
       env_for voice
-      # the CPU build of torch first: otherwise 4 GB of graphics-card libraries come along
-      uv pip install -q --python "$ROOT/voice/bin/python" --index-url https://download.pytorch.org/whl/cpu "torch==2.11.0+cpu" "torchaudio==2.11.0+cpu"
+      # the CPU build of torch first: otherwise 3.5 GB of graphics-card libraries come along
+      if [ "$TORCH" = small ]; then
+        uv pip install -q --python "$ROOT/voice/bin/python" --index-url https://download.pytorch.org/whl/cpu "torch==2.11.0+cpu" "torchaudio==2.11.0+cpu"
+      else
+        echo "download.pytorch.org is not allowed here: the same version comes from PyPI (3.5 GB more, same voices)"
+        uv pip install -q --python "$ROOT/voice/bin/python" --no-deps -r "$ENGINE/requirements-voice-pypi.txt"
+      fi
       uv pip install -q --python "$ROOT/voice/bin/python" --no-deps -r "$ENGINE/requirements-voice.txt"
       touch "$ROOT/voice/.ok"
     ) & PIDS="$PIDS $!"

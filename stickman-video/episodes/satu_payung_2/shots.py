@@ -6,10 +6,6 @@
 from acting import *
 
 KIND = ex(eye=.85, mc=.32, mw=.28, ba=.22, blush=.15)                 # the rich man: warm and sincere, never sly
-FLUSTER = ex(by=.32, ba=.35, mc=.16, mw=.2, blush=1, eye=1.05)        # flattered, does not know where to look
-SHY = ex(happy=.55, by=.2, ba=.3, mc=.4, mw=.24, blush=1, ly=.7)
-MOVED = ex(mc=.35, ba=.65, well=1, eye=.95, blush=.65)                # close to tears, but good ones
-WORRY = ex(mc=-.32, mw=.22, ba=.75, by=.3, eye=1.05, blush=.3)
 
 
 # ================================================================= things and poses of this story
@@ -610,9 +606,6 @@ def cost(c, t, d, A):
 
 
 # ================================================================= 7. quietly, somebody pays
-LOOKS["nurse"] = dict(LOOKS["neighbour"], tudung="#f6fafc", col="#5f9fc8", col2="#a9d2ea", dots=None, shoe="#e8eef2", seed=27)
-
-
 def hall(c, cx, cy, z, night):
     """Payment hall of the hospital: bench on the left, counter with its window on the right."""
     def f(k):

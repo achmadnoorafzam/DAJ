@@ -14,6 +14,7 @@ The approved pictures are `sheets/*.webp`; look at them before the first film of
 | `6-barang.webp` | things |
 | `7-latar.webp` | places |
 | `8-bingkai.webp` | frame plan, caption colours, camera |
+| `9-watak-siri.webp` | who is who in the series "Satu Payung", with voices, and nine more faces |
 
 ## Locked
 
@@ -44,10 +45,12 @@ but as a copy with its own name, and say that it leaves the "Satu Payung" look, 
 
 ## The design lock
 
-`bash studio same` draws all eight sheets again and compares them with the approved ones (5 seconds). A head one pixel larger is found.
+`bash studio same` draws all nine sheets again and compares them with the approved ones (5 seconds). A head one pixel larger is found.
 Run it after any change in `engine/`, and once before the first film on a new machine.
 
 - "the design is unchanged": go on.
 - CHANGED, and you did not mean to: undo it. The picture it saves shows the changed places in red.
 - CHANGED only because something was added that should stay (a new thing on sheet 6): look at the new sheet, make sure that nothing else is
   red, then `bash studio same --accept`.
+
+The voices have the same kind of lock: `bash studio voices` (audio.md, 1).

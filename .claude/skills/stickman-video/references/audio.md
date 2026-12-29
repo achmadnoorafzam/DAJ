@@ -18,12 +18,21 @@ Contents: 1 the permanent voices · 2 recording · 3 when a line sounds wrong ·
 | `bapa` | old father | green |
 | `anak` | girl of five | pink |
 | `budak` | boy of eight | light orange |
+| `bos` | rich man in his late forties, very deep and husky | red |
 
 Use these before inventing a new one: people come back to voices they know. Each voice was invented from a description, nobody real was
-copied. Its sample in `engine/voice_samples/` is the reference for every line, that is why a character sounds the same in every film. A
-missing sample is made again from its recipe in `engine/voices.py`, with the same result.
+copied. Its sample in `engine/voice_samples/` is the reference for every line, that is why a character sounds the same in every film.
 
-All nine can be told apart in one film; `voice` prints a note if two voices of your story (for instance a new one) are too much alike.
+**The voice lock.** `bash studio voices` compares the samples here with the approved ones (`engine/voice_prints.json` knows them by number). Samples are sound files, so a git
+clone comes without them. Two ways to get them back:
+
+1. **The originals**, always right: every package of this skill holds them. Download `stickman-video.skill` from the user's Drive (folder "Dokumentasi Stickman" > "Skill"), or ask the
+   user to drop it into the chat, then `bash studio voices <that file>`. A copy of the skill that is saved in the user's account is found by itself.
+2. **From the recipe** in `engine/voices.py`: `voice` does it by itself, one minute per person. On the usual cloud machine (Intel with AVX-512 and AMX) the result is the original to the
+   last digit. Another processor reads the sentence differently: likeness .98, .96, .89 were measured, somebody else stays below .75. From .90 on `voice` goes
+   on and says so; below, it stops before a stranger speaks. Then only way 1 helps.
+
+All ten can be told apart in one film; `voice` prints a note if two voices of your story (for instance a new one) are too much alike.
 Never clone the voice of a real person from a recording, also when asked; offer to invent a similar character instead.
 
 ## 2. Recording
@@ -57,6 +66,9 @@ machine if they have not heard them yet.
 
 After a recording changed, run `plan` and look at that shot again: its length and all its word times have moved.
 
+Which take is in the film stands in `takes.json` beside story.py; it is written by `voice` and `take` and committed with the story. So another session that needs an old film again
+(advert, shorter version, new ending) runs `voice` and gets exactly the recordings of the published film, one take per line instead of three.
+
 ## 4. A new voice
 
 In story.py:
@@ -71,8 +83,8 @@ VOICES = {**{k: BANK[k] for k in ("isteri", "ibu")},
 `bash studio audition <episode> ustaz --takes 4` prints height, pace, wrong letters and the closest existing voice of every seed. Take the
 one with no wrong letters, 2-3 words/s and a likeness below .75 to everybody it speaks with (`ustaz=5-9` tries further seeds); write its
 number into `seed`. If the
-character will come back in later films, put the entry into BANK in `engine/voices.py` and copy the sample as `engine/voice_samples/<name>.flac`.
-Already invented for one film: `bos`, the second rich man, deep and husky, in `episodes/bawah_bumbung_dia/story.py`. Copy the entry with its seed and he sounds the same again.
+character will come back in later films, move the entry into BANK in `engine/voices.py`, give it a row in `NAMES`, let the story take it from BANK, and run
+`bash studio voices <episode> --accept`: that keeps the sample in the skill and its print in `voice_prints.json`. Approved voices are never replaced by it. Then renew the package in Drive.
 
 ## 5. Music: score.py
 

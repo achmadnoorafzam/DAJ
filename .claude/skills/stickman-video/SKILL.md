@@ -1,6 +1,6 @@
 ---
 name: stickman-video
-description: Makes complete vertical stickman story videos (9:16, normally under 3 minutes and longer when asked, small file for Facebook, Reels and TikTok) with Malay voices, captions, music and sound effects, always with the same stickman design, the same natural movement and the same quality checks as the film "Satu Payung"; only the story changes. Use this skill whenever the user asks for a stickman video, "video stickman", "orang lidi", "kartun stickman", a new episode or a sequel, a touching or viral story video (kisah sedih, kisah keluarga, suami isteri, mak ayah, pengajaran) in the same style as before, a short animated advert with stickman characters, or any change to such a video (another ending, voice, caption, shorter version, ad version), even if they only give a story idea and never mention the skill.
+description: Makes complete vertical stickman story videos (9:16, normally under 3 minutes and longer when asked, small file for Facebook, Reels and TikTok) with Malay voices, captions, music and sound effects, always with the same stickman design, the same natural movement and the same quality checks as the film "Satu Payung"; only the story changes. Use this skill whenever the user asks for a stickman video, "video stickman", "orang lidi", "kartun stickman", a new episode, a sequel ("sambungan"), another story with the same characters ("watak yang sama"), a touching or viral story video (kisah sedih, kisah keluarga, suami isteri, mak ayah, pengajaran) in the same style as before, a short animated advert with stickman characters, or any change to such a video (another ending, voice, caption, shorter version, ad version), even if they only give a story idea and never mention the skill.
 ---
 
 # Stickman story films
@@ -14,7 +14,7 @@ drawing people again.
 |---|---|
 | cast, skeleton, faces, line style (`references/sheets/*.webp`) | the story and its object |
 | how they walk, turn, sit, hold, hug | which places, what happens, in which order |
-| nine voices and their caption colours | who speaks and what they say |
+| ten voices and their caption colours | who speaks and what they say |
 | instruments, motif, loudness | which mood plays where |
 | audit, file check, listening check | - |
 
@@ -25,6 +25,7 @@ user's project, `stickman-video/episodes/<name>/`, never inside the skill.
 
 | read | when |
 |---|---|
+| `references/series.md` | first of all: who everybody is, what has happened in the films so far, what the owner of this series likes |
 | `references/story.md` | always, before writing: what makes people stay, comment and remember |
 | `references/episode.md` | always: the four files, times from spoken words, commands |
 | `references/acting.md` | always, before drawing: Actor, hands, movement rules, scenes to copy |
@@ -34,8 +35,12 @@ user's project, `stickman-video/episodes/<name>/`, never inside the skill.
 | `references/design.md` | before changing anything in `engine/`, or when the user wants another look |
 | `references/setup.md` | when something is not installed or blocked |
 
-Look at `references/sheets/1-watak.webp`, `5-posisi.webp`, `6-barang.webp` and `7-latar.webp` once per session: it is quicker than reading code, and
-you will use what is there.
+Look at `references/sheets/1-watak.webp`, `9-watak-siri.webp`, `5-posisi.webp`, `6-barang.webp` and `7-latar.webp` once per session: it is quicker than
+reading code, and you will use what is there.
+
+You do not remember earlier sessions, and the user will talk as if you did. What they liked is not lost: people, faces and movement are in `engine/`, their stories
+in `references/series.md`, their films in `stickman-video/episodes/`. Three locks tell you that you hold the same things in your hands: `studio same` (drawing),
+`studio voices` (voices), `studio audit` (movement).
 
 ## The way to a film
 
@@ -45,8 +50,13 @@ in the language they use (so far Malay), in short plain sentences, without techn
 **0. Ready?** `bash $S/studio doctor`. If something is missing: `bash $S/setup.sh draw`, and `bash $S/setup.sh voice` in the background while you write.
 Then `bash $S/studio same`: the stickman is still the approved one.
 
-**1. Story.** `bash $S/studio new stickman-video/episodes/<name> "Judul"`, then write `story.py`: the four rows that sell it, one object, lines, shot
-list. If the user described events or an ending, keep to them exactly. `studio plan` shows the length; the default is 60-170 seconds, always
+The voices: `doctor` counts the approved recordings, and in a fresh copy of the project there are none, because sound files are not committed. Fetch the originals, it
+takes a minute: find `stickman-video.skill` with the Google Drive tools (folder "Dokumentasi Stickman" > "Skill"; not the ones marked "versi lama"), download it, and give the file
+that arrives to `bash $S/studio voices <file>`. Without Drive go on: `voice` speaks them again from their recipes and stops if it turns out to be another person (audio.md, 1).
+
+**1. Story.** A sequel, or people the user knows already: `references/series.md` says where the story stands and what is open. `bash $S/studio new
+stickman-video/episodes/<name> "Judul"`, then write `story.py`: the four rows that sell it, one object, lines, shot list. If the user described events or an ending, keep
+to them exactly. `studio plan` shows the length; the default is 60-170 seconds, always
 under 175 unless they ask for a longer film (`LONGEST` in story.py).
 
 **2. Voices**, in the background, as soon as the words are final: `studio voice <ep> > <ep>/work/voice.log 2>&1`. It takes the longest, and
@@ -70,12 +80,17 @@ pictures, but voices and music were only judged by machine. Remind them to switc
 Meta wants realistic AI audio to be marked, also in a cartoon. Offer the advert version (`--ad`) if they want to pay for reach: Meta asks to keep the
 lower 35 % of a Reels advert free of text, so the captions move up.
 
-**8. Keep it.** Commit the four files of the episode if the project is a git repository and the user wants changes committed; never recordings or
-videos (`work/`, `output/`). If Google Drive tools are available and the user has a folder called "Dokumentasi Stickman", make a folder for this film in
-its `Episod` folder, numbered like the others ("03 Judul"), with the video ("Judul.mp4") and the page that `studio script <ep> 03` writes, uploaded as
-text/html so that it becomes a Google Doc ("Skrip Judul"). So their archive stays complete and every film looks the same in it. Leave the sharing as it is.
-The Drive connection takes files up to about 7 MB: of a larger film upload the copy that `studio small <ep>` makes ("Judul (salinan kecil).mp4"), and ask
-them to drag the full MP4 into the same folder.
+**8. Keep it.** Write into `references/series.md` what the next session has to know (its section 7: new people, what happened, what is open, what the user said about the film).
+Commit that, the four files of the episode and its `takes.json` if the project is a git repository and the user wants changes committed; never recordings or videos
+(`work/`, `output/`).
+
+If Google Drive tools are available and the user has a folder called "Dokumentasi Stickman", make a folder for this film in its `Episod` folder, numbered like the others
+("03 Judul"), with the video ("Judul.mp4") and the page that `studio script <ep> 03` writes, uploaded as text/html so that it becomes a Google Doc ("Skrip Judul"). So their
+archive stays complete and every film looks the same in it. Leave the sharing as it is. The Drive connection takes files up to about 7 MB: of a larger film upload the copy
+that `studio small <ep>` makes ("Judul (salinan kecil).mp4"), and ask them to drag the full MP4 into the same folder.
+
+If the skill itself has changed (a new person, voice or thing, the series book), the package in the `Skill` folder has to follow, because later sessions take the
+original voices from it: `bash $S/studio package <folder>`, rename the old file "stickman-video (versi lama, 29 Dis).skill", upload the new one as "stickman-video.skill".
 
 ## Why nothing looks broken, and how to keep it so
 

@@ -6,6 +6,7 @@
   shots.py     one function per shot               <- see acting.md
   score.py     which mood of music plays where     <- see audio.md
   sound.py     everything else that is heard       <- see audio.md
+  takes.json   which recording is in the film      (written by `voice` and `take`; commit it)
   work/        recordings, mix, contact sheets     (made by the commands; never commit)
   output/      the finished MP4                    (never commit)
 ```
@@ -70,6 +71,7 @@ Run them with `bash <skill>/studio ...`; `bash studio --help` lists them all.
 | all of it | `make <ep>` = audit + mix + render + check | 2.5 minutes per minute of film |
 | paid advert | add `--ad` to audit, render, check, listen → `<name>-iklan.mp4` | |
 | the page for the archive | `script <ep> 03` → `<name>-skrip.html`: story, captions for the upload, every line | 1 s |
+| are these the approved people? | `same` (drawing), `voices` (voices; `voices <package>` fetches the originals first) | 5 s, 3 s |
 | a copy below 6.4 MB | `small <ep>` → `<name>-kecil.mp4`, for an archive or chat that refuses big files | 10-40 s |
 
 A single slow command may run longer than a tool call allows: start `voice` and `render` in the background with their output in a

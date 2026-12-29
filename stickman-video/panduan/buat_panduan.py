@@ -226,20 +226,39 @@ bullets("“Buat video stickman: anak yang malu dengan kerja ayahnya.”",
         "“Buat video stickman 60 saat, dan buat versi iklan sekali.”")
 p("Kalau anda ceritakan jalan cerita atau penamat, itu yang diikut. Kalau tidak, ini yang dipakai:", keep=True)
 table(["Perkara", "Kalau tidak disebut", "Contoh permintaan lain"],
-      [["Panjang", "1 hingga 3 minit, ikut keperluan cerita", "“buat 45 saat”"],
+      [["Panjang", "1 hingga 3 minit, ikut keperluan cerita", "“buat 45 saat”, “boleh sampai 5 minit”"],
        ["Bentuk", "Menegak 9:16, 1080 x 1920", "-"],
-       ["Saiz fail", "Kecil, sekitar 6 hingga 11 MB seminit", "“kecilkan lagi”"],
+       ["Saiz fail", "Kecil, sekitar 6 hingga 12 MB seminit", "“kecilkan lagi”"],
        ["Bahasa", "Bahasa Melayu harian, sari kata dalam video", "“guna loghat Utara”"],
        ["Gaya cerita", "Menyentuh perasaan, bermaruah, berakhir dengan soalan untuk komen", "“buat lawak”, “ending gembira”"],
        ["Versi iklan", "Tidak dibuat", "“buat versi iklan sekali”"]],
       [3.0, 7.6, 6.4])
+
+H1("Supaya sesi baharu sama dengan yang lama")
+p("Claude tidak ingat perbualan dalam sesi lain. Yang membuat setiap video konsisten ialah apa yang disimpan dalam projek **DAJ**. Setiap sesi baharu membacanya sendiri:", keep=True)
+table(["Yang dibaca", "Isinya"],
+      [["Nota projek", "Permintaan video stickman mesti guna skill ini, dan balasan dalam Bahasa Melayu"],
+       ["Skill stickman-video", "Watak, gerakan, suara, muzik, sari kata, dan cara kerja langkah demi langkah"],
+       ["Buku siri", "Siapa setiap watak, apa sudah berlaku dalam setiap filem, barang penting, dan apa yang anda suka"],
+       ["Fail filem lama", "Babak, latar dan pilihan rakaman suara, supaya sambungan memakai yang sama"]],
+      [4.6, 12.4])
+p("Sebelum melukis, Claude membuktikan bahawa semuanya masih sama:", keep=True)
+bullets("**Lukisan:** semua helaian rujukan dilukis semula dan dibandingkan. Perubahan satu titik pun dijumpai.",
+        "**Suara:** setiap suara dibandingkan dengan rakaman asal. Kalau bunyinya seperti orang lain, rakaman dihentikan.",
+        "**Gerakan:** setiap bingkai diukur sebelum video dibuat.")
+p("Apa yang anda buat setiap kali:", keep=True)
+bullets("Buka sesi baharu di **claude.ai/code** dan pilih projek **DAJ**.",
+        "Tulis permintaan. Untuk sambungan, sebut tajuknya: “Buat sambungan Satu Payung 2: ...”. Untuk cerita lain, sebut “watak dan gaya yang sama”.",
+        "Selepas menonton, beritahu apa yang anda suka dan tidak suka. Itu ditulis dalam buku siri untuk sesi seterusnya.",
+        st="List Number")
+p("Kalau sesi baharu itu tidak kenal skill stickman, buka semula dan pilih cabang **claude/blissful-brown-0cw8ok** di sebelah nama projek.")
 
 H1("Yang tetap dan yang berubah")
 table(["Sentiasa sama", "Berubah setiap video"],
       [["Bentuk stickman: kepala, badan, tangan, kaki, warna kulit, garis luar", "Cerita dan pengajarannya"],
        ["Cara berjalan, pusing, duduk, pegang barang dan peluk", "Apa yang berlaku dan di mana"],
        ["Pakaian dan warna setiap watak", "Watak mana yang muncul"],
-       ["Sembilan suara watak dan warna sari katanya", "Siapa bercakap dan apa yang dikatakan"],
+       ["Sepuluh suara watak dan warna sari katanya", "Siapa bercakap dan apa yang dikatakan"],
        ["Alat muzik, lagu tema, tahap bunyi", "Muzik mana untuk babak mana"],
        ["Semakan kualiti sebelum video dihantar", "Satu barang yang menjadi ingatan cerita, contohnya payung"]],
       [8.9, 8.1])
@@ -257,12 +276,21 @@ table(["Watak", "Ciri yang tidak berubah", "Suara", "Nama dalam skill"],
        ["Ayah tua", "Songkok, misai putih, baju biru", "bapa", "father"],
        ["Lelaki biasa", "Baju kuning tua, rambut sikat", "lelaki", "man"],
        ["Jiran, kawan", "Tudung hijau muda, baju biru", "ikut cerita", "neighbour"],
-       ["Doktor", "Kot putih, cermin mata, stetoskop", "ikut cerita", "doctor"]],
+       ["Doktor, jururawat", "Kot putih, cermin mata, stetoskop. Tudung putih, baju biru", "ikut cerita", "doctor, nurse"]],
       [3.0, 6.6, 2.9, 4.5])
+
+H2("Siri Satu Payung: siapa siapa")
+picture("9-watak-siri.jpg", alt="Helaian 9: semua watak siri Satu Payung dengan nama suara, dan sembilan muka tambahan")
+table(["Watak", "Ciri yang tidak berubah", "Suara", "Nama dalam skill"],
+      [["Suami baru, lelaki kaya kedua", "Janggut, rambut berombak. Sut krim di luar, baju hitam di rumah", "bos", "bos, bos_rumah, bos_nikah"],
+       ["Isteri di rumah besar, dan sebagai pengantin", "Tudung dan muka yang sama, warna lebih pudar di rumah besar. Mahkota kecil pada hari nikah", "isteri", "wife_rumah, pengantin"],
+       ["Anak pada hari nikah", "Baju merah jambu muda", "anak", "girl_nikah"],
+       ["Isteri lama suami baru, dan anak mereka", "Setakat ini hanya dalam gambar pada telefon", "belum ada", "isteri_dia, anak_dia"]],
+      [3.6, 6.2, 2.4, 4.8])
 p("Watak baharu boleh ditambah bila cerita perlukannya. Rangka dan mukanya tetap sama, hanya pakaian dan rambut yang berbeza.")
 
 H1("Emosi")
-p("Ada lapan belas wajah siap. Emosi ditunjukkan dengan mata, kening, mulut dan air mata sahaja.", keep=True)
+p("Ada lapan belas wajah asas, dan sembilan lagi di bawah helaian 9: menggoda, malu, tersipu, terharu, risau, takut, marah, mengamuk, kosong. Emosi ditunjukkan dengan mata, kening, mulut dan air mata sahaja.", keep=True)
 picture("3-emosi.jpg", alt="Helaian 3: lapan belas emosi")
 
 H1("Kenapa gerakan tidak cacat")
@@ -304,7 +332,8 @@ table(["Suara", "Siapa", "Warna perkataan"],
        ["ibu", "Mak yang sudah tua, lembut", "ungu"],
        ["bapa", "Ayah yang sudah tua, serak sedikit", "hijau"],
        ["anak", "Budak perempuan lima tahun", "merah jambu"],
-       ["budak", "Budak lelaki lapan tahun", "oren muda"]],
+       ["budak", "Budak lelaki lapan tahun", "oren muda"],
+       ["bos", "Lelaki kaya 40-an, sangat dalam dan garau", "merah"]],
       [3.4, 9.2, 4.4])
 
 H1("Muzik dan bunyi")
@@ -330,10 +359,11 @@ bullets("Pilih **satu barang** harian dan ulang sekurang-kurangnya tiga kali den
         "Tanya soalan yang betul-betul mengajak orang bercerita. Elakkan “share kalau setuju”, kerana Facebook mengurangkan sebaran ayat begitu.")
 
 H1("Semakan sebelum video dihantar")
-bullets("**Reka bentuk:** lapan helaian rujukan dilukis semula dan dibandingkan dengan yang asal.",
+bullets("**Reka bentuk:** sembilan helaian rujukan dilukis semula dan dibandingkan dengan yang asal.",
+        "**Suara watak:** dibandingkan dengan rakaman asal, supaya orang yang sama yang bercakap.",
         "**Gerakan:** setiap bingkai diukur. Tulang, tangan, lompatan, gelongsoran, jangkauan dan wajah yang terlindung semuanya disemak.",
         "**Mata:** setiap babak dilihat sebagai gambar, gerakan sukar dilihat bingkai demi bingkai.",
-        "**Suara:** komputer mendengar video siap dan menulis semula ayatnya. Ayat yang susah difahami dirakam semula.",
+        "**Sebutan:** komputer mendengar video siap dan menulis semula ayatnya. Ayat yang susah difahami dirakam semula.",
         "**Fail:** empat belas ujian, termasuk saiz, kekuatan bunyi, gambar dan bunyi seiring, serta tiada maklumat peribadi dalam fail.",
         st="List Number")
 
@@ -346,36 +376,41 @@ q = p("**Untuk iklan berbayar,** minta “versi iklan”. Meta mencadangkan 35% 
 link(q, "Panduan iklan Reels", "https://www.facebook.com/business/ads-guide/update/video/facebook-facebook-reels/outcome-traffic")
 
 H1("Episod")
-p("Video dan skrip setiap episod ada dalam folder **Episod**. Setiap video baharu ditambah di situ dengan nombor seterusnya. Dua yang pertama:", keep=True)
+p("Video dan skrip setiap episod ada dalam folder **Episod**. Setiap video baharu ditambah di situ dengan nombor seterusnya:", keep=True)
 table(["No.", "Tajuk", "Cerita", "Barang", "Panjang", "Saiz"],
       [["01", "Satu Payung", "Isteri menolak lelaki kaya demi suami yang miskin. Bila suami senang, dia pula yang ditolak.", "Payung", "2:49", "29.9 MB"],
-       ["02", "Mak Masih Tunggu", "Anak yang selalu sibuk akhirnya balik kepada mak yang menunggu di sebelah telefon.", "Telefon", "0:45", "4.3 MB"]],
+       ["02", "Mak Masih Tunggu", "Anak yang selalu sibuk akhirnya balik kepada mak yang menunggu di sebelah telefon.", "Telefon", "0:45", "4.3 MB"],
+       ["03", "Satu Payung (versi baharu)", "Anak sakit, lelaki kaya bayar bil hospital senyap-senyap. Isteri tahan diri, suami pula yang tewas.", "Payung yang dijahit", "2:47", "32 MB"],
+       ["04", "Satu Payung 2: Bawah bumbung dia", "Selepas diceraikan, dia kahwin lagi supaya anaknya ada tempat berteduh. Bumbung besar itu berkunci dari luar.", "Payung merah lama", "4:11", "36.4 MB"]],
       [1.2, 3.5, 6.6, 2.0, 1.8, 1.9])
 p("Claude boleh memuat naik fail sehingga kira-kira 7 MB sahaja ke Drive. Bagi video yang lebih besar, yang disimpan ialah salinan kecil. "
   "Seret video penuh ke folder episod itu kalau mahu arkib yang lengkap.")
 
-H1("Pasang skill (sekali sahaja)")
+H1("Kalau mahu guna di luar projek DAJ")
+p("Dalam projek DAJ tiada apa perlu dipasang. Untuk projek lain, simpan skill itu dalam akaun Claude anda, sekali sahaja:", keep=True)
 bullets("Buka folder **Skill** dan muat turun fail **stickman-video.skill**.",
         "Di web, buka **claude.ai/customize/skills/yours**. Tekan **Add**, kemudian **Upload skill** (pada sesetengah akaun: **Upload plugin**), dan pilih fail itu.",
         "Pastikan skill itu dihidupkan, dan **Code execution and file creation** dihidupkan dalam Settings, Capabilities.",
         st="List Number")
-p("Selepas itu, setiap sesi **Claude Code** yang baharu di web atau app akan mengenal skill ini.", after=4)
 bullets("Minta video dalam Claude Code, bukan dalam chat biasa. Rakaman suara perlukan komputer awan yang lebih besar.",
-        "Pilih environment dengan akses internet penuh, contohnya “Default”. Kalau guna environment “DAJ”, benarkan dahulu huggingface.co, us.aws.cdn.hf.co dan download.pytorch.org.",
-        "Kalau skill dikemas kini nanti, padam yang lama dan muat naik fail yang baharu.")
+        "Environment “Default” paling mudah. “DAJ” juga membenarkan laman yang diperlukan, cuma pemasangannya lebih besar.",
+        "Kalau skill dikemas kini, padam yang lama dalam akaun dan muat naik fail yang baharu.")
 
 H1("Apa yang ada dalam folder ini")
 table(["Folder", "Isi"],
-      [["Gambar Rujukan", "Lapan helaian reka bentuk dalam saiz penuh"],
-       ["Suara", "Contoh sembilan suara, boleh didengar terus"],
-       ["Skill", "Fail skill untuk dipasang dalam Claude"],
+      [["Gambar Rujukan", "Sembilan helaian reka bentuk dalam saiz penuh"],
+       ["Suara", "Contoh sepuluh suara, boleh didengar terus"],
+       ["Skill", "Fail skill. Sesi baharu juga mengambil rakaman suara asal dari sini, jadi biarkan fail ini di tempatnya"],
        ["Episod", "Satu folder untuk setiap video: video dan skrip"]],
       [4.2, 12.8])
 
 H1("Catatan versi")
 table(["Versi", "Tarikh", "Perubahan"],
       [["1", "27 Disember 2026", "Skill pertama, dibina daripada video “Satu Payung”. Ditambah lima suara baharu, lapan belas latar dan lebih empat puluh barang. "
-        "Baju kini menutup lutut semasa duduk dan menunggang motosikal, dan telefon tidak lagi melintasi muka."]],
+        "Baju kini menutup lutut semasa duduk dan menunggang motosikal, dan telefon tidak lagi melintasi muka."],
+       ["2", "28 Disember 2026", "Semakan sebutan lebih ketat, halaman skrip dan salinan kecil untuk arkib. Filem “Satu Payung” versi baharu."],
+       ["3", "29 Disember 2026", "Filem sehingga lima minit. Watak dan suara suami baru, sembilan muka tambahan, helaian 9. Buku siri, kunci suara, dan pilihan rakaman setiap filem "
+        "disimpan supaya sesi baharu boleh menyambung dengan tepat."]],
       [1.6, 4.0, 11.4])
 
 # page number at the foot

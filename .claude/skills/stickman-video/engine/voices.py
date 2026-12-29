@@ -34,6 +34,9 @@ BANK = {
     "perempuan": dict(seed=2, tint="#c9f5ef", hot="#3fd9c3", over=12.5,
                       design="A confident elegant Malay woman in her late twenties, bright smooth clear voice, slightly cold",
                       text="Awak tak layak berdiri di sini. Tengoklah diri awak dulu, sebelum bercakap dengan saya."),
+    "bos": dict(seed=1, tint="#ffd9d2", hot="#ff6b5e", over=12.5,
+                design="A Malaysian man in his late forties, very deep husky bass voice, rough and gravelly, calm, charming, confident, slow",
+                text="Kuih awak sedap. Tapi senyuman awak, lagi manis. Setiap pagi saya datang ke sini, bukan sebab kuih. Saya datang sebab awak."),
 }
 DEFAULT = dict(tint="#ffffff", hot="#ffd83d", over=12.5)
-NAMES = dict(isteri="Isteri", suami="Suami", lelaki="Lelaki", kaya="Lelaki kaya", perempuan="Perempuan", ibu="Mak", bapa="Ayah", anak="Anak", budak="Budak")
+NAMES = dict(isteri="Isteri", suami="Suami", lelaki="Lelaki", kaya="Lelaki kaya", perempuan="Perempuan", ibu="Mak", bapa="Ayah", anak="Anak", budak="Budak", bos="Suami baru")

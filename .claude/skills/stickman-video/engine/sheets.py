@@ -408,7 +408,45 @@ def screen(folder):
     S.save(folder, "8-bingkai")
 
 
-SHEETS = (cast, bones, moods, movement, poses, things, places, screen)
+SERIES = [("Keluarga", [("wife", "Isteri", "isteri"), ("wife_rumah", "Isteri, rumah besar", "isteri"), ("pengantin", "Isteri, hari nikah", "isteri"), ("girl", "Anak, masih kecil", "anak"),
+                        ("girl_school", "Anak, sekolah", "anak"), ("girl_nikah", "Anak, hari nikah", "anak")]),
+          ("Lelaki dalam hidupnya", [("hub_home", "Suami pertama, susah", "suami"), ("hub_rich", "Suami pertama, kaya", "suami"), ("tycoon", "Lelaki kaya pertama", "kaya"),
+                                     ("bos", "Suami baru, di luar", "bos"), ("bos_rumah", "Suami baru, di rumah", "bos"), ("bos_nikah", "Suami baru, nikah", "bos")]),
+          ("Orang lain", [("woman", "Perempuan lain", "perempuan"), ("isteri_dia", "Isteri lama suami baru", None), ("anak_dia", "Anak mereka", None), ("nurse", "Jururawat", None),
+                          ("doctor", "Doktor", None)])]
+MORE = [("CHARM", "Menggoda", "bos"), ("SHY", "Malu", "wife"), ("FLUSTER", "Tersipu", "wife"), ("MOVED", "Terharu", "wife"), ("WORRY", "Risau", "wife"), ("FEAR", "Takut", "girl_school"),
+        ("ANGRY", "Marah", "bos_rumah"), ("RAGE", "Mengamuk", "bos_rumah"), ("EMPTY", "Kosong", "wife_rumah")]
+
+
+def series(folder):
+    """Who is who in the series "Satu Payung", and the faces that came with its later films."""
+    S = Sheet("9 · WATAK SIRI SATU PAYUNG", "Tulisan kelabu = nama dalam kod, dan suaranya.", 2000, 2320)
+    for row, (title, people) in enumerate(SERIES):
+        y = 655 + row * 612
+        S.head(y - 470, title)
+        for i, (look, name, v) in enumerate(people):
+            x = 2000 * (i + .5) / 6
+            with S.at(x, y, .82) as c:
+                Actor(look, 0, f=1, e=SMILE).draw(c, 1.0)
+            S.label(x, y + 42, name, look + (f" · suara {v}" if v else ""))
+    S.head(2021, "Muka tambahan")
+    for i, (n, name, look) in enumerate(MORE):
+        x, y = 2000 * (i + .5) / 9, 2142
+        S.c.save()
+        S.c.translate(x, y)
+        pz = Actor(look, 0, f=1, s=1.02 if LOOKS[look]["size"] > .9 else .92).pose_at(0, turn=.45)
+        j = solve(pz, LOOKS[look].get("headk", 1.0))
+        S.c.translate(-j.head[0], -j.head[1])
+        S.c.save()
+        S.c.clipRect(skia.Rect.MakeLTRB(j.head[0] - 108, j.head[1] - 100, j.head[0] + 108, j.head[1] + 84))
+        person(S.c, look, pz, globals()[n], 1.35, 4)
+        S.c.restore()
+        S.c.restore()
+        S.label(x, y + 116, name, n)
+    S.save(folder, "9-watak-siri")
+
+
+SHEETS = (cast, bones, moods, movement, poses, things, places, screen, series)
 
 
 def main(folder, kind="png"):

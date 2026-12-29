@@ -247,6 +247,9 @@ is drawn after the people. `vignette` .35 by day, .5-.6 at night.
 LOOKS["cikgu"] = dict(LOOKS["neighbour"], tudung="#8fb7e0", col="#39557f", col2="#6f8fb8", seed=21)      # own seed = own rhythm of blinking
 ```
 
+Somebody who comes back in a later film moves into the engine: series.md, 7. A full beard is `beard="#1d1b20"`, a bride's crown `crown=True`, a groom's golden cloth
+`sampin=True`; look at `bos` and `pengantin` in rig.py.
+
 **A thing or a place**: draw it in shots.py from the helpers in `studio list drawing`. To belong to the same world it needs: an outline
 in `INK` (5-6 px; 4 for small details) around simple closed shapes via `shape(c, path, colour)`, two or three soft tones (`shade(col, .2)`,
 `lin(...)`), round corners, no text except a short sign, light from above. Places: wall above y 1180, floor below, drawn once with
@@ -259,8 +262,7 @@ it into the engine, add it to sheets.py and run `bash studio same` (quality.md).
 as the screen with a sum that counts up and a stamp (`bill_page`), a table with kuih and a visitor with presents (`kuih_table`, `visit`), two hands and a ring
 (`big_hand`, `ring`, `rings`), an umbrella sewn by hand (`cloth`, `sewing`), a dark stage with one light (`chose_him`).
 
-In `episodes/bawah_bumbung_dia`: a second rich man with a beard, at work, at home and as a groom (`LOOKS["bos"]`, `bos_rumah`, `bos_nikah`; `head` draws the beard),
-the same mother as a bride and in the big house (`pengantin`, `wife_rumah`), a wedding with palm blossoms and a golden umbrella (`majlis`, `manggar`, `petals`, `payung`),
+In `episodes/bawah_bumbung_dia`: a wedding with palm blossoms and a golden umbrella (`majlis`, `manggar`, `petals`, `payung`),
 a grand house outside and inside with barred windows and a door that opens (`halaman`, `rumah`, `dewan`, `balai`, `barlight`), a gate, a padlock, keys and a lock that
 does not give way (`gate`, `gembok`, `gugus`, `tombol`), a divorce letter and a ring that dances (`cerai`, `cincin`), torn school shoes (`kasut_putih`), a kuih kitchen and
 stall (`dapur`, `uli`, `gerai`), a car through a puddle (`roda`), a phone that buzzes with a name on it (`telefon`), a drawing by a child, crushed and smoothed (`kita`,

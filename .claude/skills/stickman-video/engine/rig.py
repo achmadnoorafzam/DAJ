@@ -45,6 +45,18 @@ LOOKS = {
                    specs=True, steth=True),
 }
 
+# People and clothes that came with the later films of the series "Satu Payung" (who is who: references/series.md).
+LOOKS["nurse"] = dict(LOOKS["neighbour"], tudung="#f6fafc", col="#5f9fc8", col2="#a9d2ea", dots=None, shoe="#e8eef2", seed=27)
+LOOKS["bos"] = dict(size=1.19, seed=12, hair="slick", top="suit", col="#efe5cf", tie="#dbe8f4", shirt="#dbe8f4", pants="#3a4358", shoe="#7b4a2b", beard="#1d1b20")
+LOOKS["bos_rumah"] = dict(LOOKS["bos"], top="tee", col="#3b3f52", collar="#565b72", pants="#262936", roll=False, shoe="#15151b")
+LOOKS["bos_nikah"] = dict(LOOKS["bos"], hair="short", haircol="#1d1b20", cap="songkok", capcol="#23212b", top="tee", col="#f7edd6", collar="#d9ac45", pants="#f7edd6",
+                          roll=False, shoe="#2b2320", sampin=True)
+LOOKS["wife_rumah"] = dict(LOOKS["wife"], tudung="#e2a0ab", col="#7d8398", col2="#a3a9bb", dots="#cfd4e0")
+LOOKS["pengantin"] = dict(LOOKS["wife"], tudung="#f9cfd3", col="#fbf0da", col2="#fffaf0", dots="#dcb04a", shoe="#d9ac45", crown=True)
+LOOKS["girl_nikah"] = dict(LOOKS["girl_school"], col="#ffd9df", col2="#ffeef0", shoe="#d9ac45")
+LOOKS["isteri_dia"] = dict(LOOKS["neighbour"], tudung="#5b6fb0", col="#2f3a63", col2="#6a78ab", dots="#c6cfee", seed=31)
+LOOKS["anak_dia"] = dict(LOOKS["boy"], col="#7ec48a", seed=32)
+
 # ---------------------------------------------------------------- expressions
 E0 = dict(eye=1.0, happy=0.0, lid=0.0, lx=0.0, ly=0.0, by=0.0, ba=0.0, mc=.25, mw=.30, mo=0.0, smirk=0.0, blush=.35,
           tear=0.0, well=0.0, sweat=0.0, shine=1.0)
@@ -75,6 +87,15 @@ COLD = ex(mc=-.08, mw=.24, ba=-.1, eye=.62, lid=-.1, blush=.0)
 SLEEP = ex(happy=-1.2, mc=.05, mw=.18, ba=.3, blush=.3)
 LAUGH = ex(happy=1.2, mc=1, mw=.42, mo=.45, by=.4, blush=.8)
 SICK = ex(happy=-1, mc=-.4, mw=.24, ba=.7, blush=.9, sweat=1)
+CHARM = ex(eye=.92, mc=.62, mw=.34, smirk=.35, ba=.05, by=.12, blush=.2)                # flirting, still friendly
+FLUSTER = ex(by=.32, ba=.35, mc=.16, mw=.2, blush=1, eye=1.05)                         # flattered, does not know where to look
+SHY = ex(happy=.55, by=.2, ba=.3, mc=.4, mw=.24, blush=1, ly=.7)
+MOVED = ex(mc=.35, ba=.65, well=1, eye=.95, blush=.65)                                 # close to tears, but good ones
+WORRY = ex(mc=-.32, mw=.22, ba=.75, by=.3, eye=1.05, blush=.3)
+FEAR = ex(eye=1.28, by=.75, ba=.85, mc=-.45, mw=.2, blush=.15, well=.8)
+ANGRY = ex(eye=.86, lid=-.62, ba=-1.0, by=-.15, mc=-.55, mw=.34, blush=0)
+RAGE = ex(eye=1.0, lid=-.70, ba=-1.25, by=-.05, mc=-.75, mw=.38, mo=.30, blush=.3)
+EMPTY = ex(eye=.8, lid=.4, ba=.55, mc=-.28, mw=.22, blush=.1, ly=.35)                  # nothing left to say
 
 
 def mixe(a, b, u):
@@ -1016,7 +1037,72 @@ def head(c, j, p, L, e, t, bl, talk):
             cap_draw(c, tr, L["cap"], L.get("capcol"), ow)
     if kind == "tudung" and L.get("specs"):
         clear_glasses(c, tr, p["nod"])
+    if L.get("beard"):
+        beard(c, tr, p["nod"], e, talk, L)
+    if L.get("crown"):
+        crown(c, tr)
     c.restore()
+
+
+def beard(c, tr, nod, e, talk, L):
+    """A trimmed full beard that leaves the mouth free, and, without a cap, the wave of hair that goes with it."""
+    col = L["beard"]
+    mx, my = tr * .39, .47 + nod * .13
+    op = max(e["mo"], talk)
+    low = max(my + .105 + .07 * max(0, e["mc"]), my + .375 * op + .07)              # stays clear of the open mouth
+    q = skia.Path()
+    q.moveTo(-1.02, -.02)
+    q.cubicTo(-.93, .34, -.74 + tr * .2, .56, mx - .33, my - .02)
+    q.quadTo(mx - .26, my - .17, mx, my - .135)
+    q.quadTo(mx + .26, my - .17, mx + .33, my - .02)
+    q.cubicTo(.74 + tr * .2, .56, .93, .34, 1.02, -.02)
+    q.lineTo(1.2, 1.2)
+    q.lineTo(-1.2, 1.2)
+    q.close()
+    hole = skia.Path()
+    hole.moveTo(mx - .27, my - .055)
+    hole.quadTo(mx, my - .10, mx + .27, my - .055)
+    hole.quadTo(mx + .30, low - .10, mx, low)
+    hole.quadTo(mx - .30, low - .10, mx - .27, my - .055)
+    hole.close()
+    c.save()
+    k = skia.Path()
+    k.addCircle(0, 0, .955)
+    c.clipPath(k, doAntiAlias=True)
+    c.clipPath(hole, skia.ClipOp.kDifference, True)
+    c.drawPath(q, P(col, .93))
+    c.restore()
+    if L.get("cap"):
+        return
+    f = 1 if tr >= 0 else -1
+    q = skia.Path()
+    q.moveTo(-.99 * f, -.06)
+    q.cubicTo(-1.20 * f, -.74, -.78 * f, -1.27, -.14 * f, -1.30)
+    q.cubicTo(.18 * f, -1.60, .98 * f, -1.54, 1.00 * f, -.98)
+    q.cubicTo(1.00 * f, -.72, .86 * f, -.60, .64 * f, -.62)
+    q.cubicTo(.26 * f, -.86, -.22 * f, -.86, -.62 * f, -.60)
+    q.cubicTo(-.84 * f, -.46, -.92 * f, -.26, -.99 * f, -.06)
+    q.close()
+    shape(c, q, col, INK, OUT / R * .8)
+    for a, b, w in (((-.52, -.80), (.30, -1.30), .92), ((-.30, -.92), (.40, -1.38), .82), ((.10, -.92), (.62, -1.22), .86)):
+        c.drawPath(quad((a[0] * f, a[1]), ((a[0] + b[0]) / 2 * f, b[1] - .02), (w * f, -.90)), P("#6b5a52", .75, .035))
+
+
+def crown(c, tr):
+    """A bride's small golden crown on the scarf."""
+    o = tr * .16
+    q = skia.Path()
+    q.moveTo(-.66 + o, -.93)
+    for i in range(5):
+        x = -.66 + o + i * .33
+        q.lineTo(x + .02, -1.20 - .13 * (i == 2) - .05 * (i in (1, 3)))
+        q.lineTo(x + .165, -1.02 - .10 * (1 - abs(i - 1.5) / 2.5)) if i < 4 else None
+    q.lineTo(.66 + o, -.93)
+    q.quadTo(o, -1.13, -.66 + o, -.93)
+    q.close()
+    shape(c, q, "#ffd25e", INK, .06)
+    for i in range(5):
+        c.drawCircle(-.64 + o + i * .33, -1.20 - .13 * (i == 2) - .05 * (i in (1, 3)), .05, P("#ffffff"))
 
 
 def clear_glasses(c, tr, nod):
@@ -1085,6 +1171,22 @@ def back_hair(c, j, p, L):
 
 
 # ---------------------------------------------------------------- public
+def sampin(c, j):
+    """A groom's golden cloth round the hips, over the trousers."""
+    s, n, u = j.s, j.nrm, j.up
+    at = lambda x, y: (j.hip[0] + n[0] * x * s - u[0] * y * s, j.hip[1] + n[1] * x * s - u[1] * y * s)
+    q = poly([at(-27, -20), at(27, -20), at(35, 66), at(-35, 66)])
+    c.drawPath(q, P(shader=lin(at(-30, 0), at(32, 0), ["#b57d22", "#f2c75a", "#b57d22"], [0, .5, 1])))
+    c.save()
+    c.clipPath(q, doAntiAlias=True)
+    for i in range(-3, 4):
+        c.drawLine(*at(i * 13, -24), *at(i * 16, 70), P("#8a5a16", .55, 3))
+    for y in (-2, 20, 42):
+        c.drawLine(*at(-44, y), *at(44, y), P("#fff0b8", .75, 4))
+    c.restore()
+    c.drawPath(q, P(INK, 1, 5.2 * s))
+
+
 def person(c, look, p, e=NEUTRAL, t=0.0, seed=0, talk=0.0, mid=None, held_b=None, held_f=None, over=None, under=None):
     """Draw one complete stickman. Hooks receive (canvas, joints):
     held_b: behind body in the back hand, mid: between body and head, held_f: in the front hand (under the hand),
@@ -1118,6 +1220,8 @@ def person(c, look, p, e=NEUTRAL, t=0.0, seed=0, talk=0.0, mid=None, held_b=None
         (seat_dress if p["seat"] == "simpuh" else torso_dress)(c, j, p, L, t)
     elif L["top"] == "gown":
         torso_gown(c, j, p, L, t)
+    if L.get("sampin"):
+        sampin(c, j)
     if mid:
         mid(c, j)
     raised = p.get("armtop")
