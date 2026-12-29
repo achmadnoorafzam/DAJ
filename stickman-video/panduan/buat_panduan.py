@@ -401,6 +401,7 @@ table(["Folder", "Isi"],
       [["Gambar Rujukan", "Sembilan helaian reka bentuk dalam saiz penuh"],
        ["Suara", "Contoh sepuluh suara, boleh didengar terus"],
        ["Skill", "Fail skill. Sesi baharu juga mengambil rakaman suara asal dari sini, jadi biarkan fail ini di tempatnya"],
+       ["Versi lama", "Fail yang sudah diganti. Boleh dipadam bila-bila masa"],
        ["Episod", "Satu folder untuk setiap video: video dan skrip"]],
       [4.2, 12.8])
 

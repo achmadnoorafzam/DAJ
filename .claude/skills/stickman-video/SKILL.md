@@ -51,7 +51,7 @@ in the language they use (so far Malay), in short plain sentences, without techn
 Then `bash $S/studio same`: the stickman is still the approved one.
 
 The voices: `doctor` counts the approved recordings, and in a fresh copy of the project there are none, because sound files are not committed. Fetch the originals, it
-takes a minute: find `stickman-video.skill` with the Google Drive tools (folder "Dokumentasi Stickman" > "Skill"; not the ones marked "versi lama"), download it, and give the file
+takes a minute: find `stickman-video.skill` with the Google Drive tools (folder "Dokumentasi Stickman" > "Skill"; what lies in "Versi lama" is out of date), download it, and give the file
 that arrives to `bash $S/studio voices <file>`. Without Drive go on: `voice` speaks them again from their recipes and stops if it turns out to be another person (audio.md, 1).
 
 **1. Story.** A sequel, or people the user knows already: `references/series.md` says where the story stands and what is open. `bash $S/studio new
@@ -90,7 +90,8 @@ archive stays complete and every film looks the same in it. Leave the sharing as
 that `studio small <ep>` makes ("Judul (salinan kecil).mp4"), and ask them to drag the full MP4 into the same folder.
 
 If the skill itself has changed (a new person, voice or thing, the series book), the package in the `Skill` folder has to follow, because later sessions take the
-original voices from it: `bash $S/studio package <folder>`, rename the old file "stickman-video (versi lama, 29 Dis).skill", upload the new one as "stickman-video.skill".
+original voices from it: `bash $S/studio package <folder>`, rename the old file "stickman-video (versi lama, <day>).skill" and move it to the folder "Versi lama", upload the
+new one as "stickman-video.skill". The same with the illustrated guide. Upload pictures with `disableConversionToGoogleType`, or Drive makes a text document of them.
 
 ## Why nothing looks broken, and how to keep it so
 
