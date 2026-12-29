@@ -52,6 +52,7 @@ machine if they have not heard them yet.
 | one to three words, sounds rushed | `TAKES = {"s02": dict(say="Abang dah makan. Awak makanlah dulu.")}`: speaks the longer text, keeps the beginning |
 | flat | feeling first and concrete: "holding back tears, low voice, slow" |
 | over-acted, too high | calmer words: "quiet", "low voice", "calm"; not "crying", "shouting" |
+| shouted lines all come out too fast | "very slow, cold, menacing, low voice": a man who does not need to shout is worse than one who does |
 | unlucky | `voice <ep> n03`: new takes; `take <ep> n03=253` chooses one of those in `work/tts/n03/` |
 
 After a recording changed, run `plan` and look at that shot again: its length and all its word times have moved.
@@ -71,6 +72,7 @@ VOICES = {**{k: BANK[k] for k in ("isteri", "ibu")},
 one with no wrong letters, 2-3 words/s and a likeness below .75 to everybody it speaks with (`ustaz=5-9` tries further seeds); write its
 number into `seed`. If the
 character will come back in later films, put the entry into BANK in `engine/voices.py` and copy the sample as `engine/voice_samples/<name>.flac`.
+Already invented for one film: `bos`, the second rich man, deep and husky, in `episodes/bawah_bumbung_dia/story.py`. Copy the entry with its seed and he sounds the same again.
 
 ## 5. Music: score.py
 

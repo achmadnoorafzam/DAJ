@@ -70,8 +70,13 @@ def new(a):
     print(f"{dst}: ready. Write story.py first, then  bash studio plan {a.episode}")
 
 
+def longest(ep):
+    """Longest film in seconds: 175 (a Reel of 3 minutes), or LONGEST in story.py when the user wants more."""
+    return getattr(ep.story, "LONGEST", 175)
+
+
 def plan(a):
-    open_episode(a.episode)
+    top = longest(open_episode(a.episode))
     import timeline
     T = timeline.Timeline()
     for s in T.shots:
@@ -79,8 +84,8 @@ def plan(a):
         print(f"{s.t0:7.2f} {s.d:6.2f}{g} {s.name:12s} {s.lid or '':4s} {timeline.TEXT.get(s.lid, '')[:80]}")
     n = sum(L.guess for L in T.lines.values())
     print(f"total {T.total:.2f} s" + (f"   (~ {n} lines not recorded yet, length estimated)" if n else ""))
-    if T.total > 175:
-        print("LONGER than 175 s: shorten the story, Reels allow 3 minutes")
+    if T.total > top:
+        print(f"LONGER than {top} s: shorten the story" + (", or set LONGEST in story.py if the user wants a longer film" if top == 175 else ""))
 
 
 def sheet(a):
@@ -207,7 +212,7 @@ def check(a):
     import check as ch
     f = video(a, ep)
     print(f)
-    return ch.check(f, os.path.join(ep.WORK, "mix.wav"))
+    return ch.check(f, os.path.join(ep.WORK, "mix.wav"), longest(ep) + 4)
 
 
 def listen(a):

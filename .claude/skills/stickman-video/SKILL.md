@@ -1,6 +1,6 @@
 ---
 name: stickman-video
-description: Makes complete vertical stickman story videos (9:16, under 3 minutes, small file for Facebook, Reels and TikTok) with Malay voices, captions, music and sound effects, always with the same stickman design, the same natural movement and the same quality checks as the film "Satu Payung"; only the story changes. Use this skill whenever the user asks for a stickman video, "video stickman", "orang lidi", "kartun stickman", a new episode or a sequel, a touching or viral story video (kisah sedih, kisah keluarga, suami isteri, mak ayah, pengajaran) in the same style as before, a short animated advert with stickman characters, or any change to such a video (another ending, voice, caption, shorter version, ad version), even if they only give a story idea and never mention the skill.
+description: Makes complete vertical stickman story videos (9:16, normally under 3 minutes and longer when asked, small file for Facebook, Reels and TikTok) with Malay voices, captions, music and sound effects, always with the same stickman design, the same natural movement and the same quality checks as the film "Satu Payung"; only the story changes. Use this skill whenever the user asks for a stickman video, "video stickman", "orang lidi", "kartun stickman", a new episode or a sequel, a touching or viral story video (kisah sedih, kisah keluarga, suami isteri, mak ayah, pengajaran) in the same style as before, a short animated advert with stickman characters, or any change to such a video (another ending, voice, caption, shorter version, ad version), even if they only give a story idea and never mention the skill.
 ---
 
 # Stickman story films
@@ -47,7 +47,7 @@ Then `bash $S/studio same`: the stickman is still the approved one.
 
 **1. Story.** `bash $S/studio new stickman-video/episodes/<name> "Judul"`, then write `story.py`: the four rows that sell it, one object, lines, shot
 list. If the user described events or an ending, keep to them exactly. `studio plan` shows the length; the default is 60-170 seconds, always
-under 175 unless they ask for something else.
+under 175 unless they ask for a longer film (`LONGEST` in story.py).
 
 **2. Voices**, in the background, as soon as the words are final: `studio voice <ep> > <ep>/work/voice.log 2>&1`. It takes the longest, and
 everything else can go on meanwhile. Changed words later cost only that line.

@@ -26,6 +26,7 @@ then replaced: it shows a phone call in two strips, a title, a drive, somebody a
 | `PLACE` | optional position of a voice: `(left -1 .. right 1, "room" / "open" / "hall", share of the space)` |
 | `LOOKED_AT` | `{"shot": "reason"}` for things the audit reports and you decided to keep after looking at them |
 | `ABOUT` | what it is about in three sentences, people, object, closing words, three captions for Facebook that end in a real question. `studio script` makes the archive page from it |
+| `LONGEST` | optional: the longest film the user agreed to, in seconds. Without it `plan` and `check` stop at 175 (a film under 3 minutes); "boleh lebih 3 minit tetapi kurang 5 minit" is `LONGEST = 290` |
 | `CAPTION_Y` | optional, only if the captions of the whole film must sit elsewhere (normal: 1424) |
 
 **A shot lasts pre + length of its line + post.** `pre` is silence before the line (.2-.6), `post` after it (.3 in flowing narration,

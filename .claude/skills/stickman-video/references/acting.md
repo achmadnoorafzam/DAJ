@@ -259,5 +259,12 @@ it into the engine, add it to sheets.py and run `bash studio same` (quality.md).
 as the screen with a sum that counts up and a stamp (`bill_page`), a table with kuih and a visitor with presents (`kuih_table`, `visit`), two hands and a ring
 (`big_hand`, `ring`, `rings`), an umbrella sewn by hand (`cloth`, `sewing`), a dark stage with one light (`chose_him`).
 
+In `episodes/bawah_bumbung_dia`: a second rich man with a beard, at work, at home and as a groom (`LOOKS["bos"]`, `bos_rumah`, `bos_nikah`; `head` draws the beard),
+the same mother as a bride and in the big house (`pengantin`, `wife_rumah`), a wedding with palm blossoms and a golden umbrella (`majlis`, `manggar`, `petals`, `payung`),
+a grand house outside and inside with barred windows and a door that opens (`halaman`, `rumah`, `dewan`, `balai`, `barlight`), a gate, a padlock, keys and a lock that
+does not give way (`gate`, `gembok`, `gugus`, `tombol`), a divorce letter and a ring that dances (`cerai`, `cincin`), torn school shoes (`kasut_putih`), a kuih kitchen and
+stall (`dapur`, `uli`, `gerai`), a car through a puddle (`roda`), a phone that buzzes with a name on it (`telefon`), a drawing by a child, crushed and smoothed (`kita`,
+`paper_ball`, `ratakan`), a plate and a glass that break (`sejuk`, `pukul`), falling coins and notes (`tabur`, `guling`), a camera that leaves through a barred window (`undur`).
+
 **A pose that Actor does not know**: `person(c, look, pose(x=, y=, s=, f=, lean=, aF=, aB=, lF=, lB=, ...), face, t, seed)` draws any pose from the same
 bones. Look at frames of it (`studio frames`) before you trust it.

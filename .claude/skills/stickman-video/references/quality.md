@@ -75,3 +75,15 @@ in one go: spelling, no Indonesian words, every line there. Then hand it over.
 - "Kejarkan dia ke hospital", but they strolled: for running, 200 px/s or more, long steps, lean 12, and let them come into the picture from the side.
 - A picture that changed two seconds too early: "Dia" was found in "demi dia", because capital letters make no difference. A word spoken twice in a line
   is asked for with `A.w("n15", "Dia", n=2)`; the engine now says so when the number is missing.
+- After a turn the hand that was in front is the hand behind: `hold` stays with the physical hand, so give both hands a new target after a turn, or the umbrella
+  ends up behind the back.
+- Something jumped on to its nail because the arm was too short: let the hand slide along the thing (move the thing in `hold`'s function), do not stretch.
+- A hand that hovered above a child's hair: lean the body 10-15 degrees towards the child and come closer; then the hand lies on the hair.
+- An elbow that flipped although nobody moved fast: the hand passed straight through its own shoulder. Stand 15 px aside, or set `bend=-1` for that movement.
+- A smile that nobody saw: a face needs .8 s of quiet after the last word, otherwise the cut takes it away. More `post`.
+- A blow is never drawn. Shadows on the wall, a raised arm, white, black, silence, a glass that falls, and then the face of the one who had to watch: this is stronger, and
+  platforms have less reason to limit the film.
+- A low sound (boom, door, engine) that is not there on a phone: below 300 Hz a phone plays nothing. Give it a second part between 300 and 2000 Hz.
+- An arm that swung once round the whole body: from behind-below to behind-above the only way leads through the front. Give a target on the same side
+  (`B=(-88, 36)`: her hand stays in front of the child she protects).
+- A ring that waited outside the picture was peeping in at the edge for two seconds: park things at least 200 px outside, or draw them only when they are needed.

@@ -57,8 +57,10 @@ Narration runs at about 2.2-2.6 words per second plus pauses. `studio plan` show
 | 45-60 s | 8-11 | 60-85 | 9-13 |
 | 90 s | 14-17 | 120-150 | 15-19 |
 | 150-170 s | 23-28 | 190-250 | 22-28 |
+| 4-4½ min | 36-40 | 270-300 | 40-45 |
 
-Stay under 175 s when the user wants "bawah 3 minit". Length is not quality: use what the story needs. Two to four speaking
+Stay under 175 s when the user wants "bawah 3 minit". For a longer film they agreed to, set `LONGEST` in story.py (episode.md); past three minutes the
+story needs a second turn in the middle, and a picture without words every 40 s or so. Length is not quality: use what the story needs. Two to four speaking
 characters are plenty; the permanent voices are listed by `studio list voices`.
 
 ## 6. The four rows that sell it
