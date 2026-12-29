@@ -6,6 +6,8 @@ semakan kualiti sentiasa sama. **Yang berubah hanya cerita.**
 | Episod | Cerita | Panjang | Saiz |
 | --- | --- | --- | --- |
 | `satu_payung` | Isteri menolak lelaki kaya demi suami yang miskin. Bila suami senang, dia pula yang ditolak. | 2:49 | 30 MB |
+| `satu_payung_2` | "Satu Payung" versi baharu: anak sakit, lelaki kaya bayar bil hospital, isteri tahan diri, suami pula yang tewas. | 2:47 | 32 MB |
+| `bawah_bumbung_dia` | "Satu Payung 2", sambungannya: isteri yang diceraikan kahwin lagi supaya anaknya ada tempat berteduh, tetapi bumbung besar itu berkunci dari luar. | 4:11 | 36 MB |
 | `mak_tunggu` | Anak yang selalu sibuk akhirnya balik kepada mak yang menunggu di sebelah telefon. | 0:45 | 4 MB |
 
 Video, rakaman suara dan model tidak disimpan dalam repo ini.
