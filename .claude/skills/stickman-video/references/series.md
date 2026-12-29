@@ -12,7 +12,7 @@ Contents: 1 what is wanted · 2 the people · 3 what has happened · 4 things an
 |---|---|
 | "sambungan", "apa jadi lepas tu" | Go on from section 3. People, clothes, voices, wounds and things are as the last film left them. |
 | "watak yang sama, gaya yang sama", another story | The cast are actors: same looks, same voices, another family. Nothing from section 3 is mentioned, and the red umbrella stays in its series. |
-| shorter, longer, as an advert, another ending | A copy of that episode's folder under a new name, beside the old one, so that the published film can be made again. Its `takes.json` lets `studio voice` repeat exactly the recordings of the film; only new lines are chosen anew. |
+| shorter, longer, as an advert, another ending | A copy of that episode's folder under a new name, beside the old one, so that the published film can be made again. Its `takes.json` lets `studio voice` repeat exactly the recordings of the film; only new lines are chosen anew. (Two old ones too: `s01` and `a01` of `satu_payung_2` come from the first film.) |
 
 The wishes for the story come from the user, word for word. Everything this page leaves open is free.
 
@@ -92,8 +92,15 @@ _s = importlib.util.spec_from_file_location("filem_lama", os.path.join(os.path.d
 before = importlib.util.module_from_spec(_s); _s.loader.exec_module(before)       # before.dewan(...), before.payung(...), before.gugus(...)
 ```
 
-A whole scene comes back as a memory with `memory(c, fn)` (E2): `memory(c, lambda k: before.child(k, t, d, A))`. If the third film needs one of these, it has earned a place in the
-engine: move it to props.py or sets.py, on to a sheet, and let the older episode import it from there.
+A whole scene comes back as a memory with `memory` (E2), a pale picture in the frame of an old photograph. The old scene waits for words of its own film, so tell it when
+they fall; `KeyError: 'Biar'` means that it waits for a word you did not give:
+
+```python
+before.memory(c, lambda k: before.dewan(k, 540, 1000, 1.05, t))                                    # a scene or a place of the last film
+before.memory(c, lambda k: before.before.child(k, t, d, before.Then(Biar=1.2)))                    # of the film before that one (E1)
+```
+
+If the third film needs one of these things, it has earned a place in the engine: move it to props.py or sets.py, on to a sheet, and let the older episode import it from there.
 
 ## 5. How the last sequel was built
 

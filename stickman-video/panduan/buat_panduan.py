@@ -280,7 +280,7 @@ table(["Watak", "Ciri yang tidak berubah", "Suara", "Nama dalam skill"],
       [3.0, 6.6, 2.9, 4.5])
 
 H2("Siri Satu Payung: siapa siapa")
-picture("9-watak-siri.jpg", alt="Helaian 9: semua watak siri Satu Payung dengan nama suara, dan sembilan muka tambahan")
+picture("9-watak-siri.jpg", w=14.6, alt="Helaian 9: semua watak siri Satu Payung dengan nama suara, dan sembilan muka tambahan")
 table(["Watak", "Ciri yang tidak berubah", "Suara", "Nama dalam skill"],
       [["Suami baru, lelaki kaya kedua", "Janggut, rambut berombak. Sut krim di luar, baju hitam di rumah", "bos", "bos, bos_rumah, bos_nikah"],
        ["Isteri di rumah besar, dan sebagai pengantin", "Tudung dan muka yang sama, warna lebih pudar di rumah besar. Mahkota kecil pada hari nikah", "isteri", "wife_rumah, pengantin"],

@@ -5,9 +5,12 @@ the approved recording again, to the last digit. Another kind reads the sentence
 likeness .98, .98 and .89 for three voices, while somebody else, also one invented from the same description, stays below .75.
 So the originals are worth fetching: they are in every package of this skill (.skill), also in the one in the owner's Drive.
 
+A line of an old film comes out again to the last digit only after exactly the same reference file. One step of rounding, which nobody hears, is enough to
+make the voice read the sentence another way. That is why each original is kept as finely as it was when its films were recorded (bits).
+
 voice_prints.json keeps two things of every approved voice:
   id      SHA-256 of the recording itself        print   256 numbers that describe how this person sounds
-  bits    how finely it is stored. The lines of the films were spoken after exactly this file; rounded once more, they come out a little different"""
+  bits    16 or 24"""
 import argparse
 import glob
 import hashlib
@@ -139,7 +142,7 @@ def main():
                 near = max(((float(np.dot(p, v["print"])), k) for k, v in old.items()), default=(0, "-"))
                 old[who] = dict(id=sound_id(f), bits=int(sf.info(f).subtype[-2:]), print=[round(float(v), 4) for v in p])
                 with open(PRINTS, "w") as out:
-                    out.write("{\n" + ",\n".join(f"{json.dumps(k)}: {json.dumps(v)}" for k, v in old.items()) + "\n}\n")
+                    out.write("{\n" + ",\n".join(f"{json.dumps(k)}: {json.dumps(v)}" for k, v in sorted(old.items(), key=lambda q: list(BANK).index(q[0]))) + "\n}\n")
                 print(f"  NEW     {who}: approved now. Closest other voice: {near[1]} {near[0]:.2f}" + ("  (above .75 people mix them up)" if near[0] > .75 else ""))
                 continue
         if not os.path.exists(f):

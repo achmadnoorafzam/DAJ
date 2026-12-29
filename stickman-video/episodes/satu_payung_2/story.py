@@ -35,8 +35,8 @@ LINES = [  # id, speaker, narrator?, text, delivery
     ("n18", "isteri", 1, "Isteri diuji, masa suami tak ada apa-apa. Suami diuji... masa dia ada segalanya.", "calm, wise, bittersweet, slow"),
 ]
 
-# Recording recipe. These two lines are the recordings of the first telling.
-TAKES = {"s01": dict(seed=113), "a01": dict(seed=123)}
+# s01 and a01 are recordings of the first telling, spoken after another reference file. Recorded anew, `voice` chooses a good reading for them.
+TAKES = {}
 
 # Caption phrases: one string per caption, "/" = second row. Words must match LINES exactly.
 CAPS = {
