@@ -59,6 +59,10 @@ LOOKS["girl_seragam"] = dict(LOOKS["girl_school"], col="#2f5fb0", col2="#5b86cf"
 LOOKS["tukang_kebun"] = dict(LOOKS["father"], seed=33, cap="jerami", col="#7f9c63", collar="#94b077", pants="#6a5a48", roll=True, shoe="#3c4c44", towel="#ffffff")
 LOOKS["isteri_dia"] = dict(LOOKS["neighbour"], tudung="#5b6fb0", col="#2f3a63", col2="#6a78ab", dots="#c6cfee", seed=31)
 LOOKS["anak_dia"] = dict(LOOKS["boy"], col="#7ec48a", seed=32)
+LOOKS["sofea"] = dict(LOOKS["woman"], col="#5c9484", col2="#447567", shoe="#447567", haircol="#4a3438", lips="#b84a5c", seed=41)          # the elegant woman, paler, years later
+LOOKS["anak_sofea"] = dict(LOOKS["anak_dia"], size=.54, headk=1.22, seed=43)
+LOOKS["rizal"] = dict(LOOKS["hub_tired"], col="#dcd6c6", vest="#e07f3a", pants="#4a586b", seed=2)                                       # a labourer again: worn clothes
+LOOKS["rizal_topi"] = dict(LOOKS["rizal"], helmet="#e9b93a")
 
 # ---------------------------------------------------------------- expressions
 E0 = dict(eye=1.0, happy=0.0, lid=0.0, lx=0.0, ly=0.0, by=0.0, ba=0.0, mc=.25, mw=.30, mo=0.0, smirk=0.0, blush=.35,
