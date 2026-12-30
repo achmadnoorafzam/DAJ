@@ -408,19 +408,22 @@ def screen(folder):
     S.save(folder, "8-bingkai")
 
 
-SERIES = [("Keluarga", [("wife", "Isteri", "isteri"), ("wife_rumah", "Isteri, rumah besar", "isteri"), ("pengantin", "Isteri, hari nikah", "isteri"), ("girl", "Anak, masih kecil", "anak"),
-                        ("girl_school", "Anak, sekolah", "anak"), ("girl_nikah", "Anak, hari nikah", "anak")]),
+SERIES = [("Keluarga", [("wife", "Mira (isteri)", "isteri"), ("wife_rumah", "Mira, rumah besar", "isteri"), ("pengantin", "Mira, hari nikah", "isteri"), ("girl", "Shila, masih kecil", "anak"),
+                        ("girl_school", "Shila (anak)", "anak"), ("girl_nikah", "Shila, hari nikah", "anak")]),
           ("Lelaki dalam hidupnya", [("hub_home", "Suami pertama, susah", "suami"), ("hub_rich", "Suami pertama, kaya", "suami"), ("tycoon", "Lelaki kaya pertama", "kaya"),
-                                     ("bos", "Suami baru, di luar", "bos"), ("bos_rumah", "Suami baru, di rumah", "bos"), ("bos_nikah", "Suami baru, nikah", "bos")]),
-          ("Orang lain", [("woman", "Perempuan lain", "perempuan"), ("isteri_dia", "Isteri lama suami baru", None), ("anak_dia", "Anak mereka", None), ("nurse", "Jururawat", None),
-                          ("doctor", "Doktor", None)])]
+                                     ("bos", "Azli (suami baru)", "bos"), ("bos_rumah", "Azli, di rumah", "bos"), ("bos_nikah", "Azli, hari nikah", "bos")]),
+          ("Orang lain", [("woman", "Perempuan lain", "perempuan"), ("isteri_dia", "Isteri lama Azli", None), ("anak_dia", "Anak mereka", None), ("nurse", "Jururawat", None),
+                          ("doctor", "Doktor", None), ("tukang_kebun", "Pakcik tukang kebun", "bapa")]),
+          ("Pakaian lain", [("wife_masak", "Mira, di dapur", "isteri"), ("girl_seragam", "Shila, baju sekolah", "anak"), ("wife_apron", "Mira, rumah lama", "isteri"),
+                            ("hub_site", "Suami, tapak bina", "suami"), ("hub_shop", "Suami, kedai", "suami")])]
 MORE = [("CHARM", "Menggoda", "bos"), ("SHY", "Malu", "wife"), ("FLUSTER", "Tersipu", "wife"), ("MOVED", "Terharu", "wife"), ("WORRY", "Risau", "wife"), ("FEAR", "Takut", "girl_school"),
         ("ANGRY", "Marah", "bos_rumah"), ("RAGE", "Mengamuk", "bos_rumah"), ("EMPTY", "Kosong", "wife_rumah")]
 
 
 def series(folder):
     """Who is who in the series "Satu Payung", and the faces that came with its later films."""
-    S = Sheet("9 · WATAK SIRI SATU PAYUNG", "Tulisan kelabu = nama dalam kod, dan suaranya.", 2000, 2320)
+    more = 612 * (len(SERIES) - 3)                                        # every further row of people moves the faces down
+    S = Sheet("9 · WATAK SIRI SATU PAYUNG", "Tulisan kelabu = nama dalam kod, dan suaranya.", 2000, 2320 + more)
     for row, (title, people) in enumerate(SERIES):
         y = 655 + row * 612
         S.head(y - 470, title)
@@ -429,9 +432,9 @@ def series(folder):
             with S.at(x, y, .82) as c:
                 Actor(look, 0, f=1, e=SMILE).draw(c, 1.0)
             S.label(x, y + 42, name, look + (f" · suara {v}" if v else ""))
-    S.head(2021, "Muka tambahan")
+    S.head(2021 + more, "Muka tambahan")
     for i, (n, name, look) in enumerate(MORE):
-        x, y = 2000 * (i + .5) / 9, 2142
+        x, y = 2000 * (i + .5) / 9, 2142 + more
         S.c.save()
         S.c.translate(x, y)
         pz = Actor(look, 0, f=1, s=1.02 if LOOKS[look]["size"] > .9 else .92).pose_at(0, turn=.45)

@@ -268,5 +268,13 @@ does not give way (`gate`, `gembok`, `gugus`, `tombol`), a divorce letter and a 
 stall (`dapur`, `uli`, `gerai`), a car through a puddle (`roda`), a phone that buzzes with a name on it (`telefon`), a drawing by a child, crushed and smoothed (`kita`,
 `paper_ball`, `ratakan`), a plate and a glass that break (`sejuk`, `pukul`), falling coins and notes (`tabur`, `guling`), a camera that leaves through a barred window (`undur`).
 
+In `episodes/selangkah_lagi`: two people asleep in a bed seen from its foot end, under an open umbrella (`bilik`, `katil`, `tidur`, `selimut`), a man who comes in at night and is only a
+shadow (`masuk`, `dia`), fire in an oil drum with sparks, smoke and a match (`tong`, `dalam_tong`, `korek`, `nyala`, `percikan`, `asap`), paper that burns from its edges (`kita_hangus`),
+an umbrella that burns down to its ribs (`payung_api`, `rangka`); a morning told by hands: curtains, an apron, an egg, a ribbon (`tirai`, `ikat`, `telur`, `reben`), a mirror
+wiped clear (`cermin`), a bird that flies away (`burung_`), a breakfast table (`meja_makan`, `pinggan`, `cawan`), a door that falls shut on a face (`lambat`), a padlock and its hasp very
+near (`pintu_dekat`, `hasp`), a bag that is packed (`beg_isi`); the front door cut open, inside and outside in one picture (`ambang`, `daun_pintu`), a fist on wood (`ketuk`), a stool as a
+ram (`hentam`), a hedge with shears, a barrow, a hoe that breaks a lock (`gunting`, `sorong_`, `cangkul`, `pecah`); two who run hand in hand (class `Dua`), the way to a gate that comes
+nearer (`jalan_keluar`), a shoe before a line on the ground (`terhenti`, `kaki_ragu`, `pecut`), a scrap of paper in the wind (`pulang`), a wide road in the rain (`jalan_besar`, `berpayung`).
+
 **A pose that Actor does not know**: `person(c, look, pose(x=, y=, s=, f=, lean=, aF=, aB=, lF=, lB=, ...), face, t, seed)` draws any pose from the same
 bones. Look at frames of it (`studio frames`) before you trust it.

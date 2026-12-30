@@ -54,6 +54,9 @@ LOOKS["bos_nikah"] = dict(LOOKS["bos"], hair="short", haircol="#1d1b20", cap="so
 LOOKS["wife_rumah"] = dict(LOOKS["wife"], tudung="#e2a0ab", col="#7d8398", col2="#a3a9bb", dots="#cfd4e0")
 LOOKS["pengantin"] = dict(LOOKS["wife"], tudung="#f9cfd3", col="#fbf0da", col2="#fffaf0", dots="#dcb04a", shoe="#d9ac45", crown=True)
 LOOKS["girl_nikah"] = dict(LOOKS["girl_school"], col="#ffd9df", col2="#ffeef0", shoe="#d9ac45")
+LOOKS["wife_masak"] = dict(LOOKS["wife_rumah"], apron="#fdf3df")
+LOOKS["girl_seragam"] = dict(LOOKS["girl_school"], col="#2f5fb0", col2="#5b86cf", sleeve="#ffffff", collar="#ffffff", shoe="#eef2f6")
+LOOKS["tukang_kebun"] = dict(LOOKS["father"], seed=33, cap="jerami", col="#7f9c63", collar="#94b077", pants="#6a5a48", roll=True, shoe="#3c4c44", towel="#ffffff")
 LOOKS["isteri_dia"] = dict(LOOKS["neighbour"], tudung="#5b6fb0", col="#2f3a63", col2="#6a78ab", dots="#c6cfee", seed=31)
 LOOKS["anak_dia"] = dict(LOOKS["boy"], col="#7ec48a", seed=32)
 
@@ -292,7 +295,8 @@ def arm(c, a, e, h, s, L, front):
     elif k == "dress":
         limb(c, a, e, h, s)
         b = seg(a, e, .55 if L.get("short") else .9)
-        col = L["col"] if front else shade(L["col"], -.18)
+        col = L.get("sleeve", L["col"])
+        col = col if front else shade(col, -.18)
         c.drawLine(*a, *b, P(INK, 1, (LIMB + 14) * s))
         c.drawLine(*a, *b, P(col, 1, (LIMB + 5.5) * s))
     else:
@@ -364,10 +368,29 @@ def torso_tee(c, j, L, t):
     c.restore()
     c.drawPath(p, P(INK, 1, OUT * s))
     if L.get("collar"):
-        cc = seg(a, b, .5 + .12 * j.turn)
-        for sg in (-1, 1):
-            q = poly([cc, (cc[0] + sg * 17 * s, cc[1] - 1 * s), (cc[0] + sg * 11 * s, cc[1] + 17 * s)])
-            shape(c, q, L["collar"], INK, 3 * s)
+        collar(c, j, L, a, b)
+
+
+def collar(c, j, L, a, b):
+    """Two tips of a shirt collar; a and b are the ends of the shoulder line."""
+    s = j.s
+    cc = seg(a, b, .5 + .12 * j.turn)
+    for sg in (-1, 1):
+        q = poly([cc, (cc[0] + sg * 17 * s, cc[1] - 1 * s), (cc[0] + sg * 11 * s, cc[1] + 17 * s)])
+        shape(c, q, L["collar"], INK, 3 * s)
+
+
+def towel(c, j, L):
+    """A small towel round the neck, as people wear it who work in the sun."""
+    s, n, u = j.s, j.nrm, j.up
+    at = lambda x, y: (j.sh[0] + n[0] * x * s - u[0] * y * s, j.sh[1] + n[1] * x * s - u[1] * y * s)
+    o = 5 * j.turn
+    for x0, x1, L_ in ((-21, -15, 58), (19, 13, 74)):
+        q = poly([at(x0 + o - 8, -6), at(x0 + o + 9, -6), at(x1 + o + 9, L_), at(x1 + o - 9, L_)])
+        c.drawPath(q, P(L["towel"]))
+        for y in (L_ - 9, L_ - 16):
+            c.drawLine(*at(x1 + o - 9, y), *at(x1 + o + 9, y), P("#d8574a", .9, 3.4 * s, "butt"))
+        c.drawPath(q, P(INK, 1, 4 * s))
 
 
 def torso_suit(c, j, L, t):
@@ -581,6 +604,8 @@ def torso_dress(c, j, p, L, t):
         c.drawPath(q, P("#1c2340", .30 * p["wet"]))
         c.restore()
     c.drawPath(q, P(INK, 1, OUT * s))
+    if L.get("collar"):
+        collar(c, j, L, a, b)
 
 
 def seat_legs(c, j, p, L):
@@ -644,6 +669,8 @@ def seat_dress(c, j, p, L, t):
         c.drawPath(q, P("#1c2340", .30 * p["wet"]))
     c.restore()
     c.drawPath(q, P(INK, 1, OUT * s))
+    if L.get("collar"):
+        collar(c, j, L, a, b)
 
 
 def torso_gown(c, j, p, L, t):
@@ -1119,7 +1146,7 @@ def clear_glasses(c, tr, nod):
 
 
 def cap_draw(c, tr, kind, col, ow):
-    """songkok: black velvet cap with a flat top. kopiah: soft white cap."""
+    """songkok: black velvet cap with a flat top. jerami: the wide straw hat of a gardener. kopiah: soft white cap."""
     q = skia.Path()
     if kind == "songkok":
         col, o = col or "#25232b", tr * .05
@@ -1131,6 +1158,30 @@ def cap_draw(c, tr, kind, col, ow):
         q.close()
         shape(c, q, col, INK, ow, shader=lin((-.8, -1.3), (.9, -.4), [shade(col, .26), col, shade(col, -.2)], [0, .5, 1]))
         c.drawPath(quad((-.79 + o, -1.145), (0 + o, -1.05), (.79 + o, -1.145)), P(shade(col, .30), .8, .035))
+    elif kind == "jerami":
+        c.translate(0, -.10)                 # high enough to leave the brows free
+        col, o = col or "#e6c27a", tr * .10
+        q.moveTo(-.80 + o, -.62)
+        q.cubicTo(-.84 + o, -1.16, -.62 + o, -1.50, -.20 + o, -1.46)
+        q.quadTo(o, -1.38, .20 + o, -1.46)
+        q.cubicTo(.62 + o, -1.50, .84 + o, -1.16, .80 + o, -.62)
+        q.close()
+        shape(c, q, col, INK, ow, shader=lin((-.6, -1.5), (.8, -.5), [shade(col, .30), col, shade(col, -.20)], [0, .5, 1]))
+        c.save()
+        c.clipPath(q, doAntiAlias=True)
+        for i in range(4):
+            c.drawPath(quad((-.9 + o, -1.20 + i * .15), (o, -1.32 + i * .16), (.9 + o, -1.20 + i * .15)), P(shade(col, -.30), .75, .028))
+        c.drawPath(quad((-.9 + o, -.74), (o, -.86), (.9 + o, -.74)), P("#7a4a34", 1, .17))
+        c.restore()
+        b = skia.Path()
+        b.moveTo(-1.66 + o * 1.6, -.50)
+        b.cubicTo(-1.10 + o, -.88, 1.10 + o, -.88, 1.66 + o * 1.6, -.50)
+        b.cubicTo(1.20 + o, -.30, -1.20 + o, -.30, -1.66 + o * 1.6, -.50)
+        b.close()
+        shape(c, b, col, INK, ow, shader=lin((-1.6, -.8), (1.6, -.3), [shade(col, .28), col, shade(col, -.22)], [0, .5, 1]))
+        c.drawPath(quad((-1.34 + o * 1.4, -.52), (o, -.38), (1.34 + o * 1.4, -.52)), P(shade(col, -.34), .8, .03))
+        c.drawPath(quad((-1.1 + o * 1.4, -.60), (o, -.50), (1.1 + o * 1.4, -.60)), P(shade(col, -.34), .6, .026))
+        c.translate(0, .10)
     else:
         col = col or "#f6f3ea"
         q.moveTo(-1.05, -.36)
@@ -1222,6 +1273,8 @@ def person(c, look, p, e=NEUTRAL, t=0.0, seed=0, talk=0.0, mid=None, held_b=None
         torso_gown(c, j, p, L, t)
     if L.get("sampin"):
         sampin(c, j)
+    if L.get("towel"):
+        towel(c, j, L)
     if mid:
         mid(c, j)
     raised = p.get("armtop")

@@ -90,3 +90,10 @@ in one go: spelling, no Indonesian words, every line there. Then hand it over.
 - A sequel in a new session that began with questions the last session had answered: who is who, what happened, what the user likes. It is written down now: series.md. Keep it true.
 - The published film could not be made again in another session, because nobody had noted which take was in it: `takes.json` is committed with the story.
 - "The recipe gives the same voice" was true for one kind of processor only. The voice lock compares; the originals are in the package in Drive.
+- A plate that glided the last centimetres by itself: the table was lower than her hands could reach. Lean the body (20-25 degrees), and let the thing follow the hand (`j.hF`) until it stands.
+- An arm that crossed his own face while he lifted something: lift it *beside* the face (a target relative to the shoulder, `(106, -86)`) and let him walk off with it (`walk(..., turn=False)`).
+- A stool swung over the head covered her face: at the height of the waist, like a ram, the face stays free, and the face is what people look at.
+- Gestures became too quick after the recording, because imagined words had been longer than the spoken ones: run the audit again once every line is recorded, and tie the end of a
+  gesture to the *next* event (`tg - .56`) instead of counting from the last one.
+- A name the recogniser does not know ("Shila" is written "Sheila", "nekad" "nekat", "nakal ke" "nakalkah", "tu" "itu"): such lines get a bad score although they are right. Choose their take by
+  hand: like above .85, pitch within 4 semitones, everything else in the line heard correctly.

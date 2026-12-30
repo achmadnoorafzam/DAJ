@@ -18,16 +18,18 @@ The wishes for the story come from the user, word for word. Everything this page
 
 ## 2. The people
 
-Picture: `sheets/9-watak-siri.webp`. Nobody has a name; they are "suami aku", "anak aku", "dia". That is on purpose: viewers put their own people there.
+Picture: `sheets/9-watak-siri.webp`. In the first two films nobody has a name. For the third one the owner gave three: the wife is **Mira**, the daughter **Shila**, the new husband
+**Azli**. They stay. The others have none yet ("suami aku", "pakcik"); do not invent names for them. Mira calls the child *Shila* or *sayang*, the child calls itself *adik*.
 
 | who | looks | voice | how this person is | speaks |
 |---|---|---|---|---|
-| **The wife**, mother, tells every film | `wife` (pink scarf, purple dress, outside and in the old house) · `wife_apron` · `wife_rumah` (the same, faded: the big house) · `pengantin` | `isteri` | sews, cooks, sells kuih; proud, gentle. Was tempted once and held back. Never begs, never takes revenge | tells as *aku*; to men *saya / awak*; to her first husband *saya / abang*; to the child *ibu / adik* |
-| **The daughter** | `girl` (small) · `girl_school` (now) · `girl_nikah` | `anak` | sees everything, says little, and then the truth. In the end it is she who holds the umbrella | *ibu / adik*. Once *aku*: "Aku rindu kita yang dulu...", the user's own words |
+| **Mira**, the wife, mother, tells every film | `wife` (pink scarf, purple dress, outside and in the old house) · `wife_apron` · `wife_rumah` (the same, faded: the big house) · `wife_masak` (faded, with apron) · `pengantin` | `isteri` | sews, cooks, sells kuih; proud, gentle. Was tempted once and held back. Never begs, never takes revenge | tells as *aku*; to men *saya / awak*, to Azli *saya / awak*; to her first husband *saya / abang*; to the child *ibu*, *Shila*, *sayang* |
+| **Shila**, the daughter | `girl` (small) · `girl_school` (now) · `girl_seragam` (school uniform, blue) · `girl_nikah` | `anak` | sees everything, says little, and then the truth. In the end it is she who holds the umbrella | *ibu / adik*. Once *aku*: "Aku rindu kita yang dulu...", the user's own words |
 | **First husband** | `hub_site`, `hub_home`, `hub_tired` (poor) · `hub_shop` · `hub_rich` | `suami` | loved them, worked day and night, sewed the umbrella. Weak when he was flattered, not wicked | *abang / awak* |
 | **First rich man** | `tycoon` (dark glasses, moustache, black suit) | `kaya` | helps for real, praises, hopes. Never told her to leave her husband; let her go when she said no | *saya / awak* |
 | **The other woman** | `woman` (long hair, green dress) | `perempuan` | elegant; praises the husband just as the rich man praised the wife | *saya / abang* |
-| **The new husband**, second rich man | `bos` (beard, cream suit: outside) · `bos_rumah` (black: at home) · `bos_nikah` | `bos` | charm outside, ownership inside. Everything is a gift he can count up | *saya / awak* until the wedding, *aku / kau* in anger |
+| **Azli**, the new husband, second rich man | `bos` (beard, cream suit: outside) · `bos_rumah` (black: at home) · `bos_nikah` | `bos` | charm outside, ownership inside. Everything is a gift he can count up. Provides enough food and money, thanks for nothing, burns what was there before him | *saya / awak* until the wedding, *aku / kau* since then |
+| **The gardener** of the big house | `tukang_kebun` (straw hat, green shirt, small towel) | `bapa` | old, kind, afraid of his master. Hears her scream, breaks the lock with his hoe, leaves the big gate open | *puan*, *tuan*; the child says *pakcik* |
 | His first wife, their son | `isteri_dia`, `anak_dia` | none yet | seen only in a picture and as the name "Isteri" on his phone | - |
 | Nurse, doctor | `nurse`, `doctor` | none yet | | |
 
@@ -59,17 +61,27 @@ torn; he sewed a yellow patch on it by hand. In the rain he held it over them an
 5. Night. She smooths the drawing. Indoors, in his dark hall, the child opens the old red umbrella over both of them: "Aku rindu kita yang dulu..." The camera
    leaves through the barred window. Closing card: "Bumbung besar, belum tentu tempat berteduh. Patut dia bertahan, atau pergi?"
 
+**"Satu Payung 3: Selangkah lagi"** (`episodes/selangkah_lagi`, 4:42), the owner's own outline:
+1. The same night. Mira soothes Shila until both are asleep under the red umbrella. Azli comes in without a sound, takes the drawing and the umbrella and burns them in an oil drum in the yard:
+   "Aku sudah jadi suami kau lah, Mira. Sepatutnya kau tak perlu bawa kenangan suami lama kau di dalam rumah aku."
+2. Morning. She goes on: breakfast, the child's uniform. Inside: "Aku sangat sedih, penuh tekanan..." He does not eat one bite, locks the door, drives off to the office; Shila never gets to school.
+3. She packs one bag; the umbrella is gone, she does not know why. She pushes, knocks, rams the door with a stool. Her scream reaches the gardener; he breaks the lock with his hoe.
+4. They run to the big gate. One step more and she is free, and she stops: "Aku masih isterinya yang sah. Apakah tindakan aku ini benar?" He never gave too little. Is it that she does not love him? They turn back.
+5. Beside the house they find what is left: "Ibu... KITA dah terbakar." She takes the burnt umbrella, Shila the burnt scrap of the drawing, and this time they run through the gate. Rain on the big road, the burnt
+   umbrella over both: "Ibu... kita nak pergi mana?" Closing card: "Cukup makan, belum tentu cukup disayangi. Kalau anda Mira: patah balik, atau terus pergi?" BERSAMBUNG, and the number of Talian Kasih.
+
 **Open at the end of the last film** (nothing here is decided; the user decides):
-- Mother and daughter are still in the locked house, with the red umbrella and the drawing. He has the keys; the child goes to school.
-- The closing card asked the viewers whether she should stay or go. Ask the user what the comments say: a sequel that answers them brings people back.
-- His first wife has rung once. She has not been heard or met.
-- The first husband has not been seen since the divorce. The first rich man was paid back and has nothing to be sorry for.
+- Mira and Shila are on the main road in the rain with one bag, the umbrella frame and the scrap of paper. Where do they go? (The old house still exists; the first husband has not been seen since the divorce.)
+- They are still married, he has not divorced her. Azli is at the office and does not know yet. The lock is broken; the gardener helped her, and Azli can find that out.
+- The closing card asked the viewers whether she should turn back or go. Ask the user what the comments say: a sequel that answers them brings people back.
+- Azli's first wife has rung once. She has not been heard or met. The first rich man was paid back and has nothing to be sorry for.
+- Shila missed school that day; she still wears the uniform and the school bag.
 
 **Not in this series:** "Mak Masih Tunggu" (`episodes/mak_tunggu`, 0:45): a busy son, a mother who fell asleep hugging the phone.
 
 ## 4. Things and places
 
-`E1` = `episodes/satu_payung_2/shots.py`, `E2` = `episodes/bawah_bumbung_dia/shots.py`. Everything else is in the engine (`studio list props sets`).
+`E1` = `episodes/satu_payung_2/shots.py`, `E2` = `episodes/bawah_bumbung_dia/shots.py`, `E3` = `episodes/selangkah_lagi/shots.py`. Everything else is in the engine (`studio list props sets`).
 
 | thing | what it means here | drawn by |
 |---|---|---|
@@ -81,9 +93,17 @@ torn; he sewed a yellow patch on it by hand. In the rain he held it over them an
 | rings, bangle | hers given up for him, his given up for another | `ring`, `rings` (E1), `cincin` (E2), `bangle` |
 | keys, padlock, barred window | a roof that owns you | `gugus`, `gembok`, `tombol`, `bars` (E2) |
 | torn white school shoes | why she said yes | `kasut_putih` (E2) |
+| the burnt umbrella: bare ribs, a rest of red cloth with the yellow patch | he can burn the cloth, not what it stood for. She holds it over the child although it no longer keeps out the rain | `rangka` (E3), carried by both `berpayung`, folded `hangus_siang` |
+| the scrap of "KITA": mother and child are left, the father is burnt away | "KITA dah terbakar" | `kita_hangus` (E3) |
+| oil drum in the yard, match, fire, ash | what he does at night without a word | `tong_belakang` + `tong_depan`, `korek`, `nyala`, `percikan`, `asap`, `guni` (E3) |
+| the brown bag | one bag, one child: all she takes along | `beg_buka`, `beg_isi` (E3); closed and carried: class `Dua` (mother and child who run together, E3) |
+| stool, hoe, shears, barrow | the way out: hers alone does not work, with help it does | `bangku`, `cangkul`, `gunting`, `sorong_` (E3) |
+| the untouched breakfast | no thanks | `pinggan`, `cawan`, `meja_makan` (E3) |
 
 Places: old house `kampung`, `hut`, by night `lampu`, `duduk` (E2) · hospital `ward`, `emergency`, `hall` (E1) · his company `city`, `street` (E1) · her stall `tepi_jalan` (E2) ·
-the big house from outside `halaman`, `gate`, the hall `dewan`, `balai`, from the window `terkurung` (E2) · the wedding `majlis` (E2).
+the big house from outside `halaman`, `gate`, the hall `dewan`, `balai`, from the window `terkurung` (E2) · the wedding `majlis` (E2) · Shila's bedroom `bilik`, the bed `di_katil`, the hall in the
+morning `dewan_pagi`, the front door cut open so that one sees inside and outside `ambang`, the garden with hedges `taman`, the way to the gate `jalan_keluar`, the gate `pagar`, the yard with the drum `laman`,
+the main road in the rain `jalan_besar` (all E3).
 
 Use what is there: the same hall drawn a second time is another hall, and people notice. Take functions of an earlier film like this (E2 does it at its top):
 
@@ -100,7 +120,7 @@ before.memory(c, lambda k: before.dewan(k, 540, 1000, 1.05, t))                 
 before.memory(c, lambda k: before.before.child(k, t, d, before.Then(Biar=1.2)))                    # of the film before that one (E1)
 ```
 
-If the third film needs one of these things, it has earned a place in the engine: move it to props.py or sets.py, on to a sheet, and let the older episode import it from there.
+The third film took the umbrella, the drawing, the keys and the hall of E2 in just this way (`before.` in its shots.py and sound.py), and nothing had to be drawn twice. Only the people went into the engine.
 
 ## 5. How the last sequel was built
 
@@ -108,6 +128,10 @@ Worth keeping, because it answers what every part has to do: hook from the *midd
 umbrella / the child under the table when he comes home), title, then "SEBELUM INI": 13 seconds of the old film with its strongest line, then the new story from the very
 next day. A second turn in the middle (the locked door). A picture without words at least every 40 seconds. The hardest scene is told by things: shadows, a glass, white,
 black. The last sentence belongs to the child, the last picture to the umbrella, the card asks a question that the next film can answer.
+
+The third film did the same in a longer form (nearly five minutes, 49 scenes): hook = what he did in the night + the foot that stops at the gate; 23 seconds of "SEBELUM INI"; and the picture of the hook comes back
+twice, first when she stops, then when she does not. What the owner's outline left open was filled with small causes, so that nobody asks "but how?": the gardener leaves the gate open, his hoe breaks the
+lock, the wind brings the scrap of paper to her feet. Tell the owner about such additions.
 
 A film must also work for somebody who has not seen the others.
 
