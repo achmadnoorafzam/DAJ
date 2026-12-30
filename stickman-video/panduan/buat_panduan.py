@@ -248,10 +248,10 @@ bullets("**Lukisan:** semua helaian rujukan dilukis semula dan dibandingkan. Per
         "**Gerakan:** setiap bingkai diukur sebelum video dibuat.")
 p("Apa yang anda buat setiap kali:", keep=True)
 bullets("Buka sesi baharu di **claude.ai/code** dan pilih projek **DAJ**.",
-        "Tulis permintaan. Untuk sambungan, sebut tajuknya: “Buat sambungan Satu Payung 2: ...”. Untuk cerita lain, sebut “watak dan gaya yang sama”.",
+        "Tulis permintaan. Untuk sambungan, sebut tajuknya: “Buat sambungan Satu Payung 3: ...”. Untuk cerita lain, sebut “watak dan gaya yang sama”.",
         "Selepas menonton, beritahu apa yang anda suka dan tidak suka. Itu ditulis dalam buku siri untuk sesi seterusnya.",
         st="List Number")
-p("Kalau sesi baharu itu tidak kenal skill stickman, buka semula dan pilih cabang **claude/blissful-brown-0cw8ok** di sebelah nama projek.")
+p("Kalau sesi baharu itu tidak kenal skill stickman, buka semula dan pilih cabang **claude/ecstatic-einstein-jkm7ke** di sebelah nama projek.")
 
 H1("Yang tetap dan yang berubah")
 table(["Sentiasa sama", "Berubah setiap video"],
@@ -281,11 +281,13 @@ table(["Watak", "Ciri yang tidak berubah", "Suara", "Nama dalam skill"],
 
 H2("Siri Satu Payung: siapa siapa")
 picture("9-watak-siri.jpg", w=14.6, alt="Helaian 9: semua watak siri Satu Payung dengan nama suara, dan sembilan muka tambahan")
+p("Sejak filem ketiga dalam siri ini mereka ada nama: isteri ialah **Mira**, anaknya **Shila**, suami barunya **Azli**.", keep=True)
 table(["Watak", "Ciri yang tidak berubah", "Suara", "Nama dalam skill"],
-      [["Suami baru, lelaki kaya kedua", "Janggut, rambut berombak. Sut krim di luar, baju hitam di rumah", "bos", "bos, bos_rumah, bos_nikah"],
-       ["Isteri di rumah besar, dan sebagai pengantin", "Tudung dan muka yang sama, warna lebih pudar di rumah besar. Mahkota kecil pada hari nikah", "isteri", "wife_rumah, pengantin"],
-       ["Anak pada hari nikah", "Baju merah jambu muda", "anak", "girl_nikah"],
-       ["Isteri lama suami baru, dan anak mereka", "Setakat ini hanya dalam gambar pada telefon", "belum ada", "isteri_dia, anak_dia"]],
+      [["Mira di rumah besar, dan sebagai pengantin", "Tudung dan muka yang sama, warna lebih pudar di rumah besar, apron di dapur. Mahkota kecil pada hari nikah", "isteri", "wife_rumah, wife_masak, pengantin"],
+       ["Shila pada hari nikah, dan ke sekolah", "Baju merah jambu muda. Baju sekolah biru dengan beg biru", "anak", "girl_nikah, girl_seragam"],
+       ["Azli, lelaki kaya kedua", "Janggut, rambut berombak. Sut krim di luar, baju hitam di rumah", "bos", "bos, bos_rumah, bos_nikah"],
+       ["Pakcik tukang kebun", "Topi jerami, misai putih, baju hijau, tuala kecil di bahu", "bapa", "tukang_kebun"],
+       ["Isteri lama Azli, dan anak mereka", "Setakat ini hanya dalam gambar pada telefon", "belum ada", "isteri_dia, anak_dia"]],
       [3.6, 6.2, 2.4, 4.8])
 p("Watak baharu boleh ditambah bila cerita perlukannya. Rangka dan mukanya tetap sama, hanya pakaian dan rambut yang berbeza.")
 
@@ -381,7 +383,8 @@ table(["No.", "Tajuk", "Cerita", "Barang", "Panjang", "Saiz"],
       [["01", "Satu Payung", "Isteri menolak lelaki kaya demi suami yang miskin. Bila suami senang, dia pula yang ditolak.", "Payung", "2:49", "29.9 MB"],
        ["02", "Mak Masih Tunggu", "Anak yang selalu sibuk akhirnya balik kepada mak yang menunggu di sebelah telefon.", "Telefon", "0:45", "4.3 MB"],
        ["03", "Satu Payung (versi baharu)", "Anak sakit, lelaki kaya bayar bil hospital senyap-senyap. Isteri tahan diri, suami pula yang tewas.", "Payung yang dijahit", "2:47", "32 MB"],
-       ["04", "Satu Payung 2: Bawah bumbung dia", "Selepas diceraikan, dia kahwin lagi supaya anaknya ada tempat berteduh. Bumbung besar itu berkunci dari luar.", "Payung merah lama", "4:11", "36.4 MB"]],
+       ["04", "Satu Payung 2: Bawah bumbung dia", "Selepas diceraikan, dia kahwin lagi supaya anaknya ada tempat berteduh. Bumbung besar itu berkunci dari luar.", "Payung merah lama", "4:11", "36.4 MB"],
+       ["05", "Satu Payung 3: Selangkah lagi", "Azli membakar lukisan “KITA” dan payung lama. Mira lari, berhenti di pagar, dan berpatah balik... sampai dia terjumpa abunya.", "Payung yang hangus", "4:42", "37.1 MB"]],
       [1.2, 3.5, 6.6, 2.0, 1.8, 1.9])
 p("Claude boleh memuat naik fail sehingga kira-kira 7 MB sahaja ke Drive. Bagi video yang lebih besar, yang disimpan ialah salinan kecil. "
   "Seret video penuh ke folder episod itu kalau mahu arkib yang lengkap.")
@@ -411,7 +414,9 @@ table(["Versi", "Tarikh", "Perubahan"],
         "Baju kini menutup lutut semasa duduk dan menunggang motosikal, dan telefon tidak lagi melintasi muka."],
        ["2", "28 Disember 2026", "Semakan sebutan lebih ketat, halaman skrip dan salinan kecil untuk arkib. Filem “Satu Payung” versi baharu."],
        ["3", "29 Disember 2026", "Filem sehingga lima minit. Watak dan suara suami baru, sembilan muka tambahan, helaian 9. Buku siri, kunci suara, dan pilihan rakaman setiap filem "
-        "disimpan supaya sesi baharu boleh menyambung dengan tepat."]],
+        "disimpan supaya sesi baharu boleh menyambung dengan tepat."],
+       ["4", "30 Disember 2026", "Nama watak: Mira, Shila, Azli. Pakcik tukang kebun, baju sekolah Shila dan apron Mira di helaian 9. Rumah besar pada waktu pagi, bilik Shila, "
+        "taman, pagar dan jalan besar dalam filem ketiga boleh dipakai semula."]],
       [1.6, 4.0, 11.4])
 
 # page number at the foot

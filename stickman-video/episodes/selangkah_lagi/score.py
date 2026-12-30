@@ -643,7 +643,7 @@ def compose(tl):
     s, B, W, E = Score(), tl.t, tl.w, tl.e
     q = moments(tl)
     # 1 the fire, the run, the step that is missing
-    fire_and_lullaby(s, 0, W("n01", "bakar") - .10, B("terhenti"))
+    fire_and_lullaby(s, 0, W("n01", "satu-satunya") - .20, B("terhenti"))
     one_step(s, B("terhenti"), W("n02", "Tapi") - .14, q["halt"], B("title"))
     motif(s, B("title"), B("dulu"))
     # 2 what happened before
@@ -686,6 +686,7 @@ def level(tl):
     hit = tl.w("n04", "pukul")
     return [(0, 0), (B("title") - .2, 0), (B("title"), -2.5), (B("title") + 1.2, -2.5), (B("dulu"), 0),
             (hit - .10, 1.5), (hit - .02, -60), (B("rindu") - .1, -60), (B("rindu") + .1, 0),                          # the blow: silence
+            (tl.s("a03") - .4, 0), (tl.s("a03") - .1, -7), (tl.e("a03") + .05, -7), (tl.e("a03") + .4, 0),           # she talks in her sleep: hardly louder than breath
             (q["slam"] - .05, 1.5), (q["slam"], -60), (q["lock"] - .05, -60), (q["lock"], 0),                        # the door: silence
             (B("tolong") - .1, 0), (B("tolong"), -2), (B("kebun"), 0),
             (q["light"] - .1, 0), (q["light"] + .3, 1.0), (B("cepat") + 1.0, 0),

@@ -158,11 +158,11 @@ def effects(F):
 
     # 1 the fire --------------------------------------------------------------------------------------------------------------
     A, e0 = V["bakar"], b["terhenti"]
-    t1 = A.w("n01", "bakar") - .16
+    t1 = A.w("n01", "satu-satunya") - .26                               # the fire strikes in the pause, never on the word "bakar"
     bed("crickets", 0, e0, -36, .05, .05, seed=3)
     burn(0, t1 + .1, -21, .05, .1, 3)
     burn(t1, e0 + .02, -15, .05, .05, 4, snaps=20)
-    hit(whoomp(1.5, 2), t1 - .02, -12, 0, "open", .2)
+    hit(whoomp(1.3, 2), t1 - .06, -13, 0, "open", .2)
     hit(fx.boom(2.0, 50, 2), t1 + .02, -16)
     hit(fx.riser(.9, 3), e0 - .9, -25)
     # 2 the run, and one step ---------------------------------------------------------------------------------------------------

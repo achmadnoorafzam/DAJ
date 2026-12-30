@@ -97,3 +97,11 @@ in one go: spelling, no Indonesian words, every line there. Then hand it over.
   gesture to the *next* event (`tg - .56`) instead of counting from the last one.
 - A name the recogniser does not know ("Shila" is written "Sheila", "nekad" "nekat", "nakal ke" "nakalkah", "tu" "itu"): such lines get a bad score although they are right. Choose their take by
   hand: like above .85, pitch within 4 semitones, everything else in the line heard correctly.
+- The word that carries the hook was heard as another word: "suami aku bakar" (burned) as "bakal" (will), because the sentence ran on and the fire roared up on that very word. Give such a
+  word a pause of its own in the text ("bakar... satu-satunya"), and let the cut and the sound strike in that pause, never on the word.
+- "Jangan pergi" came out as "jangan per": a line spoken inside a longer sentence (`say=`) was cut through the stop in "per|gi", since the recogniser's word times can be .4 s early. The
+  cut now goes to the next real pause; write one after the words you want (`say="... pergi... jangan ..."`). A CHECK from `listen` on a short, soft line is a real fault until proven otherwise.
+- "Adik nakal ke?" was heard as "adil makan ke", but only in the finished film: the take had been chosen by its low score, with one word at .46. `voice` now says
+  `unclear nakal 0.46` next to such a take: if the word matters, take another one. Repair all such lines before rendering, each new length costs a full render.
+- A word that lit up late in the caption, only at its second syllable ("ba-KAR"): the stop inside it counted as a pause. `PAUSE = 16` in story.py, it is in the template. If a caption then stays less
+  than half a second ("Pergi..."), join it with the next one: `"Pergi... / sebelum tuan balik."`.

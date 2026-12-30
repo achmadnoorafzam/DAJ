@@ -134,19 +134,40 @@ class Studio:
         return 12 * float(np.log2(hz / self.tone[who])) if hz and self.tone[who] else 0.0
 
 
-def cut_after(words, text, x, sr):
-    """Where to stop when a longer sentence was spoken but only its beginning is wanted: the quietest moment before the next word."""
+def last_of(words, text):
+    """Which of the heard words is the last one of this text."""
     want, got = len(letters(text)), 0
     for i, w in enumerate(words):
         got += len(letters(w[0]))
         if got >= want - 1:
             break
-    a, b = w[2], words[i + 1][1] if i + 1 < len(words) else len(x) / sr
+    return i
+
+
+def cut_after(words, text, x, sr):
+    """Where to stop when a longer sentence was spoken but only its beginning is wanted: the quietest moment before the next word.
+    The recogniser may say half a second too early that a word is over. If that moment is only the stop inside a word ("per|gi"), the next real pause is taken."""
+    i = last_of(words, text)
+    more = i + 1 < len(words)
+    a, b = words[i][2], words[i + 1][1] if more else len(x) / sr
     a, b = a - .06, max(b, a + .10) + .10
     h = sr // 100
-    seg = x[int(a * sr):int(b * sr)]
-    e = np.sqrt(np.mean(seg[:len(seg) // h * h].reshape(-1, h) ** 2, axis=1))
-    return a + (int(np.argmin(e)) + .5) * .01
+    e = np.sqrt(np.mean(x[:len(x) // h * h].reshape(-1, h) ** 2, axis=1))
+    k = int(a * 100) + int(np.argmin(e[int(a * 100):int(b * 100)]))
+    quiet = np.append(np.convolve(e, np.ones(3) / 3, "same") < e.max() * .045, False)
+    runs, i0 = [], 0
+    while i0 < len(quiet):
+        i1 = i0
+        while i1 < len(quiet) and quiet[i1] == quiet[i0]:
+            i1 += 1
+        if quiet[i0] and i1 - i0 >= 16:
+            runs.append((i0, i1))
+        i0 = i1
+    if more and not any(q[0] <= k <= q[1] for q in runs):
+        later = [q for q in runs if k < q[0] < words[i + 1][2] * 100]
+        if later:
+            k = later[0][0] + 8
+    return (k + .5) * .01
 
 
 def judge(m):
@@ -154,6 +175,11 @@ def judge(m):
     rate = m["rate"]
     return (12 * m["cer"] + .3 * len(m["wrong"]) + 2.0 * max(0, .90 - m["like"]) + .5 * max(0, 1.35 - rate) + .5 * max(0, rate - 3.0) + (.4 if m["clip"] else 0)
             + .04 * max(0, abs(m.get("shift", 0)) - 3))
+
+
+def unclear(m):
+    """Words the recogniser had to guess, although it may have guessed right: another take is safer if one of them matters."""
+    return [f"{w[0].strip('.,?!')} {w[3]:.2f}" for w in m["words"] if w[3] < .6 and len(letters(w[0])) > 3]
 
 
 def record(st, lid, who, text, style, seed, say=None, cut=None):
@@ -167,7 +193,7 @@ def record(st, lid, who, text, style, seed, say=None, cut=None):
         assert letters(say).startswith(letters(text)), f"{lid}: 'say' has to begin with the words of the line"
         end = cut or cut_after(words, text, x, st.sr)
         x = x[:int(end * st.sr)]
-        words = [w for w in words if w[1] < end - .02]
+        words = [w for w in words[:last_of(words, text) + 1] if w[1] < end - .02]
         heard = " ".join(w[0] for w in words)
     sf.write(path + ".wav", x, st.sr, subtype="PCM_24")
     talk = max(.1, words[-1][2] - words[0][1]) if words else .1
@@ -298,7 +324,7 @@ def main():
             t = time.time()
             m = record(st, lid, who, text, style, seed, r.get("say"), r.get("cut"))
             q = judge(m)
-            print(f"{lid} take {seed}: {m['dur']:5.2f} s  {'heard ' + ', '.join(m['wrong']) if m['wrong'] else 'words ok'}  like {m['like']:.2f}  {m['rate']:.1f} words/s  {m['hz']} Hz ({m['shift']:+.0f})  score {q:.2f}  ({time.time() - t:.0f} s)  {m['hyp']}", flush=True)
+            print(f"{lid} take {seed}: {m['dur']:5.2f} s  {'heard ' + ', '.join(m['wrong']) if m['wrong'] else 'words ok'}{'  unclear ' + ', '.join(unclear(m)) if unclear(m) else ''}  like {m['like']:.2f}  {m['rate']:.1f} words/s  {m['hz']} Hz ({m['shift']:+.0f})  score {q:.2f}  ({time.time() - t:.0f} s)  {m['hyp']}", flush=True)
             if best is None or q < best[0]:
                 best = (q, seed, m)
             if q < .10 or was and seed == was["seed"] and q < was["score"] + .02:      # good enough, or the very take that is in the film

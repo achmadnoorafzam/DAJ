@@ -1065,7 +1065,7 @@ def dia_api(c, t, a, api_=1.0, gelap=tint(.34, .30, .42, sat=.8), x=None, y=None
 # ================================================================= the hook
 def bakar(c, t, d, A):
     a = "n01"
-    t1 = A.w(a, "bakar") - .16
+    t1 = A.w(a, "satu-satunya") - .26                                # he burns - and in the silence after that word: what he burns
     if t < t1:                                                       # above, behind the bars, they sleep. Below he feeds the fire
         k = smooth(t / t1)
         cx, cy, z = lerp(540, 552, k), lerp(936, 952, k), lerp(1.12, 1.23, k)

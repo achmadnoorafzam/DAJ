@@ -58,7 +58,7 @@ machine if they have not heard them yet.
 |---|---|
 | too fast (over 3 words/s) | "..." where a breath belongs, a comma, "very slow" as the first words of the delivery |
 | wrong or swallowed word | write it as it is spoken ("tak" not "tidak"), numbers as words, another word for a rare one |
-| one to three words, sounds rushed | `TAKES = {"s02": dict(say="Abang dah makan. Awak makanlah dulu.")}`: speaks the longer text, keeps the beginning |
+| one to three words, sounds rushed | `TAKES = {"s02": dict(say="Abang dah makan. Awak makanlah dulu.")}`: speaks the longer text, keeps the beginning. Put a full stop or `...` after the words you want, so that there is a pause to cut in |
 | flat | feeling first and concrete: "holding back tears, low voice, slow" |
 | over-acted, too high | calmer words: "quiet", "low voice", "calm"; not "crying", "shouting" |
 | shouted lines all come out too fast | "very slow, cold, menacing, low voice": a man who does not need to shout is worse than one who does |

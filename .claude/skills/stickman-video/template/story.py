@@ -2,6 +2,7 @@
 from voices import BANK
 
 TITLE = "TITLE_HERE"
+PAUSE = 16                                                 # keep: silences shorter than .16 s belong to the word ("ba-kar")
 VOICES = {k: BANK[k] for k in ("lelaki", "ibu")}           # permanent voices, see engine/voices.py
 
 LINES = [  # id, speaker, narrator?, text, delivery (English, 3-6 words)

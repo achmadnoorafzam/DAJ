@@ -66,14 +66,16 @@ class Line:
         self.env = said * (.35 + .35 * np.abs(np.sin(k * 15)))
 
     def _snap(self, e):
-        """The recogniser glues pauses to the next word: move word edges to where the sound really starts / stops."""
+        """The recogniser glues pauses to the next word: move word edges to where the sound really starts / stops.
+        PAUSE in story.py: the shortest silence, in 1/100 s, that is a pause. 16 leaves the stop in "ba-kar" or "cu-kup" inside its word; the first films were made with 9."""
+        least = getattr(story, "PAUSE", 9)
         quiet = np.convolve(e, np.ones(3) / 3, "same") < e.max() * .045
         runs, i = [], 0
         while i < len(quiet):
             j = i
             while j < len(quiet) and quiet[j] == quiet[i]:
                 j += 1
-            if quiet[i] and j - i >= 9:
+            if quiet[i] and j - i >= least:
                 runs.append((i / 100, j / 100))
             i = j
         out = []

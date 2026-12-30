@@ -9,10 +9,11 @@ from voices import BANK
 
 TITLE = "Satu Payung 3: Selangkah lagi"
 LONGEST = 298                                              # asked for: up to five minutes
+PAUSE = 16                                                 # a shorter silence belongs to the word: "ba-kar", "cu-kup"
 VOICES = {k: BANK[k] for k in ("isteri", "anak", "bos", "bapa")}
 
 LINES = [  # id, speaker, narrator?, text, delivery
-    ("n01", "isteri", 1, "Masa kami tidur... suami aku bakar satu-satunya kenangan anak aku.", "quiet, hurt, confessing, intimate storytelling, slow"),
+    ("n01", "isteri", 1, "Masa kami tidur... suami aku bakar... satu-satunya kenangan anak aku.", "quiet, hurt, confessing, intimate storytelling, slow"),
     ("n02", "isteri", 1, "Esoknya, aku lari. Tapi tinggal selangkah lagi nak bebas... aku berhenti.", "tense, hushed storytelling, then quiet and torn, slow"),
     ("n03", "isteri", 1, "Nama aku Mira. Aku kahwin dengan Azli... supaya anak aku, Shila, ada tempat berteduh.", "quiet, sad, intimate storytelling, slow"),
     ("n04", "isteri", 1, "Tapi dia kunci kami dari luar. Dan bila dia marah... dia pukul aku depan anak aku.", "pained, hushed, holding back tears, slow"),
@@ -21,7 +22,7 @@ LINES = [  # id, speaker, narrator?, text, delivery
     ("i01", "isteri", 0, "Dah hilang sakit ibu. Tidurlah, sayang... ibu ada.", "tender, soothing, motherly, almost whispering, slow"),
     ("n05", "isteri", 1, "Malam tu, payung lama kami jadi bumbung. Aku peluk dia... sampai dua-dua tertidur.", "tender, sleepy, gentle storytelling, slow"),
     ("n06", "isteri", 1, "Aku tak sedar... Azli masuk senyap-senyap.", "hushed, chilling, tense, slow"),
-    ("a03", "anak", 0, "Ayah... jangan pergi...", "asleep, dreaming, murmuring, very soft, sad, slow"),
+    ("a03", "anak", 0, "Ayah... jangan pergi...", "asleep, dreaming, soft and sad, every word clear, slow"),
     ("b01", "bos", 0, "Aku sudah jadi suami kau lah, Mira.", "cold, jealous, bitter, low voice, very slow"),
     ("b02", "bos", 0, "Sepatutnya kau tak perlu bawa kenangan suami lama kau... di dalam rumah aku.", "cold, bitter, menacing, low voice, very slow"),
     ("a04", "anak", 0, "Ibu... payung kita mana? Lukisan adik pun tak ada.", "just woken up, confused, worried, innocent"),
@@ -35,7 +36,7 @@ LINES = [  # id, speaker, narrator?, text, delivery
     ("a06", "anak", 0, "Pakcik, tunggu! Adik nak pergi sekolah.", "hurried, pleading, innocent"),
     ("b03", "bos", 0, "Aku dah lambat.", "cold, impatient, low voice, slow"),
     ("n11", "isteri", 1, "Dia kunci rumah... terus pergi pejabat.", "numb, quiet, helpless, slow"),
-    ("a07", "anak", 0, "Ibu... adik nakal ke? Kenapa kita kena kunci?", "very sad, small voice, confused, close to tears, slow"),
+    ("a07", "anak", 0, "Ibu... adik nakal ke? Kenapa kita kena kunci?", "sad little girl, soft, every word clear, close to tears, slow"),
     ("n12", "isteri", 1, "Masa tu aku nekad. Satu beg... seorang anak... tapi payung kami hilang.", "determined, hushed, urgent storytelling, slow"),
     ("n13", "isteri", 1, "Aku tolak. Aku ketuk. Aku hentam sekuat hati. Pintu tu... langsung tak bergerak.", "desperate, strained, then defeated, slow"),
     ("i04", "isteri", 0, "Tolong! Sesiapa... tolong kami!", "desperate, crying for help, loud"),
@@ -68,7 +69,7 @@ TAKES = {
 
 # Caption phrases: one string per caption, "/" = second row. Words must match LINES exactly.
 CAPS = {
-    "n01": ["Masa kami tidur...", "suami aku bakar", "satu-satunya / kenangan anak aku."],
+    "n01": ["Masa kami tidur...", "suami aku bakar...", "satu-satunya / kenangan anak aku."],
     "n02": ["Esoknya, aku lari.", "Tapi tinggal / selangkah lagi", "nak bebas...", "aku berhenti."],
     "n03": ["Nama aku Mira.", "Aku kahwin / dengan Azli...", "supaya anak aku, / Shila,", "ada tempat berteduh."],
     "n04": ["Tapi dia kunci kami / dari luar.", "Dan bila dia marah...", "dia pukul aku / depan anak aku."],
@@ -97,7 +98,7 @@ CAPS = {
     "i04": ["Tolong!", "Sesiapa... / tolong kami!"],
     "p01": ["Siapa menjerit tu?", "Puan...", "dikunci dari luar?"],
     "i05": ["Pakcik, / tolong bukakan pintu ni.", "Anak saya takut."],
-    "p02": ["Cepat, puan.", "Pagar tak berkunci.", "Pergi...", "sebelum tuan balik."],
+    "p02": ["Cepat, puan.", "Pagar tak berkunci.", "Pergi... / sebelum tuan balik."],
     "n14": ["Tinggal / selangkah lagi...", "aku bebas."],
     "i06": ["Aku masih / isterinya yang sah.", "Apakah tindakan / aku ini benar?"],
     "n15": ["Azli tak pernah / kurang beri nafkah.", "Makan cukup.", "Belanja Shila / pun cukup."],
@@ -183,6 +184,7 @@ ABOUT = dict(
          "pintu. Tukang kebun mendengar jeritannya dan menolong. Mira dan Shila lari sampai ke pagar... dan tinggal selangkah lagi, Mira berhenti: dia masih isteri yang sah. "
          "Dia berpatah balik. Di tepi rumah mereka terjumpa sisa lukisan dan payung yang hangus. Kali ini Mira tidak berhenti.",
     people="Mira (isteri), Shila (anak), Azli (suami baru), Pakcik tukang kebun; bekas suami dalam gambar lama", thing="Payung merah lama dan lukisan \"KITA\", sekarang hangus",
+    who=dict(isteri="Mira", anak="Shila", bos="Azli", bapa="Pakcik tukang kebun"),
     end="Cukup makan, belum tentu cukup disayangi. Kalau anda Mira: patah balik, atau terus pergi? BERSAMBUNG",
     captions=["Tinggal selangkah lagi nak bebas, Mira berhenti. \"Aku masih isterinya yang sah.\" Kalau anda di tempat Mira: patah balik, atau terus melangkah?",
               "Makan cukup. Belanja cukup. Rumah besar. Tapi hatinya tak pernah tenang. Pada anda, cukupkah nafkah kalau seorang isteri hidup dalam ketakutan?",
