@@ -384,7 +384,7 @@ table(["No.", "Tajuk", "Cerita", "Barang", "Panjang", "Saiz"],
        ["02", "Mak Masih Tunggu", "Anak yang selalu sibuk akhirnya balik kepada mak yang menunggu di sebelah telefon.", "Telefon", "0:45", "4.3 MB"],
        ["03", "Satu Payung (versi baharu)", "Anak sakit, lelaki kaya bayar bil hospital senyap-senyap. Isteri tahan diri, suami pula yang tewas.", "Payung yang dijahit", "2:47", "32 MB"],
        ["04", "Satu Payung 2: Bawah bumbung dia", "Selepas diceraikan, dia kahwin lagi supaya anaknya ada tempat berteduh. Bumbung besar itu berkunci dari luar.", "Payung merah lama", "4:11", "36.4 MB"],
-       ["05", "Satu Payung 3: Selangkah lagi", "Azli membakar lukisan “KITA” dan payung lama. Mira lari, berhenti di pagar, dan berpatah balik... sampai dia terjumpa abunya.", "Payung yang hangus", "4:42", "37.1 MB"]],
+       ["05", "Satu Payung 3: Selangkah lagi", "Azli membakar lukisan “KITA” dan payung lama. Mira lari, berhenti di pagar, dan berpatah balik... sampai dia terjumpa abunya.", "Payung yang hangus", "4:42", "37 MB"]],
       [1.2, 3.5, 6.6, 2.0, 1.8, 1.9])
 p("Claude boleh memuat naik fail sehingga kira-kira 7 MB sahaja ke Drive. Bagi video yang lebih besar, yang disimpan ialah salinan kecil. "
   "Seret video penuh ke folder episod itu kalau mahu arkib yang lengkap.")
