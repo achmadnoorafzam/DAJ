@@ -19,18 +19,19 @@ The wishes for the story come from the user, word for word. Everything this page
 ## 2. The people
 
 Picture: `sheets/9-watak-siri.webp`. In the first two films nobody has a name. For the third one the owner gave three: the wife is **Mira**, the daughter **Shila**, the new husband
-**Azli**. They stay. The others have none yet ("suami aku", "pakcik"); do not invent names for them. Mira calls the child *Shila* or *sayang*, the child calls itself *adik*.
+**Azli**; in the fourth the first husband became **Rizal** and the other woman **Sofea**. They stay. The others have none yet ("pakcik"); do not invent names for them. Mira calls the child *Shila* or *sayang*, the child calls itself *adik*.
 
 | who | looks | voice | how this person is | speaks |
 |---|---|---|---|---|
 | **Mira**, the wife, mother, tells every film | `wife` (pink scarf, purple dress, outside and in the old house) · `wife_apron` · `wife_rumah` (the same, faded: the big house) · `wife_masak` (faded, with apron) · `pengantin` | `isteri` | sews, cooks, sells kuih; proud, gentle. Was tempted once and held back. Never begs, never takes revenge | tells as *aku*; to men *saya / awak*, to Azli *saya / awak*; to her first husband *saya / abang*; to the child *ibu*, *Shila*, *sayang* |
 | **Shila**, the daughter | `girl` (small) · `girl_school` (now) · `girl_seragam` (school uniform, blue) · `girl_nikah` | `anak` | sees everything, says little, and then the truth. In the end it is she who holds the umbrella | *ibu / adik*. Once *aku*: "Aku rindu kita yang dulu...", the user's own words |
-| **First husband** | `hub_site`, `hub_home`, `hub_tired` (poor) · `hub_shop` · `hub_rich` | `suami` | loved them, worked day and night, sewed the umbrella. Weak when he was flattered, not wicked | *abang / awak* |
+| **Rizal**, the first husband | `hub_site`, `hub_home`, `hub_tired` (poor) · `hub_shop` · `hub_rich` · since film 4 `rizal`, `rizal_topi` (a labourer again, worn orange vest, without / with helmet) | `suami` | loved them, worked day and night, sewed the umbrella. Weak when he was flattered, not wicked. Lost everything, ashamed now, asks for nothing | *abang / awak*; since film 4 *abang / Mira* |
 | **First rich man** | `tycoon` (dark glasses, moustache, black suit) | `kaya` | helps for real, praises, hopes. Never told her to leave her husband; let her go when she said no | *saya / awak* |
-| **The other woman** | `woman` (long hair, green dress) | `perempuan` | elegant; praises the husband just as the rich man praised the wife | *saya / abang* |
+| **Sofea**, the other woman, Azli's first wife | `woman` (long hair, green dress) · since film 4 `sofea` (the same, paler and tired, gold bangles over a bruise) | `perempuan` | was elegant and took what she wanted; now afraid, cold at first, ashamed, then helps | to Rizal *saya / abang*; to Mira *aku / kau* |
+| **Her little boy**, Azli's son | `anak_sofea` | none yet | clings to her leg, says nothing | - |
 | **Azli**, the new husband, second rich man | `bos` (beard, cream suit: outside) · `bos_rumah` (black: at home) · `bos_nikah` | `bos` | charm outside, ownership inside. Everything is a gift he can count up. Provides enough food and money, thanks for nothing, burns what was there before him | *saya / awak* until the wedding, *aku / kau* since then |
 | **The gardener** of the big house | `tukang_kebun` (straw hat, green shirt, small towel) | `bapa` | old, kind, afraid of his master. Hears her scream, breaks the lock with his hoe, leaves the big gate open | *puan*, *tuan*; the child says *pakcik* |
-| His first wife, their son | `isteri_dia`, `anak_dia` | none yet | seen only in a picture and as the name "Isteri" on his phone | - |
+| The picture on Azli's phone | `isteri_dia`, `anak_dia` | none yet | seen only in film 2, as "Isteri"; since film 4 the first wife is Sofea, so do not use these two again | - |
 | Nurse, doctor | `nurse`, `doctor` | none yet | | |
 
 A voice for somebody who has none: audio.md, 4. Never give a known person another voice, or a known voice to another person of this series.
@@ -70,18 +71,29 @@ torn; he sewed a yellow patch on it by hand. In the rain he held it over them an
 5. Beside the house they find what is left: "Ibu... KITA dah terbakar." She takes the burnt umbrella, Shila the burnt scrap of the drawing, and this time they run through the gate. Rain on the big road, the burnt
    umbrella over both: "Ibu... kita nak pergi mana?" Closing card: "Cukup makan, belum tentu cukup disayangi. Kalau anda Mira: patah balik, atau terus pergi?" BERSAMBUNG, and the number of Talian Kasih.
 
+**"Satu Payung 4: Gelang yang ditebus"** (`episodes/gelang_ditebus`, belum siap), the owner's own script, every line word for word (Google Doc "Skrip Satu Payung 4"):
+1. The same day. The gardener stops them on the main road ("Tuan lalu situ") and sends them to the last house in the back alley: "Perempuan dalam rumah tu... tahu rasa puan."
+2. The door is opened by **Sofea**, the woman for whom **Rizal**, the first husband, divorced Mira. She is Azli's *first* wife, so Mira is her co-wife. She sends them away; Shila sees her arm:
+   "Tangan makcik tu biru. Sama macam tangan ibu." Under the many gold bangles is the same bruise. "Masuklah. Cepat."
+3. Inside: barred windows, a small boy (hers and Azli's). Azli made her sign everything over to him. She had taken half of Rizal's company with her, and it fell. "Aku ambil dari Rizal. Azli ambil dari
+   aku." Mira: "Tak ada orang yang layak dipukul, Sofea." - "Marah. Tapi lebam kita... sama warna."
+4. Afternoon, rain. From the window Shila sees her father, a labourer again, carrying cement across the road. Sofea lends her black umbrella: "Biar aku... payungkan kau sekali ni."
+5. Rizal hugs Shila, asks for nothing, and gives back the wedding bangle. He redeemed it with his first wages and never dared to bring it. Mira neither takes him back nor sends him away: "Patutkah aku
+   terima dia semula... atau biarkan dia terus menyesal?" Closing card with the same question, BERSAMBUNG.
+
 **Open at the end of the last film** (nothing here is decided; the user decides):
-- Mira and Shila are on the main road in the rain with one bag, the umbrella frame and the scrap of paper. Where do they go? (The old house still exists; the first husband has not been seen since the divorce.)
-- They are still married, he has not divorced her. Azli is at the office and does not know yet. The lock is broken; the gardener helped her, and Azli can find that out.
-- The closing card asked the viewers whether she should turn back or go. Ask the user what the comments say: a sequel that answers them brings people back.
-- Azli's first wife has rung once. She has not been heard or met. The first rich man was paid back and has nothing to be sorry for.
-- Shila missed school that day; she still wears the uniform and the school bag.
+- Does Mira take Rizal back? The film stops before her answer, and the card asks the viewers. Ask the user what the comments say: a sequel that answers them brings people back.
+- She is still married to Azli. He has not been seen since the morning, does not know where they are, and comes to Sofea's house ("sebelum dia balik").
+- Sofea is still in the barred house with her boy, and nothing is hers any more. She has helped Mira once.
+- The gardener knew about Sofea and sent Mira there; Azli can find that out. The first rich man was paid back and has nothing to be sorry for.
+- Two things that do not quite fit, told to the owner: the picture "Isteri" on Azli's phone in film 2 showed a woman in a blue scarf with a bigger boy (not Sofea), and Sofea must have married Azli, and had a
+  child with him, while Mira was still with Rizal or very soon after. Do not explain it in a film unless the owner wants to.
 
 **Not in this series:** "Mak Masih Tunggu" (`episodes/mak_tunggu`, 0:45): a busy son, a mother who fell asleep hugging the phone.
 
 ## 4. Things and places
 
-`E1` = `episodes/satu_payung_2/shots.py`, `E2` = `episodes/bawah_bumbung_dia/shots.py`, `E3` = `episodes/selangkah_lagi/shots.py`. Everything else is in the engine (`studio list props sets`).
+`E1` = `episodes/satu_payung_2/shots.py`, `E2` = `episodes/bawah_bumbung_dia/shots.py`, `E3` = `episodes/selangkah_lagi/shots.py`, `E4` = `episodes/gelang_ditebus/shots.py`. Everything else is in the engine (`studio list props sets`).
 
 | thing | what it means here | drawn by |
 |---|---|---|
@@ -90,7 +102,11 @@ torn; he sewed a yellow patch on it by hand. In the rain he held it over them an
 | black umbrella with gold | the first husband's new life | `umbrella(kind='lux')` |
 | drawing "KITA": father, mother, child, one umbrella | what the child wants back; crushed and smoothed, the folds stay | `kita`, `paper_ball`, `ratakan` (E2) |
 | kuih | her own money, her dignity | `kuih_table` (E1); `dapur`, `uli`, `gerai`, `bola` (E2) |
-| rings, bangle | hers given up for him, his given up for another | `ring`, `rings` (E1), `cincin` (E2), `bangle` |
+| rings, bangle | hers given up for him, his given up for another. The bangle came back in film 4: redeemed with a labourer's wages, laid into her bruised hand | `ring`, `rings` (E1), `cincin` (E2), `bangle`; the bangle held and shining `gelang` (E4) |
+| the bruise on the wrist, the same on both women; gold bangles that slide off it | "lebam kita... sama warna" | `lengan` (a forearm in close-up), `tanda`, `emas`, `tapak_tangan` (E4) |
+| black umbrella with gold, again | Rizal once held it over Sofea, now Sofea holds it over Mira, and Rizal stands outside | class `Berpayung` (E4) |
+| paper that takes everything, the company that falls | what Azli took from her, what she took from Rizal | `surat`, `menara` (E4) |
+| cement sack | he is poor again, and alone | `pikul` (E4) |
 | keys, padlock, barred window | a roof that owns you | `gugus`, `gembok`, `tombol`, `bars` (E2) |
 | torn white school shoes | why she said yes | `kasut_putih` (E2) |
 | the burnt umbrella: bare ribs, a rest of red cloth with the yellow patch | he can burn the cloth, not what it stood for. She holds it over the child although it no longer keeps out the rain | `rangka` (E3), carried by both `berpayung`, folded `hangus_siang` |
@@ -103,7 +119,8 @@ torn; he sewed a yellow patch on it by hand. In the rain he held it over them an
 Places: old house `kampung`, `hut`, by night `lampu`, `duduk` (E2) · hospital `ward`, `emergency`, `hall` (E1) · his company `city`, `street` (E1) · her stall `tepi_jalan` (E2) ·
 the big house from outside `halaman`, `gate`, the hall `dewan`, `balai`, from the window `terkurung` (E2) · the wedding `majlis` (E2) · Shila's bedroom `bilik`, the bed `di_katil`, the hall in the
 morning `dewan_pagi`, the front door cut open so that one sees inside and outside `ambang`, the garden with hedges `taman`, the way to the gate `jalan_keluar`, the gate `pagar`, the yard with the drum `laman`,
-the main road in the rain `jalan_besar` (all E3).
+the main road in the rain `jalan_besar` (all E3) · the back alley `lorong`, `lorong_dalam`, the green door from outside `pintu`, the threshold `ambang`, Sofea's barred living room
+`ruang`, the building site in the rain `tapak`, the pawnshop `kedai` (all E4).
 
 Use what is there: the same hall drawn a second time is another hall, and people notice. Take functions of an earlier film like this (E2 does it at its top):
 
@@ -134,6 +151,9 @@ twice, first when she stops, then when she does not. What the owner's outline le
 lock, the wind brings the scrap of paper to her feet. Tell the owner about such additions.
 
 A film must also work for somebody who has not seen the others.
+
+The fourth film came as a finished script from the owner: lines and order were kept to the letter, only pictures without words were added (the memory of the umbrella, the falling tower, the pawnshop, the
+walk across the road). Azli is never seen in it, one only hears his four falling notes.
 
 ## 6. What the owner likes
 

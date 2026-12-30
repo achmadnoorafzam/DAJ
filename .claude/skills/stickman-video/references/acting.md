@@ -276,5 +276,9 @@ near (`pintu_dekat`, `hasp`), a bag that is packed (`beg_isi`); the front door c
 ram (`hentam`), a hedge with shears, a barrow, a hoe that breaks a lock (`gunting`, `sorong_`, `cangkul`, `pecah`); two who run hand in hand (class `Dua`), the way to a gate that comes
 nearer (`jalan_keluar`), a shoe before a line on the ground (`terhenti`, `kaki_ragu`, `pecut`), a scrap of paper in the wind (`pulang`), a wide road in the rain (`jalan_besar`, `berpayung`).
 
+In `episodes/gelang_ditebus`: a forearm in close-up with a bruise and gold bangles that slide (`lengan`), a door that opens on somebody (`pintu_depan`), two sides of a threshold (`ambang`), a child carried
+on the hip (`mendukung`), two women on a sofa with a child at the knee (`duduk`), a person who walks with an umbrella over a child (`Berpayung`), a man with a cement sack on his shoulder (`pikul`), one
+bangle from hand to hand (`dengan_gelang`, `hulur`).
+
 **A pose that Actor does not know**: `person(c, look, pose(x=, y=, s=, f=, lean=, aF=, aB=, lF=, lB=, ...), face, t, seed)` draws any pose from the same
 bones. Look at frames of it (`studio frames`) before you trust it.
