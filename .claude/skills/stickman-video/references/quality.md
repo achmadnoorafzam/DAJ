@@ -113,3 +113,5 @@ in one go: spelling, no Indonesian words, every line there. Then hand it over.
 - The boy was seen, and his caption stood there, a second and a half before anybody spoke of him ("berjeriji... dan ada seorang budak"): the recogniser had put the short word "dan" before the silence
   instead of after it. The engine now follows the dots and full stops of the script (timeline.py, `_snap`). If a cut seems to come early, compare the word's time with the silence.
 - A dark crescent at the edge of the picture for one second: the hair of somebody who stood just outside a close shot. In a shot of one person of two, look at both edges of its first and last frame.
+- "Gelang ni", the words the whole film is about, was heard as "kelam ni" in the finished film, although the recording was clear and lay 10 dB above everything: a small bell half a second before
+  it was still ringing over its first letter. Put such a sound after the word, on the glint, not in the breath before it. `studio sound` changes that without drawing the film again.

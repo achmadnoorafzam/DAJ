@@ -178,7 +178,7 @@ def effects(F):
     ting(b["tebus"] + max(1.7, W("tebus", "r04", "tebus") - .55 - b["tebus"] - 1.0) + .1, -24)
     rain(t2, b["cincin"], -24, 66)
     hit(fx.cloth(21), t2 + .3, -23)
-    ting(W("tebus", "r04", "gelang") - .50, -19)                      # in the breath before "gelang ni"
+    ting(E("tebus", "r04") + .06, -19)                                # with the glint, after "gelang ni": ringing before it, it hid the word
     bed("patter", b["simpan"], b["cincin"], -29, .2, .3, seed=68)
     rain(b["cincin"], b["milik"], -27, 70)
     ting(b["cincin"] + .02, -17)

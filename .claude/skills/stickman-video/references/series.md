@@ -71,7 +71,7 @@ torn; he sewed a yellow patch on it by hand. In the rain he held it over them an
 5. Beside the house they find what is left: "Ibu... KITA dah terbakar." She takes the burnt umbrella, Shila the burnt scrap of the drawing, and this time they run through the gate. Rain on the big road, the burnt
    umbrella over both: "Ibu... kita nak pergi mana?" Closing card: "Cukup makan, belum tentu cukup disayangi. Kalau anda Mira: patah balik, atau terus pergi?" BERSAMBUNG, and the number of Talian Kasih.
 
-**"Satu Payung 4: Gelang yang ditebus"** (`episodes/gelang_ditebus`, belum siap), the owner's own script, every line word for word (Google Doc "Skrip Satu Payung 4"):
+**"Satu Payung 4: Gelang yang ditebus"** (`episodes/gelang_ditebus`, 5:27), the owner's own script, every line word for word (Google Doc "Skrip Satu Payung 4"):
 1. The same day. The gardener stops them on the main road ("Tuan lalu situ") and sends them to the last house in the back alley: "Perempuan dalam rumah tu... tahu rasa puan."
 2. The door is opened by **Sofea**, the woman for whom **Rizal**, the first husband, divorced Mira. She is Azli's *first* wife, so Mira is her co-wife. She sends them away; Shila sees her arm:
    "Tangan makcik tu biru. Sama macam tangan ibu." Under the many gold bangles is the same bruise. "Masuklah. Cepat."
@@ -167,7 +167,7 @@ Said by them about these films; it is the measure for every new one.
 - A real hook, and b-roll like in a film: hands, things and light between the sentences, not only two people talking.
 - 9:16, a small file that uploads easily to Facebook, under three minutes unless they give another length.
 - **Calm before short.** "No worry kalau video jadi lebih 5 minit sedikit. Video jangan kelam kabut." Do not cut pauses to reach a length: the big moments get a second or more of silence after the last word, what one
-  hears comes before what is said about it (three knocks, then "Aku ketuk pintu tu"), things fall and dust settles in their own time, and nobody speaks faster than about 2.8 words a second. In film 4 that made 5 minutes of 4:49.
+  hears comes before what is said about it (three knocks, then "Aku ketuk pintu tu"), things fall and dust settles in their own time, and nobody speaks faster than about 2.8 words a second. In film 4 that made 5:27 out of 4:49.
 - What they put in quotation marks is spoken word for word. The same with a finished script of theirs (film 4): every line and the order stay, what you add are pictures without words.
 - Episodes are counted within the series: "ini episod 4 siri Satu Payung, bukan episod 6". Never by the number of films in the archive.
 
