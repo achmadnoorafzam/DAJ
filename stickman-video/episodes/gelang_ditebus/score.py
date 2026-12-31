@@ -42,7 +42,7 @@ def gold(s, t0, tb, t1, warm=True):
     s.swell("st", (t0, 20), (t0 + .9, 66), (tb, 74), (tb + .8, 92), (t1 - .3, 62), (t1, 20))
     bar(s, t0, tb - t0, "A2 E3 A3 C4 E4 C4", "A2 E3 A3 C4", 40)
     s.pedal(tb, t1)
-    s.arp("pf", tb, t1 - tb, "F2 C3 F3 A3 C4 A3", 42, 6, 1.8)
+    s.arp("pf", tb, t1 - tb, "F2 C3 F3 A3 C4 A3" if warm else "F2 C3 F3 G#3 C4 G#3", 42, 6, 1.8)
     s.chord("st", tb, t1 - tb, "F3 A3 C4" if warm else "F3 G#3 C4", 48)
     rising(s, tb + .06, max(.28, min(.62, (t1 - tb) / 7)), 1.8, 70, ("mb",), 5, last=max(1.2, (t1 - tb) * .5))
 
@@ -64,7 +64,7 @@ def once(s, t0, td, ts, t1):
     s.pedal(t0, td)
     s.arp("gt", t0, td - t0, "C3 G3 C4 E4 G4 E4", 48, 6, 1.9)
     s.chord("st", t0, td - t0, "C3 G3 C4 E4", 48)
-    rising(s, t0 + .15, .34, 1.4, 64)
+    rising(s, max(t0 + .15, min(t0 + 1.8, td - 2.0)), .34, 1.4, 64)          # after the last note of the cue before has gone
     bar(s, td, ts - td, "A2 E3 A3 C4 E4 C4", "A3 C4 E4", 42)
     s.line("vc", td + .1, (ts - td) / 4, "E4:1 D4:1 C4:2", 56, 1.1)
     bar(s, ts, t1 - ts, "D2 A2 D3 F3", "D3 F3 A3", 42)

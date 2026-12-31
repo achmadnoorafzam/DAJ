@@ -65,6 +65,13 @@ LINES = [  # id, speaker, narrator?, text, delivery
 TAKES = {
     "s01": dict(say="Kau?... Kau buat apa di sini?"),
     "s05": dict(say="Masuklah. Cepat... Sebelum orang nampak."),
+    "p01": dict(say="Jangan ikut jalan besar, puan... Tuan lalu situ."),
+    "p02": dict(style="very slow, hushed, kind, meaningful old man", say="Pergi ke rumah hujung lorong belakang... Perempuan dalam rumah tu... tahu rasa puan."),
+    "n04": dict(style="low voice, hushed, tense storytelling, slow"),
+    "i02": dict(style="very slow, low voice, quiet, stunned, hurt", say="Awak... perempuan yang Rizal payungkan. Saya ingat muka awak."),
+    "n09": dict(style="quiet, uneasy, sad storytelling, slow, clear words", say="Rumah tu... cantik. Tapi tingkapnya berjeriji... Dan ada seorang budak kecil, memeluk kaki ibunya. Anak Sofea... dan anak Azli."),
+    "s09": dict(style="very slow, low voice, quiet, surprised, holding back tears", say="Kau... tak marah aku?... Sikit pun tak marah?"),
+    "n12": dict(style="low voice, quiet, stunned storytelling, slow, clear words", say="Seorang buruh. Basah kuyup. Angkat simen dalam hujan... Aku kenal cara dia berjalan. Rizal."),
 }
 
 CAPS = {

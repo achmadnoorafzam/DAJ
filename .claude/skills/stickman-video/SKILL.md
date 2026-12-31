@@ -84,9 +84,10 @@ lower 35 % of a Reels advert free of text, so the captions move up.
 Commit that, the four files of the episode and its `takes.json` if the project is a git repository and the user wants changes committed; never recordings or videos
 (`work/`, `output/`).
 
-If Google Drive tools are available and the user has a folder called "Dokumentasi Stickman", make a folder for this film in its `Episod` folder, numbered like the others
-("03 Judul"), with the video ("Judul.mp4") and the page that `studio script <ep> 03` writes, uploaded as text/html so that it becomes a Google Doc ("Skrip Judul"). So their
-archive stays complete and every film looks the same in it. Leave the sharing as it is. The Drive connection takes files up to about 7 MB: of a larger film upload the copy
+If Google Drive tools are available and the user has a folder called "Dokumentasi Stickman", make a folder for this film in its `Episod` folder, with the
+video ("Judul.mp4") and the page that `studio script` writes, uploaded as text/html so that it becomes a Google Doc ("Skrip Judul"). A film of the series goes by its number in the series, never by how
+many folders there are, the owner said so: folder "Satu Payung 4 (Gelang yang ditebus)", page `studio script <ep> 4 siri Satu Payung`. Another story takes the next free number: "06 Judul", `studio script
+<ep> 06`. If the owner wrote the script in a document of their own, leave that document as it is and put yours beside it. So their archive stays complete and every film looks the same in it. Leave the sharing as it is. The Drive connection takes files up to about 7 MB: of a larger film upload the copy
 that `studio small <ep>` makes ("Judul (salinan kecil).mp4"), and ask them to drag the full MP4 into the same folder.
 
 If the skill itself has changed (a new person, voice or thing, the series book), the package in the `Skill` folder has to follow, because later sessions take the

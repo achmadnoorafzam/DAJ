@@ -280,7 +280,7 @@ table(["Watak", "Ciri yang tidak berubah", "Suara", "Nama dalam skill"],
       [3.0, 6.6, 2.9, 4.5])
 
 H2("Siri Satu Payung: siapa siapa")
-picture("9-watak-siri.jpg", w=14.6, alt="Helaian 9: semua watak siri Satu Payung dengan nama suara, dan sembilan muka tambahan")
+picture("9-watak-siri.jpg", w=13.2, alt="Helaian 9: semua watak siri Satu Payung dengan nama suara, dan sembilan muka tambahan")
 p("Sejak filem ketiga dalam siri ini mereka ada nama: isteri ialah **Mira**, anaknya **Shila**, suami barunya **Azli**. Dalam filem keempat, suami pertama bernama **Rizal** dan perempuan lain itu **Sofea**.", keep=True)
 table(["Watak", "Ciri yang tidak berubah", "Suara", "Nama dalam skill"],
       [["Mira di rumah besar, dan sebagai pengantin", "Tudung dan muka yang sama, warna lebih pudar di rumah besar, apron di dapur. Mahkota kecil pada hari nikah", "isteri", "wife_rumah, wife_masak, pengantin"],
@@ -381,14 +381,15 @@ link(q, "Panduan iklan Reels", "https://www.facebook.com/business/ads-guide/upda
 
 H1("Episod")
 p("Video dan skrip setiap episod ada dalam folder **Episod**. Setiap video baharu ditambah di situ:", keep=True)
-table(["No.", "Tajuk", "Cerita", "Barang", "Panjang", "Saiz"],
-      [["01", "Satu Payung", "Isteri menolak lelaki kaya demi suami yang miskin. Bila suami senang, dia pula yang ditolak.", "Payung", "2:49", "29.9 MB"],
-       ["02", "Mak Masih Tunggu", "Anak yang selalu sibuk akhirnya balik kepada mak yang menunggu di sebelah telefon.", "Telefon", "0:45", "4.3 MB"],
-       ["03", "Satu Payung (versi baharu)", "Anak sakit, lelaki kaya bayar bil hospital senyap-senyap. Isteri tahan diri, suami pula yang tewas.", "Payung yang dijahit", "2:47", "32 MB"],
-       ["04", "Satu Payung 2: Bawah bumbung dia", "Selepas diceraikan, dia kahwin lagi supaya anaknya ada tempat berteduh. Bumbung besar itu berkunci dari luar.", "Payung merah lama", "4:11", "36.4 MB"],
-       ["05", "Satu Payung 3: Selangkah lagi", "Azli membakar lukisan “KITA” dan payung lama. Mira lari, berhenti di pagar, dan berpatah balik... sampai dia terjumpa abunya.", "Payung yang hangus", "4:42", "37 MB"],
-       ["SP4", "Satu Payung 4: Gelang yang ditebus", "Yang membuka pintu untuk Mira ialah perempuan yang merampas suaminya dulu. Di seberang jalan, bekas suaminya menghulur gelang kahwin yang sudah ditebus.", "Gelang kahwin", "belum siap", "-"]],
-      [1.2, 3.5, 6.6, 2.0, 1.8, 1.9])
+p("Lajur pertama ialah nombor dalam siri Satu Payung. “Mak Masih Tunggu” ialah cerita lain, jadi tiada nombor.", keep=True)
+table(["Siri", "Tajuk", "Cerita", "Barang", "Panjang", "Saiz"],
+      [["1 (lama)", "Satu Payung", "Isteri menolak lelaki kaya demi suami yang miskin. Bila suami senang, dia pula yang ditolak.", "Payung", "2:49", "29.9 MB"],
+       ["-", "Mak Masih Tunggu", "Anak yang selalu sibuk akhirnya balik kepada mak yang menunggu di sebelah telefon.", "Telefon", "0:45", "4.3 MB"],
+       ["1", "Satu Payung (versi baharu)", "Anak sakit, lelaki kaya bayar bil hospital senyap-senyap. Isteri tahan diri, suami pula yang tewas.", "Payung yang dijahit", "2:47", "32 MB"],
+       ["2", "Satu Payung 2: Bawah bumbung dia", "Selepas diceraikan, dia kahwin lagi supaya anaknya ada tempat berteduh. Bumbung besar itu berkunci dari luar.", "Payung merah lama", "4:11", "36.4 MB"],
+       ["3", "Satu Payung 3: Selangkah lagi", "Azli membakar lukisan “KITA” dan payung lama. Mira lari, berhenti di pagar, dan berpatah balik... sampai dia terjumpa abunya.", "Payung yang hangus", "4:42", "37 MB"],
+       ["4", "Satu Payung 4: Gelang yang ditebus", "Yang membuka pintu untuk Mira ialah perempuan yang merampas suaminya dulu. Di seberang jalan, bekas suaminya menghulur gelang kahwin yang sudah ditebus.", "Gelang kahwin", "belum siap", "-"]],
+      [1.5, 3.4, 6.4, 2.0, 1.8, 1.9])
 p("Claude boleh memuat naik fail sehingga kira-kira 7 MB sahaja ke Drive. Bagi video yang lebih besar, yang disimpan ialah salinan kecil. "
   "Seret video penuh ke folder episod itu kalau mahu arkib yang lengkap.")
 
@@ -419,7 +420,9 @@ table(["Versi", "Tarikh", "Perubahan"],
        ["3", "29 Disember 2026", "Filem sehingga lima minit. Watak dan suara suami baru, sembilan muka tambahan, helaian 9. Buku siri, kunci suara, dan pilihan rakaman setiap filem "
         "disimpan supaya sesi baharu boleh menyambung dengan tepat."],
        ["4", "30 Disember 2026", "Nama watak: Mira, Shila, Azli. Pakcik tukang kebun, baju sekolah Shila dan apron Mira di helaian 9. Rumah besar pada waktu pagi, bilik Shila, "
-        "taman, pagar dan jalan besar dalam filem ketiga boleh dipakai semula."]],
+        "taman, pagar dan jalan besar dalam filem ketiga boleh dipakai semula."],
+       ["5", "31 Disember 2026", "Nama watak: Sofea dan Rizal. Anak kecil Sofea, dan baju buruh Rizal, di helaian 9. Lorong belakang, pintu hijau, rumah Sofea, tapak binaan dan kedai pajak "
+        "dalam filem keempat boleh dipakai semula."]],
       [1.6, 4.0, 11.4])
 
 # page number at the foot

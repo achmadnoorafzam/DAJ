@@ -166,7 +166,8 @@ Said by them about these films; it is the measure for every new one.
 - Stories that hurt, told quietly, with a last sentence by the child. A sad end is fine.
 - A real hook, and b-roll like in a film: hands, things and light between the sentences, not only two people talking.
 - 9:16, a small file that uploads easily to Facebook, under three minutes unless they give another length.
-- What they put in quotation marks is spoken word for word.
+- What they put in quotation marks is spoken word for word. The same with a finished script of theirs (film 4): every line and the order stay, what you add are pictures without words.
+- Episodes are counted within the series: "ini episod 4 siri Satu Payung, bukan episod 6". Never by the number of films in the archive.
 
 ## 7. Keeping this page true
 
