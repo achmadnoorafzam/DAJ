@@ -11,13 +11,15 @@ computer makes the same recordings again instead of choosing anew.
 
 story.TAKES can steer one line:  "s02": dict(style="flat, tired", say="Abang dah makan. Awak makanlah dulu.", seed=501)
   say    speak this longer text and keep only the beginning that matches the line (lines of 1-3 words sound bad on their own)
-  seed   use exactly this take; seeds=(5, 9) tries these;  cut = seconds, if the automatic cut after `say` is not right"""
+  seed   use exactly this take; seeds=(5, 9) tries these;  cut = seconds, if the automatic cut after `say` is not right
+  sounds {"cantik": "chantik"}: a word the voice reads wrongly in every take, spelled for the voice only; captions and checks keep the real word"""
 import argparse
 import contextlib
 import hashlib
 import io
 import json
 import os
+import re
 import sys
 import time
 
@@ -182,11 +184,14 @@ def unclear(m):
     return [f"{w[0].strip('.,?!')} {w[3]:.2f}" for w in m["words"] if w[3] < .6 and len(letters(w[0])) > 3]
 
 
-def record(st, lid, who, text, style, seed, say=None, cut=None):
+def record(st, lid, who, text, style, seed, say=None, cut=None, sounds=None):
     """One take -> its report; keeps wav + json in work/tts/<line>/<seed>."""
     path = os.path.join(RAW, lid, str(seed))
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    x = st.speak(say or text, style, seed, sample_file(who))
+    spoken = say or text
+    for word, spelled in (sounds or {}).items():
+        spoken = re.sub(rf"\b{re.escape(word)}\b", spelled, spoken, flags=re.I)
+    x = st.speak(spoken, style, seed, sample_file(who))
     heard, words = st.listen(x)
     end = None
     if say:
@@ -200,6 +205,8 @@ def record(st, lid, who, text, style, seed, say=None, cut=None):
     m = dict(text=text, style=style, seed=seed, say=say, end=end, dur=round(len(x) / st.sr, 2), cer=round(error_rate(text, heard), 3), hyp=heard, words=words,
              like=round(st.likeness(path + ".wav", who), 3), rate=round(len(text.split()) / talk, 2), clip=bool(np.abs(x).max() > .985), hz=round(pitch(x, st.sr)))
     m["shift"], m["wrong"] = round(st.shift(m["hz"], who), 1), wrong_words(text, heard)
+    if sounds:
+        m["sounds"] = sounds
     json.dump(m, open(path + ".json", "w"), ensure_ascii=False)
     return m
 
@@ -227,9 +234,9 @@ def choose(lid, seed):
     keep(lid, seed, m)
 
 
-def words_id(text, style, say):
+def words_id(text, style, say, sounds=None):
     """A take belongs to exactly these words, spoken like this."""
-    return hashlib.sha1("\n".join((text, style, say or "")).encode()).hexdigest()[:12]
+    return hashlib.sha1("\n".join((text, style, say or "") + ((json.dumps(sounds, sort_keys=True),) if sounds else ())).encode()).hexdigest()[:12]
 
 
 def kept():
@@ -242,18 +249,18 @@ def kept():
 
 def keep(lid, seed, m):
     q = {k: v for k, v in kept().items() if k in {x[0] for x in LINES}}
-    q[lid] = dict(seed=int(seed), of=words_id(m["text"], m["style"], m.get("say")), score=round(judge(m), 3))
+    q[lid] = dict(seed=int(seed), of=words_id(m["text"], m["style"], m.get("say"), m.get("sounds")), score=round(judge(m), 3))
     with open(KEPT, "w") as f:
         f.write("{\n" + ",\n".join(f"{json.dumps(k)}: {json.dumps(q[k])}" for k in (x[0] for x in LINES) if k in q) + "\n}\n")
 
 
-def fresh(lid, text, style, say):
+def fresh(lid, text, style, say, sounds=None):
     """Is the chosen recording still the one the script asks for?"""
     try:
         m = json.load(open(os.path.join(VOICE, lid + ".json")))
     except (OSError, ValueError):
         return False
-    return m["text"] == text and m["style"] == style and m.get("say") == say
+    return m["text"] == text and m["style"] == style and m.get("say") == say and (m.get("sounds") or None) == (sounds or None)
 
 
 def main():
@@ -274,7 +281,7 @@ def main():
     todo = []
     for i, (lid, who, _, text, style) in enumerate(LINES):
         r = recipe.get(lid, {})
-        if a.what == "lines" and (lid in a.names if a.names else not fresh(lid, text, r.get("style", style), r.get("say"))):
+        if a.what == "lines" and (lid in a.names if a.names else not fresh(lid, text, r.get("style", style), r.get("say"), r.get("sounds"))):
             todo.append((i, lid, who, text, r.get("style", style), r))
     if a.what == "lines" and not todo:
         print("every line is recorded already")
@@ -315,14 +322,14 @@ def main():
         used = {int(f[:-5]) for f in os.listdir(done) if f.endswith(".json")} if os.path.isdir(done) and lid in a.names else set()
         seeds = [r["seed"]] if "seed" in r else list(r.get("seeds", ())) or [s for s in range(100 + i, 100 + i + 50 * (a.takes + len(used)), 50) if s not in used][:a.takes]
         was = before.get(lid, {}) if "seed" not in r and "seeds" not in r and lid not in a.names else {}
-        if was.get("of") == words_id(text, style, r.get("say")):          # recorded before, on another computer: the same take first
+        if was.get("of") == words_id(text, style, r.get("say"), r.get("sounds")):          # recorded before, on another computer: the same take first
             seeds = [was["seed"]] + [s for s in seeds if s != was["seed"]]
         else:
             was = {}
         best = None
         for seed in seeds:
             t = time.time()
-            m = record(st, lid, who, text, style, seed, r.get("say"), r.get("cut"))
+            m = record(st, lid, who, text, style, seed, r.get("say"), r.get("cut"), r.get("sounds"))
             q = judge(m)
             print(f"{lid} take {seed}: {m['dur']:5.2f} s  {'heard ' + ', '.join(m['wrong']) if m['wrong'] else 'words ok'}{'  unclear ' + ', '.join(unclear(m)) if unclear(m) else ''}  like {m['like']:.2f}  {m['rate']:.1f} words/s  {m['hz']} Hz ({m['shift']:+.0f})  score {q:.2f}  ({time.time() - t:.0f} s)  {m['hyp']}", flush=True)
             if best is None or q < best[0]:
