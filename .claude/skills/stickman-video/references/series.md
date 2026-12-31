@@ -166,6 +166,8 @@ Said by them about these films; it is the measure for every new one.
 - Stories that hurt, told quietly, with a last sentence by the child. A sad end is fine.
 - A real hook, and b-roll like in a film: hands, things and light between the sentences, not only two people talking.
 - 9:16, a small file that uploads easily to Facebook, under three minutes unless they give another length.
+- **Calm before short.** "No worry kalau video jadi lebih 5 minit sedikit. Video jangan kelam kabut." Do not cut pauses to reach a length: the big moments get a second or more of silence after the last word, what one
+  hears comes before what is said about it (three knocks, then "Aku ketuk pintu tu"), things fall and dust settles in their own time, and nobody speaks faster than about 2.8 words a second. In film 4 that made 5 minutes of 4:49.
 - What they put in quotation marks is spoken word for word. The same with a finished script of theirs (film 4): every line and the order stay, what you add are pictures without words.
 - Episodes are counted within the series: "ini episod 4 siri Satu Payung, bukan episod 6". Never by the number of films in the archive.
 

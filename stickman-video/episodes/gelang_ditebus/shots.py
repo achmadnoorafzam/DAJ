@@ -1278,9 +1278,20 @@ def menara(c, x, y, k, s=1.0, a=1.0):
     c.drawRoundRect(skia.Rect.MakeXYWH(-74, -626, 148, 66), 8, 8, P(INK, 1, 6))
     text(c, "SYARIKAT", 0, -583, font("Poppins-Bold", 25), "#ffd766", 1 - .7 * fall)
     c.restore()
-    if fall > 0:
-        for i in range(5):
-            puff(c, x + (i - 2) * 100 * s, y - 14, clamp(fall * 1.2 - .06 * i), 1.7 * s, "#b9b3c2")
+
+
+def debu(c, x, y, u, s=1.0, col="#b4aebf"):
+    """The dust of a falling tower, u seconds after it began: small clouds rise at its foot, grow, roll outwards and thin out."""
+    r_ = random.Random(11)
+    for i in range(40):
+        born, sg = i / 40 * 1.6, -1 if i % 2 else 1
+        x0, far, up, big = r_.uniform(0, 130), r_.uniform(0, 210), r_.uniform(10, 150), r_.uniform(46, 100)
+        q = (u - born) / r_.uniform(1.5, 2.3)
+        if not 0 < q < 1:
+            continue
+        o = 1 - (1 - q) ** 2.2
+        a = ss(q, 0, .22) * (1 - ss(q, .45, 1))
+        c.drawCircle(x + sg * (x0 + far * o) * s, y - (up * o + .3 * big * o) * s, big * (.25 + .75 * o) * s, P(mixc(col, "#d8d2dc", (i % 4) / 4), .62 * a))
 
 
 def separuh(c, t, d, A):
@@ -1293,9 +1304,10 @@ def separuh(c, t, d, A):
         with cam(q, cx, cy, z, par=.4):
             bg(q, "s4_malam", lambda k_: (sky(k_, ["#1f2a4a", "#3c4a78", "#8a7a94"], [0, .6, 1], y1=1250), skyline(k_, 1210, 7, "#28345a", 1.0, 160, 380, wa=.4)))
         with cam(q, cx, cy, z):
-            menara(q, 700, 1200, ss(t, t1 + .2, t2 - .1) + 1.0 * prog(t, t2 + .1, t2 + 1.3), 1.16)
+            menara(q, 700, 1200, ss(t, t1 + .2, t2 - .1) + 1.0 * prog(t, t2 + .1, t2 + 2.1), 1.16)
             rect(q, -900, 1196, 3000, 1200, "#3a4058")
             q.drawLine(-900, 1196, 2100, 1196, P(INK, 1, 6))
+            debu(q, 700, 1206, t - t2 - .15, 1.16)
             r = Actor("hub_rich", 330, f=1, e=CHARM).hands(-2, -1, F=(20, 112)).hands(.4, .9, F=(84, 36)).hands(1.5, 2.0, F=(14, 116))
             r.feel(t1 + .7, WORRY).feel(t2 + .3, SHOCK).body(t2 + .4, t2 + .9, hip=.86, nod=-.3)
             s = Actor("woman", 548, f=-1, e=SMILE).hands(-2, -1, F=(16, 114)).hands(.8, 1.3, F=(84, 44)).hands(1.5, 2.0, F=(30, 54))
@@ -1557,7 +1569,7 @@ def payungkan(c, t, d, A):
 
 def lintas(c, t, d, A):
     """Across the road, under her umbrella."""
-    v = 150
+    v = 130
     x = 150 + v * t
     k = smooth(t / d)
     cx, cy, z = lerp(400, 560, k), camy(1.30, 1300), 1.30
@@ -1687,7 +1699,7 @@ def lama(c, t, d, A):
 def bukan(c, t, d, A):
     a = "i08"
     tb = A.w(a, "bukan")
-    cx, cy, z = push(t, d, (430, 416), (1.85, 2.05), feet=1360, seed=44)
+    cx, cy, z = push(t, d, (394, 372), (1.85, 2.05), feet=1360, seed=44)
     p = Berpayung(MX_, em=RINDU)
     p.m.feel(.1, ex(eye=.95, by=.05, ba=.6, mc=-.35, mw=.24, well=1, blush=.35)).feel(tb + .2, ex(eye=.9, lid=-.05, ba=.55, mc=-.42, mw=.24, well=1, tear=.5, blush=.35))
     r = riz()
@@ -1754,8 +1766,8 @@ def hilang(c, t, d, A):
         for f, x in ((1, 360 - o), (-1, 720 + o)):
             x += 3 * math.sin(t * 2.2 + f)
             c.drawLine(x - f * 150, 1700, x, 960, P(INK, 1, 150))
-            c.drawLine(x - f * 150, 1700, x - f * 66, 1290, P(INK, 1, 250))
-            c.drawLine(x - f * 150, 1700, x - f * 66, 1290, P("#dcd6c6", 1, 222))
+            c.drawLine(x - f * 252, 2200, x - f * 66, 1290, P(INK, 1, 250))
+            c.drawLine(x - f * 252, 2200, x - f * 66, 1290, P("#dcd6c6", 1, 222))
             tapak_tangan(c, x, 920 + 5 * math.sin(t * 1.9), 112, f)
         for i in range(9):
             r_ = random.Random(i + 60)
@@ -1836,7 +1848,7 @@ def simpan(c, t, d, A):
 def cincin(c, t, d, A):
     """Three memories, seen through the ring."""
     a = "n14"
-    t1, t2 = A.w(a, "gadai") - .5, A.w(a, "lupa") - .5
+    t1, t2 = A.w(a, "Yang", n=1) - .16, A.w(a, "Yang", n=2) - .16
     k = smooth(t / d)
     tapak(c, 640, 900, 2.6, t)
     full(c, "#161d2e", .62)
@@ -1894,7 +1906,7 @@ def nikah(t):
 def milik(c, t, d, A):
     a = "r06"
     tc = A.w(a, "cuma") - .3
-    cx, cy, z = push(t, d, (RX - 120, RX - 186), (1.98, 1.72), feet=(1390, 1335), seed=49)
+    cx, cy, z = push(t, d, (RX - 10, RX - 190), (1.98, 1.70), feet=(1390, 1330), seed=49)
     p = Berpayung(MX_, em=RINDU, eg=ex(eye=1.1, by=.4, ba=.7, mc=-.05, mw=.18, well=.7, blush=.7))
     r = riz(e=MALU).body(-2, -1, nod=.45)
     r.now = t
@@ -1916,12 +1928,12 @@ def hulur(c, t, d, A):
         x = lerp(640, 470, ss(t, .2, tt))
         fall = ss(t, tt, tt + .45)
         y = lerp(700, 905, fall * fall)
-        away = ss(t, tt + .55, tt + 1.4)
+        away = ss(t, tt + .60, tt + 2.0)
         q = ss(t, .1, 1.0)
         hx, hy = lerp(330, 470, q), lerp(1080, 980, q) + 5 * math.sin(t * 9) * (1 - .5 * fall)
         lengan(c, (-420, 1500), (hx, hy), 100, MIRA_LENGAN, 1.0)
         bangle(c, x, y, 138, lerp(112, 52, fall), 34, abs(math.sin(t * 1.8)), 1, False)
-        big_hand(c, (1500 + 200 * away, 380), (x + 150 + 330 * away, lerp(690, 660, away)), 88, ("#dcd6c6", .34))
+        big_hand(c, (1500 + 420 * away, 380), (x + 150 + 620 * away, lerp(690, 640, away)), 88, ("#dcd6c6", .34))
         bangle(c, x, y, 138, lerp(112, 52, fall), 34, abs(math.sin(t * 1.8)), 1, True)
         sparkle(c, x - 90, y - 40, 60 * bump(t, tt + .4, tt + .6, tt + .8, tt + 1.3), 1)
     rain(c, t, 1.0, .65, .12, 9)

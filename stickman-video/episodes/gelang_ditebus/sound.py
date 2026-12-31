@@ -104,8 +104,8 @@ def effects(F):
     bangles(W("lebam", "n08", "ada") - .85, -15, 3, 6)
     hit(fx.boom(2.6, 46, 6), W("lebam", "n08", "ada") - .02, -17)
     hit(fx.cloth(11), W("lebam", "n08", "tempat") - .2, -23, -.3)
-    for k in range(2):
-        hit(fx.heartbeat(5 + k), E("lebam", "n08") - .9 + .8 * k, -19)
+    for k in range(3):
+        hit(fx.heartbeat(5 + k), E("lebam", "n08") - .9 + .85 * k, -19 - k)
     bangles(b["masuklah"] + .2, -21, 5)
     F.footsteps("masuklah", -23, hard=.7, rev="hall")
     # 5 her house --------------------------------------------------------------------------------------------------
@@ -125,10 +125,10 @@ def effects(F):
     F.footsteps("separuh", -20, hard=1.0)
     for k in range(5):
         hit(fx.click(k), t1 + .5 + k * max(.2, (t2 - t1 - .9) / 5), -21, .3)
-    hit(fx.rumble(1.7, 3), t2 + .2, -13)
-    hit(fx.boom(2.8, 44, 9), t2 + .75, -13)
-    hit(fx.puff(4), t2 + .80, -14, .2)
-    hit(fx.puff(5), t2 + 1.05, -17, -.2)
+    hit(fx.rumble(2.5, 3), t2 + .25, -14)
+    hit(fx.boom(3.0, 44, 9), t2 + 1.45, -13)
+    hit(fx.puff(4), t2 + 1.10, -16, .2)
+    hit(fx.puff(5), t2 + 1.60, -16, -.2)
     ting(b["bermula"] + 1.35, -18, .1)
     hit(fx.clink(4, 1300), W("bermula", "n10", "gelang") + .1, -22, .1, "room", .2)
     rumah(b["balasan"], b["tingkap"], 38)
@@ -182,7 +182,7 @@ def effects(F):
     bed("patter", b["simpan"], b["cincin"], -29, .2, .3, seed=68)
     rain(b["cincin"], b["milik"], -27, 70)
     ting(b["cincin"] + .35, -14)
-    ting(W("cincin", "n14", "gadai") - .5, -20)
+    ting(W("cincin", "n14", "Yang", 1) - .16, -20)
     rain(b["milik"], b["kehujanan"], -24, 74, True)
     F.footsteps("milik", -21, hard=.6, wet=.8)
     ting(W("hulur", "n15", "tepat") + .22, -13)

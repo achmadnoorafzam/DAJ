@@ -7,7 +7,7 @@ One black umbrella: Rizal held it over Sofea in the first film. Now Sofea holds 
 from voices import BANK
 
 TITLE = "Satu Payung 4: Gelang yang ditebus"
-LONGEST = 302                                              # the script says four to five minutes
+LONGEST = 325                                              # the script says four to five minutes; the owner: "no worry kalau video jadi lebih 5 minit sedikit, video jangan kelam kabut"
 PAUSE = 16
 VOICES = {k: BANK[k] for k in ("isteri", "anak", "perempuan", "suami", "bapa")}
 
@@ -62,16 +62,25 @@ LINES = [  # id, speaker, narrator?, text, delivery
     ("n17", "isteri", 1, "Patutkah aku terima dia semula... atau biarkan dia terus menyesal?", "torn, searching, quiet, almost whispering, slow"),
 ]
 
-TAKES = {
+TAKES = {                                                  # the owner: "video jangan kelam kabut", so nobody speaks faster than they feel
     "s01": dict(say="Kau?... Kau buat apa di sini?"),
     "s05": dict(say="Masuklah. Cepat... Sebelum orang nampak."),
     "p01": dict(say="Jangan ikut jalan besar, puan... Tuan lalu situ."),
     "p02": dict(style="very slow, hushed, kind, meaningful old man", say="Pergi ke rumah hujung lorong belakang... Perempuan dalam rumah tu... tahu rasa puan."),
     "n04": dict(style="low voice, hushed, tense storytelling, slow"),
     "i02": dict(style="very slow, low voice, quiet, stunned, hurt", say="Awak... perempuan yang Rizal payungkan. Saya ingat muka awak."),
+    "n07": dict(style="very slow, stunned, bitter, quiet storytelling", say="Perempuan yang rampas suami aku dulu... rupanya... madu aku sekarang."),
     "n09": dict(style="quiet, uneasy, sad storytelling, slow, clear words", say="Rumah tu... cantik. Tapi tingkapnya berjeriji... Dan ada seorang budak kecil, memeluk kaki ibunya. Anak Sofea... dan anak Azli."),
+    "i05": dict(style="very slow, gentle, low voice, quiet", say="Kenapa... awak tak lari?... Kenapa awak tunggu?"),
+    "s07": dict(style="very slow, ashamed, confessing, quiet", say="Rizal dulu letak separuh syarikat... atas nama aku. Bila aku pergi... aku bawa semuanya. Syarikat dia jatuh."),
+    "s08": dict(style="very slow, broken, regretful, holding back tears, low voice", say="Aku ambil dari Rizal... Azli ambil dari aku... Mungkin, ini balasan untuk aku."),
+    "i06": dict(style="very slow, firm, gentle, compassionate, low voice", say="Tak ada orang... yang layak dipukul, Sofea. Awak pun tidak."),
     "s09": dict(style="very slow, low voice, quiet, surprised, holding back tears", say="Kau... tak marah aku?... Sikit pun tak marah?"),
     "n12": dict(style="low voice, quiet, stunned storytelling, slow, clear words", say="Seorang buruh. Basah kuyup. Angkat simen dalam hujan... Aku kenal cara dia berjalan. Rizal."),
+    "i08": dict(style="very slow, calm, guarded, hurt, low voice", say="Kita... dah bukan suami isteri, Rizal."),
+    "r02": dict(style="very slow, ashamed, humble, quiet, low voice", say="Abang tahu... Abang tak layak pun... nak berdiri depan Mira."),
+    "n14": dict(style="very slow, pained, quiet storytelling, low voice", say="Gelang kahwin aku... Yang aku gadai, supaya dia boleh berniaga... Yang dia lupa, bila dia senang."),
+    "r06": dict(style="very slow, sincere, regretful, quiet, low voice", say="Abang tak minta Mira maafkan abang... Abang cuma nak pulangkan... apa yang memang milik Mira."),
 }
 
 CAPS = {
@@ -121,57 +130,57 @@ CAPS = {
 }
 
 PLAN = [
-    ("kenal", "n01", .20, .25, ("cut", 0)),                # the hook: who opens the door ...
-    ("pulangan", "n02", .15, .55, ("cut", 0)),             # ... and who comes back
-    ("title", None, 0, 2.60, ("cut", 0)),
-    ("semalam", "n03", .35, .45, ("fade", .30)),           # before this
-    ("jangan", "p01", .70, .30, ("fade", .30)),            # the main road, the same rain
-    ("hujung", "p02", .20, .60, ("cut", 0)),
-    ("penat", "a01", .70, .35, ("fade", .30)),             # the alley
-    ("dukung", "i01", .30, .70, ("cut", 0)),
-    ("ketuk", "n04", .45, .55, ("cut", 0)),
-    ("buka", "n05", .60, .50, ("cut", 0)),
-    ("kau", "s01", .35, .60, ("cut", 0)),
-    ("awak", "i02", .30, .50, ("cut", 0)),
-    ("sofea", "n06", .25, .55, ("cut", 0)),
-    ("susah", "s02", .30, .35, ("cut", 0)),
-    ("kenalkah", "i03", .30, .35, ("cut", 0)),
-    ("pertama", "s03", .40, .55, ("cut", 0)),
-    ("madu", "n07", .30, .60, ("cut", 0)),
-    ("tinggalkan", "i04", .25, .35, ("cut", 0)),
-    ("pergilah", "s04", .25, .30, ("cut", 0)),
-    ("biru", "a02", .35, .35, ("cut", 0)),
-    ("lebam", "n08", .25, .70, ("cut", 0)),
-    ("masuklah", "s05", .70, .60, ("cut", 0)),
-    ("jeriji", "n09", .40, .50, ("fade", .30)),            # her house
-    ("kenapa", "i05", .30, .35, ("cut", 0)),
-    ("harta", "s06", .35, .35, ("cut", 0)),
-    ("separuh", "s07", .25, .40, ("cut", 0)),
-    ("bermula", "n10", .25, .60, ("cut", 0)),
-    ("balasan", "s08", .30, .70, ("cut", 0)),
-    ("layak", "i06", .30, .60, ("cut", 0)),
-    ("marahkah", "s09", .25, .30, ("cut", 0)),
-    ("warna", "i07", .35, .90, ("cut", 0)),
-    ("tingkap", "n11", .60, .40, ("fade", .45)),           # the afternoon
-    ("ayah", "a03", .25, .35, ("cut", 0)),
-    ("buruh", "n12", .30, .60, ("cut", 0)),
-    ("miskin", "n13", .25, .50, ("cut", 0)),
-    ("payungkan", "s10", .35, .60, ("cut", 0)),
-    ("lintas", None, 0, 2.60, ("cut", 0)),
-    ("besar", "r01", .50, .40, ("cut", 0)),
-    ("lama", "a04", .30, .80, ("cut", 0)),
-    ("bukan", "i08", .40, .50, ("cut", 0)),
-    ("tahu", "r02", .30, .40, ("cut", 0)),
-    ("hilang", "r03", .25, .40, ("cut", 0)),
-    ("tebus", "r04", .30, .60, ("cut", 0)),
-    ("simpan", "r05", .30, .50, ("cut", 0)),
-    ("cincin", "n14", .30, .60, ("cut", 0)),
-    ("milik", "r06", .30, .50, ("cut", 0)),
-    ("hulur", "n15", .30, .70, ("cut", 0)),
-    ("sama", "a05", .40, .60, ("cut", 0)),
-    ("kehujanan", "n16", .25, .60, ("cut", 0)),
-    ("patut", "n17", .40, 1.10, ("cut", 0)),
-    ("endcard", None, 0, 7.20, ("fade", .40)),
+    ("kenal", "n01", .25, .45, ("cut", 0)),                # the hook: who opens the door ...
+    ("pulangan", "n02", .35, .90, ("cut", 0)),             # ... and who comes back
+    ("title", None, 0, 3.00, ("cut", 0)),
+    ("semalam", "n03", .60, .65, ("fade", .30)),           # before this
+    ("jangan", "p01", .95, .55, ("fade", .30)),            # the main road, the same rain
+    ("hujung", "p02", .35, 1.00, ("cut", 0)),
+    ("penat", "a01", 1.10, .55, ("fade", .30)),             # the alley
+    ("dukung", "i01", .45, 1.10, ("cut", 0)),
+    ("ketuk", "n04", 1.70, .90, ("cut", 0)),
+    ("buka", "n05", 1.00, .80, ("cut", 0)),
+    ("kau", "s01", .60, 1.05, ("cut", 0)),
+    ("awak", "i02", .55, .80, ("cut", 0)),
+    ("sofea", "n06", .45, .95, ("cut", 0)),
+    ("susah", "s02", .45, .60, ("cut", 0)),
+    ("kenalkah", "i03", .50, .60, ("cut", 0)),
+    ("pertama", "s03", .70, 1.05, ("cut", 0)),
+    ("madu", "n07", .50, 1.10, ("cut", 0)),
+    ("tinggalkan", "i04", .45, .65, ("cut", 0)),
+    ("pergilah", "s04", .45, .65, ("cut", 0)),
+    ("biru", "a02", .50, .80, ("cut", 0)),
+    ("lebam", "n08", .55, 1.25, ("cut", 0)),
+    ("masuklah", "s05", 1.05, .90, ("cut", 0)),
+    ("jeriji", "n09", .70, .80, ("fade", .30)),            # her house
+    ("kenapa", "i05", .50, .60, ("cut", 0)),
+    ("harta", "s06", .60, .65, ("cut", 0)),
+    ("separuh", "s07", .45, .95, ("cut", 0)),
+    ("bermula", "n10", .45, 1.00, ("cut", 0)),
+    ("balasan", "s08", .55, 1.15, ("cut", 0)),
+    ("layak", "i06", .55, 1.05, ("cut", 0)),
+    ("marahkah", "s09", .50, .70, ("cut", 0)),
+    ("warna", "i07", .60, 1.50, ("cut", 0)),
+    ("tingkap", "n11", 1.00, .70, ("fade", .45)),           # the afternoon
+    ("ayah", "a03", .45, .65, ("cut", 0)),
+    ("buruh", "n12", .60, .90, ("cut", 0)),
+    ("miskin", "n13", .45, 1.00, ("cut", 0)),
+    ("payungkan", "s10", .60, .95, ("cut", 0)),
+    ("lintas", None, 0, 3.30, ("cut", 0)),
+    ("besar", "r01", .80, .70, ("cut", 0)),
+    ("lama", "a04", .45, 1.55, ("cut", 0)),
+    ("bukan", "i08", .75, .90, ("cut", 0)),
+    ("tahu", "r02", .50, .70, ("cut", 0)),
+    ("hilang", "r03", .45, .75, ("cut", 0)),
+    ("tebus", "r04", .45, 1.05, ("cut", 0)),
+    ("simpan", "r05", .50, .90, ("cut", 0)),
+    ("cincin", "n14", .50, .95, ("cut", 0)),
+    ("milik", "r06", .55, .90, ("cut", 0)),
+    ("hulur", "n15", .55, 1.35, ("cut", 0)),
+    ("sama", "a05", .70, .95, ("cut", 0)),
+    ("kehujanan", "n16", .45, 1.00, ("cut", 0)),
+    ("patut", "n17", .70, 1.60, ("cut", 0)),
+    ("endcard", None, 0, 8.60, ("fade", .40)),
 ]
 PLACE = {
     "p01": (-.14, "open", .07), "p02": (-.12, "open", .07), "a01": (-.10, "open", .08), "i01": (.05, "open", .08), "s01": (.12, "hall", .10), "i02": (-.12, "open", .08),

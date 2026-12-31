@@ -80,6 +80,21 @@ def poor_again(s, t0, tn, t1):
     rising(s, tn + .2, .55, 1.6, 66, ("mb", "vc"), 4)
 
 
+def asks(s, t0, ts, t1):
+    """A small girl sees more than she should: two quiet bars, and from ts three notes of the motif. The fourth is missing."""
+    bars(s, t0, t1, (("A2 E3 A3 C4 E4 C4", "A3 C4 E4"), ("D2 A2 D3 F3 A3 F3", "D3 F3 A3")), 38, 60)
+    rising(s, ts, .5, 1.6, 60, ("mb",), 5, 3)
+
+
+def his_child(s, t0, ta, t1):
+    """The boy at her knee, two soft bars; then (ta) whose son he is: the father's four notes, low, over a chord that is neither glad nor sad."""
+    bars(s, t0, ta, (("D2 A2 D3 F3 A3 F3", "D3 F3 A3"), ("F2 C3 F3 A3 C4 A3", "F3 A3 C4")), 38, 64)
+    s.swell("st", (ta, 40), (ta + .7, 80), (t1 - .5, 60), (t1, 20))
+    bar(s, ta, t1 - ta, "A2 E3 A3 E4 A3 E3", "A2 E3 A3", 42)
+    s.swell("vc", (ta, 74), (ta + 1.2, 98), (t1 - .1, 30))
+    falling(s, ta + .10, (t1 - ta) * .95, 58, ("vc",), -2)
+
+
 def opens(s, t0, tb, t1):
     """An umbrella opens over somebody else (tb): the motif climbs in the strings."""
     s.swell("st", (t0, 40), (tb, 74), (tb + .7, 112), (t1 - .6, 96), (t1, 40))
@@ -108,10 +123,12 @@ def compose(tl):
     confrontation(s, B("susah"), W("s02", "Azli"), B("kenalkah"), B("pertama"), B("madu"))
     shock(s, B("madu"), B("tinggalkan"))
     threat(s, B("tinggalkan"), B("biru"))
-    discovery(s, B("biru"), W("n08", "ada") - .1, W("n08", "tempat") - .3, B("masuklah"))
+    asks(s, B("biru"), W("a02", "Sama") - .1, B("lebam"))
+    discovery(s, B("lebam"), W("n08", "ada") - .1, W("n08", "tempat") - .3, B("masuklah"))
     bars(s, B("masuklah"), B("jeriji"), (("F2 C3 F3 A3 C4 A3", "F3 A3 C4"),), 38, 62)
     # what is behind it
-    empty(s, B("jeriji"), W("n09", "Tapi") - .1, B("kenapa"))
+    empty(s, B("jeriji"), W("n09", "Tapi") - .1, W("n09", "dan", n=1) - .16)
+    his_child(s, W("n09", "dan", n=1) - .16, W("n09", "dan", n=2) - .12, B("kenapa"))
     confrontation(s, B("kenapa"), B("harta"), B("separuh"), W("s07", "Bila") - .14, B("bermula"))
     gold(s, B("bermula"), W("n10", "gelang") - .1, B("balasan"), False)
     bars(s, B("balasan"), B("layak"), (("D2 A2 D3 F3 A3 F3", "D3 F3 A3"), ("A2 E3 A3 C4 E4 C4", "A3 C4 E4")), 38, 66)
@@ -125,11 +142,12 @@ def compose(tl):
     confrontation(s, B("bukan"), B("tahu"), W("r02", "tak"), B("hilang"), B("tebus"))
     gold(s, B("tebus"), W("r04", "tebus") - .3, B("simpan"))
     distance(s, B("simpan"), tl.s("r05"), E("r05"), B("cincin"))
-    heartbreak(s, B("cincin"), W("n14", "gadai") - .4, W("n14", "lupa") - .4, B("milik"))
+    heartbreak(s, B("cincin"), W("n14", "Yang", n=1) - .1, W("n14", "Yang", n=2) - .1, B("milik"))
     bars(s, B("milik"), B("hulur"), (("A2 E3 A3 C4 E4 C4", "A3 C4 E4"), ("F2 C3 F3 A3 C4 A3", "F3 A3 C4"), ("G2 D3 G3 B3 D4 B3", "G3 B3 D4")), 38, 64)
     gold(s, B("hulur"), W("n15", "tepat") - .2, B("sama"))
     bars(s, B("sama"), B("kehujanan"), (("C3 G3 C4 E4 G4 E4", "C4 E4 G4"), ("F2 C3 F3 A3 C4 A3", "F3 A3 C4")), 40, 66)
-    resolve(s, B("kehujanan"), W("n17", "atau") - .2, B("endcard"), tl.total)
+    bars(s, B("kehujanan"), B("patut"), (("D2 A2 D3 F3 A3 F3", "D3 F3 A3"), ("F2 C3 F3 A3 C4 A3", "F3 A3 C4"), ("E2 B2 E3 G#3 B3 G#3", "E3 G#3 B3")), 40, 70)
+    resolve(s, B("patut"), W("n17", "atau") - .2, B("endcard"), tl.total)
     return s
 
 
