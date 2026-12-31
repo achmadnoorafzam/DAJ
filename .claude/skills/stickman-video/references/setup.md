@@ -31,7 +31,7 @@ story, draw all shots and show a silent preview.
 | `The stickman engine is not installed yet` | `bash setup.sh` |
 | setup stops with exit 3 / 4 / 6 | network blocked / disk full / a download broke off: run it again, it continues |
 | `voice` takes three times as long as described | a processor without AMX: nothing is wrong, start it early; fetch the original voices (audio.md, 1), because here the recipes give another reading |
-| `voice` is killed | not enough memory: close other programs; never run `voice`, `listen` and `render` together |
+| `voice` is killed | not enough memory: close other programs; never run `voice` together with `mix`, `listen` or `render` (looking at pictures beside it is fine) |
 | `Fontconfig error: Cannot load default config file` | harmless, fonts are in the engine |
 | the design lock reports tiny differences everywhere on a new machine | other drawing library version: `uv pip install -r engine/requirements.txt` into `~/.cache/stickman/render` |
 | approved voice recordings: 0 of 10 | normal in a git clone (sound files are not committed): fetch the originals, audio.md section 1 |

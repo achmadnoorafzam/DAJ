@@ -12,7 +12,8 @@ computer makes the same recordings again instead of choosing anew.
 story.TAKES can steer one line:  "s02": dict(style="flat, tired", say="Abang dah makan. Awak makanlah dulu.", seed=501)
   say    speak this longer text and keep only the beginning that matches the line (lines of 1-3 words sound bad on their own)
   seed   use exactly this take; seeds=(5, 9) tries these;  cut = seconds, if the automatic cut after `say` is not right
-  sounds {"cantik": "chantik"}: a word the voice reads wrongly in every take, spelled for the voice only; captions and checks keep the real word"""
+  sounds {"cantik": "chantik"}: a word the voice reads wrongly in every take, spelled for the voice only; captions and checks keep the real word
+  gaps   .75: silences inside the line that last longer are closed up to this many seconds (after a change choose the take again:  take <ep> n16=496)"""
 import argparse
 import contextlib
 import hashlib
@@ -211,6 +212,27 @@ def record(st, lid, who, text, style, seed, say=None, cut=None, sounds=None):
     return m
 
 
+def close_up(x, sr, words, start, most):
+    """Shorten every silence inside a line that lasts longer than `most` seconds; the word times move along."""
+    h = sr // 100
+    e = np.sqrt(np.mean(x[:len(x) // h * h].reshape(-1, h) ** 2, axis=1))
+    quiet, most, cuts, i = e < e.max() * .03, round(most * 100), [], 0
+    while i < len(quiet):
+        j = i
+        while j < len(quiet) and quiet[j] == quiet[i]:
+            j += 1
+        if quiet[i] and i > 5 and j < len(quiet) - 15 and j - i > most:
+            a = (i + most // 2)
+            cuts.append((a, a + j - i - most))
+        i = j
+    out, at, f = [], 0, np.linspace(0, 1, h, dtype="float32")
+    for a, b in cuts:                                                     # .01 s of the one quiet place turns into the other
+        out += [x[at:a * h], x[a * h:(a + 1) * h] * (1 - f) + x[b * h:(b + 1) * h] * f]
+        at = (b + 1) * h
+    moved = lambda t: t - sum(min(max(t - start - a / 100, 0), (b - a) / 100) for a, b in cuts)    # noqa: E731
+    return np.concatenate(out + [x[at:]]), [[w[0], moved(w[1]), moved(w[2]), *w[3:]] for w in words]
+
+
 def choose(lid, seed):
     """Copy a take to work/voice with silence trimmed off both ends."""
     os.makedirs(VOICE, exist_ok=True)
@@ -225,6 +247,9 @@ def choose(lid, seed):
     on = np.where(e > e.max() * .02)[0]
     a, b = max(0, (on[0] - 3) * h), min(len(x), (on[-1] + 14) * h)
     y = x[a:b].copy()
+    most = getattr(story, "TAKES", {}).get(lid, {}).get("gaps")
+    if most:
+        y, m["words"] = close_up(y, sr, m["words"], a / sr, most)
     n0, n1 = int(.008 * sr), int(.09 * sr)
     y[:n0] *= np.linspace(0, 1, n0)
     y[-n1:] *= np.linspace(1, 0, n1) ** 1.5

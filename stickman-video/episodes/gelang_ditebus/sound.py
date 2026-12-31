@@ -174,11 +174,11 @@ def effects(F):
     rain(b["hilang"], b["tebus"], -24, 64)
     t2 = W("tebus", "r04", "tebus") - .55
     hit(fx.steps(1.0, 1.5, 21, .6, 0), b["tebus"], -26, -.3, "room", .3)
-    hit(fx.paper(.3, 9), b["tebus"] + .55, -20, 0, "room", .2)
+    hit(fx.paper(.3, 9), b["tebus"] + .55, -22, 0, "room", .2)
     ting(b["tebus"] + max(1.7, W("tebus", "r04", "tebus") - .55 - b["tebus"] - 1.0) + .1, -24)
     rain(t2, b["cincin"], -24, 66)
     hit(fx.cloth(21), t2 + .3, -23)
-    ting(W("tebus", "r04", "gelang") - .50, -17)                      # in the breath before "gelang ni"
+    ting(W("tebus", "r04", "gelang") - .50, -19)                      # in the breath before "gelang ni"
     bed("patter", b["simpan"], b["cincin"], -29, .2, .3, seed=68)
     rain(b["cincin"], b["milik"], -27, 70)
     ting(b["cincin"] + .02, -17)

@@ -1699,7 +1699,7 @@ def lama(c, t, d, A):
 def bukan(c, t, d, A):
     a = "i08"
     tb = A.w(a, "bukan")
-    cx, cy, z = push(t, d, (394, 372), (1.85, 2.05), feet=1360, seed=44)
+    cx, cy, z = push(t, d, (376, 372), (1.94, 2.12), feet=1360, seed=44)          # close enough that nothing of him looks in at the edge
     p = Berpayung(MX_, em=RINDU)
     p.m.feel(.1, ex(eye=.95, by=.05, ba=.6, mc=-.35, mw=.24, well=1, blush=.35)).feel(tb + .2, ex(eye=.9, lid=-.05, ba=.55, mc=-.42, mw=.24, well=1, tear=.5, blush=.35))
     r = riz()

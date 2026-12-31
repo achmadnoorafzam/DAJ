@@ -93,6 +93,15 @@ class Line:
                 out[-1] = (out[-1][0], out[-1][1], m)
                 a = m
             out.append((w, a, max(b, a + .06)))
+        if least > 16:                                   # "berjeriji... dan ada": the recogniser puts a short word before the silence that is written before it
+                                                         # (films with 16 or 9 are published and stay as they are)
+            for k in range(1, len(out) - 1):
+                (w0, a0, _), (w, a, b), (w2, _, b2) = out[k - 1:k + 2]
+                late = [r for r in runs if a < r[0] <= b + .05]
+                if w0[-1] in ".,?!" and w[-1] not in ".,?!" and late and not any(abs(r[1] - a) < .06 for r in runs):
+                    r0, r1 = late[-1]
+                    m = r1 + max(.06, (b2 - r1) * len(norm(w)) / (len(norm(w)) + len(norm(w2))))
+                    out[k - 1:k + 2] = [(w0, a0, r0), (w, r1, m), (w2, m, max(b2, m + .06))]
         self.words = out
 
     def word(self, word, n=None):
