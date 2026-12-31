@@ -1970,15 +1970,14 @@ def kehujanan(c, t, d, A):
 
 
 def patut(c, t, d, A):
+    """The question: the bangle at her heart, and a small face that looks up and waits for the answer."""
     a = "n17"
     ta = A.w(a, "atau") - .2
-    cx, cy, z = face_push(t, d, MX_ + 14, 1.10, (2.5, 2.95), 830, seed=51)
-    p = Berpayung(MX_, em=ex(eye=.95, by=.1, ba=.95, mc=-.2, mw=.24, well=1, tear=.5, blush=.45), eg=ex(eye=1.05, by=.4, ba=.9, mc=-.1, mw=.18, well=1, blush=.7))
-    p.g = None
-    p.m.hands(-2, -1, F=(40, 44)).hold("F", lambda q, x, y: gelang(q, x + 2, y - 12, 1.2, -6, .5 + .5 * math.sin(t * 2.4))).body(.2, .8, nod=.45).body(ta, ta + .6, nod=0)
+    cx, cy, z = face_push(t, d, MX_ + 52, 1.10, (2.15, 2.60), 660, seed=51)
+    p = Berpayung(MX_, em=ex(eye=.95, by=.1, ba=.95, mc=-.2, mw=.24, well=1, tear=.5, blush=.45))
+    p.g = Actor(S, MX_ + 124, f=-1, y=GY + 14, e=ex(eye=1.05, by=.4, ba=1.0, mc=-.1, mw=.18, well=1, tear=.3, blush=.7)).body(-2, -1, nod=-.5)
+    p.m.hands(-2, -1, F=(26, 78)).hold("F", lambda q, x, y: gelang(q, x + 2, y - 12, 1.2, -6, .5 + .5 * math.sin(t * 2.4))).body(.2, .8, nod=.45).body(ta, ta + .6, nod=0)
     p.m.feel(ta, ex(eye=1.0, by=.15, ba=1.0, mc=-.3, mw=.24, well=1, tear=1, blush=.5, lx=.4))
-    dr = p.draw
-    p.draw = lambda *q, **k: dr(*q, **dict(k, anak=False))
     hujan_tapak(c, t, (cx, cy, z), p=p)
 
 

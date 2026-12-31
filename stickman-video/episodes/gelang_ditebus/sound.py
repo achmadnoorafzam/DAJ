@@ -175,17 +175,17 @@ def effects(F):
     t2 = W("tebus", "r04", "tebus") - .55
     hit(fx.steps(1.0, 1.5, 21, .6, 0), b["tebus"], -26, -.3, "room", .3)
     hit(fx.paper(.3, 9), b["tebus"] + .55, -20, 0, "room", .2)
-    ting(b["tebus"] + max(1.7, W("tebus", "r04", "tebus") - .55 - b["tebus"] - 1.0) + .1, -19)
+    ting(b["tebus"] + max(1.7, W("tebus", "r04", "tebus") - .55 - b["tebus"] - 1.0) + .1, -24)
     rain(t2, b["cincin"], -24, 66)
     hit(fx.cloth(21), t2 + .3, -23)
-    ting(t2 + 1.0, -18)
+    ting(W("tebus", "r04", "gelang") - .50, -17)                      # in the breath before "gelang ni"
     bed("patter", b["simpan"], b["cincin"], -29, .2, .3, seed=68)
     rain(b["cincin"], b["milik"], -27, 70)
-    ting(b["cincin"] + .35, -14)
-    ting(W("cincin", "n14", "Yang", 1) - .16, -20)
+    ting(b["cincin"] + .02, -17)
+    ting(W("cincin", "n14", "Yang", 1) - .30, -24)
     rain(b["milik"], b["kehujanan"], -24, 74, True)
     F.footsteps("milik", -21, hard=.6, wet=.8)
-    ting(W("hulur", "n15", "tepat") + .22, -13)
+    ting(W("hulur", "n15", "tepat") + .16, -18)
     for k in range(3):
         hit(fx.heartbeat(20 + k), W("hulur", "n15", "tepat") + 1.0 + .85 * k, -18)
     hit(fx.cloth(23), W("sama", "a05", "Kita") - .1, -25)

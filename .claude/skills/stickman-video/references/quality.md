@@ -105,3 +105,8 @@ in one go: spelling, no Indonesian words, every line there. Then hand it over.
   `unclear nakal 0.46` next to such a take: if the word matters, take another one. Repair all such lines before rendering, each new length costs a full render.
 - A word that lit up late in the caption, only at its second syllable ("ba-KAR"): the stop inside it counted as a pause. `PAUSE = 16` in story.py, it is in the template. If a caption then stays less
   than half a second ("Pergi..."), join it with the next one: `"Pergi... / sebelum tuan balik."`.
+- A tower that fell in one second behind a cloud of dust that was there at its full size in the first frame: `puff` is for a step or a dropped cup. For big things let small clouds be born one after
+  the other, grow and thin out (`debu` in gelang_ditebus/shots.py), and give the fall two seconds.
+- The child was missing in one shot between two others in which she stood beside her mother: whoever is within an arm's length belongs into every picture that shows the feet.
+- "Jangan kelam kabut": no line was quick, but everything happened on top of the words. First the sound or the movement, then the sentence about it; a second of silence after the big ones. And a
+  cue of cues.py is not stretched far over its length (the pulse of `discovery` runs faster and faster for as long as it lasts): begin it later, with two quiet bars of one's own before it.

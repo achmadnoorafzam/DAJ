@@ -154,7 +154,8 @@ def compose(tl):
 def level(tl):
     """Extra music level, (second, dB)."""
     B, W = tl.t, tl.w
-    return [(0, 0), (B("title") - .2, 0), (B("title"), -2.5), (B("title") + 1.2, -2.5), (B("semalam"), 0),
+    return [(0, 0), (B("title") - .2, 0), (B("title"), -5), (B("title") + 1.8, -4), (B("semalam"), 0),
             (tl.s("s01") - .5, 0), (tl.s("s01") - .2, -8), (tl.e("s01") + .2, -8), (B("awak") + .5, 0),        # "Kau?" stands alone
             (tl.s("i07") - .3, 0), (tl.s("i07") - .05, -7), (tl.e("i07") - 2.2, -6), (tl.e("i07"), 1), (B("tingkap") + 1, 0),
-            (tl.s("n17") - .3, 0), (tl.s("n17"), -3), (tl.e("n17"), -3), (B("endcard") + .5, 0), (tl.total, 0)]
+            (B("cincin") - .3, 0), (B("cincin") + .2, -4), (B("milik") - .4, -4), (B("milik"), 0),
+            (tl.s("n17") - .3, 0), (tl.s("n17"), -3), (tl.e("n17"), -4), (B("endcard") + 3.5, -4.5), (tl.total, -3)]

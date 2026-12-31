@@ -76,10 +76,11 @@ TAKES = {                                                  # the owner: "video j
     "s08": dict(style="very slow, broken, regretful, holding back tears, low voice", say="Aku ambil dari Rizal... Azli ambil dari aku... Mungkin, ini balasan untuk aku."),
     "i06": dict(style="very slow, firm, gentle, compassionate, low voice", say="Tak ada orang... yang layak dipukul, Sofea. Awak pun tidak."),
     "s09": dict(style="very slow, low voice, quiet, surprised, holding back tears", say="Kau... tak marah aku?... Sikit pun tak marah?"),
-    "n12": dict(style="low voice, quiet, stunned storytelling, slow, clear words", say="Seorang buruh. Basah kuyup. Angkat simen dalam hujan... Aku kenal cara dia berjalan. Rizal."),
+    "n12": dict(style="low voice, quiet, stunned storytelling, slow, clear words", say="Seorang buruh. Basah ku-yup. Angkat simen dalam hujan... Aku kenal cara dia berjalan. Rizal."),
     "i08": dict(style="very slow, calm, guarded, hurt, low voice", say="Kita... dah bukan suami isteri, Rizal."),
     "r02": dict(style="very slow, ashamed, humble, quiet, low voice", say="Abang tahu... Abang tak layak pun... nak berdiri depan Mira."),
     "n14": dict(style="very slow, pained, quiet storytelling, low voice", say="Gelang kahwin aku... Yang aku gadai, supaya dia boleh berniaga... Yang dia lupa, bila dia senang."),
+    "n16": dict(style="quiet, torn, sad storytelling, slow, clear words", say="Dulu dia biarkan aku kehujanan... Sekarang, dia yang basah ku-yup... menunggu jawapan aku."),
     "r06": dict(style="very slow, sincere, regretful, quiet, low voice", say="Abang tak minta Mira maafkan abang... Abang cuma nak pulangkan... apa yang memang milik Mira."),
 }
 
