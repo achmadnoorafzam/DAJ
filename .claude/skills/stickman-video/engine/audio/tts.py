@@ -13,7 +13,6 @@ story.TAKES can steer one line:  "s02": dict(style="flat, tired", say="Abang dah
   say    speak this longer text and keep only the beginning that matches the line (lines of 1-3 words sound bad on their own)
   seed   use exactly this take; seeds=(5, 9) tries these;  cut = seconds, if the automatic cut after `say` is not right
   sounds {"cantik": "chantik"}: a word the voice reads wrongly in every take, spelled for the voice only; captions and checks keep the real word
-  story.ACCENT (one sentence, in template/story.py) is said to the voice before the delivery of every line, so that it speaks the Malay of Malaysia
   gaps   .75: silences inside the line that last longer are closed up to this many seconds (after a change choose the take again:  take <ep> n16=496)"""
 import argparse
 import contextlib
@@ -320,7 +319,7 @@ def main():
     todo = []
     for i, (lid, who, _, text, style) in enumerate(LINES):
         r = recipe.get(lid, {})
-        style = ", ".join(q for q in (getattr(story, "ACCENT", ""), r.get("style", style)) if q)
+        style = r.get("style", style)
         if a.what == "lines" and (lid in a.names if a.names else not fresh(lid, text, style, r.get("say"), r.get("sounds"))):
             todo.append((i, lid, who, text, style, r))
     if a.what == "lines" and not todo:
@@ -379,7 +378,7 @@ def main():
         choose(lid, best[1])
         if best[0] > .45 or best[2]["wrong"]:
             bad.append(lid)
-        print(f"{lid} -> take {best[1]}", flush=True)
+        print(f"{lid} -> take {best[1]}" + ("  still sounds INDONESIAN: first row of the table in references/audio.md, 3" if best[2]["ms"] < .5 else ""), flush=True)
     print("done." + (f" Listen again / re-record with another style or say=: {', '.join(bad)}" if bad else " All lines are clean."), flush=True)
 
 

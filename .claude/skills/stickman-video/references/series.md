@@ -189,8 +189,8 @@ Said by them about these films; it is the measure for every new one.
 - The last episode of a series closes with one word, "TAMAT", a little larger, and nothing else on the picture: no question, no "atau?", no help line ("tidak perlu ada wordings lain kecuali TAMAT", film 5).
 - The hook may tell that somebody is coming, never who: "aku tidak mahu reveal dulu watak lelaki kaya itu" (film 5). The person who is the surprise of the end is not in the opening, also not dark or from behind, nor is their
   car or umbrella; one sees the face of the one who has seen them. The caption texts for Facebook keep the secret, too.
-- Everybody speaks the Malay of Malaysia: "bahasa mira jangan indonesia" (film 5, about the first sentence of the hook; its words were right, its accent was not). `voice` measures it now, and `ACCENT` in
-  story.py prevents it (audio.md, 3).
+- Everybody speaks the Malay of Malaysia: "bahasa mira jangan indonesia" (film 5, about the first sentence of the hook; its words were right, its accent was not). `voice` measures it now and says
+  which line to speak again (audio.md, 3).
 - Episodes are counted within the series: "ini episod 4 siri Satu Payung, bukan episod 6". Never by the number of films in the archive.
 
 ## 7. Keeping this page true

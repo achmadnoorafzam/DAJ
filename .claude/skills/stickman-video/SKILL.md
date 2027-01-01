@@ -93,8 +93,9 @@ that `studio small <ep>` makes ("Judul (salinan kecil).mp4"), and ask them to dr
 
 If the skill itself has changed (a new person, voice or thing, the series book), the package in the `Skill` folder has to follow, because later sessions take the
 original voices from it: `bash $S/studio package <folder>`, rename the old file "stickman-video (versi lama, <day>).skill" and move it to the folder "Versi lama", upload the
-new one as "stickman-video.skill". Since film 5 the package (8 MB) is larger than the
-Drive connection takes (7.5 MB): hand it to the user with the file tool and ask them to put it into `Skill` themselves; rename nothing before it is there. The same with the illustrated guide. Upload pictures with `disableConversionToGoogleType`, or Drive makes a text document of them.
+new one as "stickman-video.skill". The Drive
+connection takes about 7.5 MB and the package is 7.4 MB, so there is hardly room left. If it is refused, leave nothing out: hand the file to the user with the file tool, ask them to put it into `Skill`
+themselves, and rename nothing before it is there. The same with the illustrated guide. Upload pictures with `disableConversionToGoogleType`, or Drive makes a text document of them.
 
 ## Why nothing looks broken, and how to keep it so
 
