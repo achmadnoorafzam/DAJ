@@ -1598,7 +1598,6 @@ def lepas(c, t, d, A):
         full(c, "#fff3d6", .0)
         la = t3 - t2
         m = Actor(M, 250, f=1, e=SEMBAB).walk(-.4, D + .6, 700, swing=0).hands(-9, -8, F=(-52, 94), B=(10, 116))
-        m.hold("B", lambda q, x, y: satu.folded(q, x + 4, y - 30, .01))
         m.feel(la - .1, LEGA).body(la - .2, la + .5, nod=-.45)
         g = Actor(S, 150, f=1, y=GY + 14, e=SOFT).walk(-.4, D + .6, 600, swing=0).hands(-9, -8, F=lambda q: Wd(*m.j.hF) if m.j else (40, 10), B=(12, 110)).feel(la + .3, SMILE)
         m.draw(c, u, **mira(.6))
@@ -1916,9 +1915,9 @@ def hakim(c, t, d, A):
     if t < t1:                                                       # a car that does not belong here
         k = smooth(t / t1)
         q_ = 1 - clamp(t / (t1 - .9))
-        x = 1112 + 1000 * q_ ** 2
-        z = lerp(1.10, 1.04, ss(t, .3, t1 - .5))
-        cx, cy = lerp(540, 808, ss(t, .3, t1 - .5)), camy(z, 1310)
+        x = 1092 + 1000 * q_ ** 2
+        z = lerp(1.10, 1.06, ss(t, .3, t1 - .5))
+        cx, cy = lerp(540, 782, ss(t, .3, t1 - .5)), camy(z, 1310)           # the painted ground ends at 1335
         gerai_tempat(c, t, (cx, cy, z), hujan=.8, mood="rain",
                      belakang=lambda q: (Actor(F_, 640, f=1, y=GY - 18, e=SOFT).feel(1.2, TERGAMAM).hands(-9, -8, F=(40, 70), B=(34, 78)).draw(q, t),
                                          Actor("wife_masak", 470, f=1, y=GY - 18, e=SOFT).feel(1.4, TERGAMAM).hands(-9, -8, F=(50, 64), B=(40, 70)).draw(q, t)),

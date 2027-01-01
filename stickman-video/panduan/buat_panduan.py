@@ -371,6 +371,7 @@ bullets("**Reka bentuk:** sembilan helaian rujukan dilukis semula dan dibandingk
         "**Loghat:** setiap ayat diukur supaya berbunyi Melayu Malaysia, bukan Indonesia.",
         "**Gerakan:** setiap bingkai diukur. Tulang, tangan, lompatan, gelongsoran, jangkauan dan wajah yang terlindung semuanya disemak.",
         "**Mata:** setiap babak dilihat sebagai gambar, gerakan sukar dilihat bingkai demi bingkai.",
+        "**Sambungan babak:** gambar terakhir setiap babak diletak di sebelah gambar pertama babak berikutnya, supaya tiada watak atau barang yang tiba-tiba melompat atau hilang.",
         "**Sebutan:** komputer mendengar video siap dan menulis semula ayatnya. Ayat yang susah difahami dirakam semula.",
         "**Fail:** empat belas ujian, termasuk saiz, kekuatan bunyi, gambar dan bunyi seiring, serta tiada maklumat peribadi dalam fail.",
         st="List Number")
@@ -428,9 +429,9 @@ table(["Versi", "Tarikh", "Perubahan"],
         "taman, pagar dan jalan besar dalam filem ketiga boleh dipakai semula."],
        ["5", "31 Disember 2026", "Nama watak: Sofea dan Rizal. Anak kecil Sofea, dan baju buruh Rizal, di helaian 9. Lorong belakang, pintu hijau, rumah Sofea, tapak binaan dan kedai pajak "
         "dalam filem keempat boleh dipakai semula."],
-       ["6", "1 Januari 2027", "Lelaki kaya pertama kini bernama Hakim. Suara doktor, baju hospital Rizal dan polis ditambah. Gerai kuih Mira dan Sofea, balai polis, mahkamah dan payung bertampal kuning "
+       ["6", "1 Januari 2027", "Lelaki kaya pertama kini bernama Hakim. Suara doktor, baju hospital Rizal dan polis ditambah. Gerai kuih Mira dan Sofea, balai polis, mahkamah, Mahkamah Syariah dan payung bertampal kuning "
         "dalam filem kelima boleh dipakai semula. Suara boleh kedengaran seperti keluar dari telefon. "
-        "Loghat setiap ayat kini diukur juga."]],
+        "Loghat setiap ayat dan sambungan antara babak kini disemak juga."]],
       [1.6, 4.0, 11.4])
 
 # page number at the foot
