@@ -41,11 +41,16 @@ def main(spans, model, i, n):
     x = np.frombuffer(raw, "<f4")
     m = WhisperModel(model, device="cpu", compute_type="int8", cpu_threads=int(os.environ.get("OMP_NUM_THREADS", "2")))
     bad = 0
-    for lid, a, b, text in q["spans"][int(i)::int(n)]:
-        w = x[max(0, int((a - .25) * 16000)):int((b + .25) * 16000)]
+
+    def hear(w, text):
         s, _ = m.transcribe(w, language="ms", beam_size=2, condition_on_previous_text=False)
         got = " ".join(p.text.strip() for p in s)
-        e = error_rate(text, got)
+        return error_rate(text, got), got
+    for lid, a, b, text in q["spans"][int(i)::int(n)]:
+        w = x[max(0, int((a - .25) * 16000)):int((b + .25) * 16000)]
+        e, got = hear(w, text)
+        if e > .12 and len(text.split()) < 3:                                   # a word or two alone ("Kau?") is recognised better with half a second of quiet around it
+            e, got = hear(np.pad(w, 8000), text)
         bad += e > .12
         other = wrong_words(text, got)
         print(f"  {'ok   ' if e <= .12 else 'CHECK'} {lid}: {e:4.0%} of the letters misheard{' (' + ', '.join(other) + ')' if other else ''} | {got}", flush=True)

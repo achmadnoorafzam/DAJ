@@ -11,6 +11,7 @@ import math
 import os
 import re
 import subprocess as sp
+import tempfile
 
 K = .1                                                                    # tiny canvas: only positions matter
 JUMP, BONE, NEAR, SLIDE = 70, .02, 2.5, 5                                # px per frame (film size), share of length, px, px per frame
@@ -180,11 +181,12 @@ def check(video, mix, limit=179, mb=60):
     dur, size = float(j["format"]["duration"]), os.path.getsize(video) / 1e6
     with open(video, "rb") as f:
         head = f.read(4_000_000)
-    P = [sp.Popen(q, stderr=sp.PIPE, stdout=sp.DEVNULL, text=True) for q in (
+    logs = [tempfile.TemporaryFile("w+") for _ in range(2)]                # files, not pipes: the loudness meter writes a line every .1 s and stood still, in a long film, until somebody read it
+    P = [sp.Popen(q, stderr=log, stdout=sp.DEVNULL) for log, q in zip(logs, (
         ["ffmpeg", "-hide_banner", "-nostats", "-i", video, "-an", "-vf", "scale=270:-2,blackdetect=d=0.5:pix_th=0.06,freezedetect=n=0.0004:d=1.2", "-f", "null", "-"],
-        ["ffmpeg", "-hide_banner", "-nostats", "-i", video, "-vn", "-af", "ebur128=peak=true,silencedetect=n=-55dB:d=0.9", "-f", "null", "-"])]
+        ["ffmpeg", "-hide_banner", "-nostats", "-i", video, "-vn", "-af", "ebur128=peak=true,silencedetect=n=-55dB:d=0.9", "-f", "null", "-"]))]
     fl = flashes(video)
-    e = [p.communicate()[1] for p in P]
+    e = [(p.wait(), log.seek(0), log.read())[2] for p, log in zip(P, logs)]
     tail = e[1].split("Summary:")[-1]
     num = lambda k: float(re.search(k + r":\s+(-?[\d.]+)", tail).group(1))
     pcm = lambda f: np.frombuffer(_run("ffmpeg", "-v", "error", "-i", f, "-f", "f32le", "-ac", "1", "-ar", "16000", "-").stdout, "<f4")

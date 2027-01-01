@@ -47,6 +47,7 @@ flashing, no private data. All have to be ok.
 
 The recogniser listens to the finished film, with music and rain. A line marked CHECK is hard to understand for people too: more distance to
 the music, a clearer take, or simpler words. Names and rare words may be spelled differently by the machine; compare by sound.
+A word or two alone ("Kau?") is heard a second time with half a second of quiet around it, since the machine mishears words that stand by themselves. A film of 20 minutes takes about 13 minutes.
 
 ## 5. Your own eyes, last time
 
