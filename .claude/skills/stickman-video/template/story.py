@@ -5,6 +5,9 @@ TITLE = "TITLE_HERE"
 PAUSE = 19                                                 # keep: silences shorter than .19 s belong to the word ("ba-kar", slowly "te-pat")
 VOICES = {k: BANK[k] for k in ("lelaki", "ibu")}           # permanent voices, see engine/voices.py
 
+# keep: said to the voice before every delivery. Without it some lines come out with an Indonesian accent, and the owner hears that at once
+ACCENT = "Malaysian speaker from Kuala Lumpur, Malaysian Malay accent"
+
 LINES = [  # id, speaker, narrator?, text, delivery (English, 3-6 words)
     ("n01", "lelaki", 1, "Setiap malam, mak telefon aku. Dan setiap malam... aku cakap aku sibuk.", "quiet, regretful, intimate storytelling, slow"),
     ("m01", "ibu", 0, "Tak apalah, nak... Mak cuma nak dengar suara kamu.", "very slow, gentle, tired, loving"),

@@ -83,17 +83,17 @@ torn; he sewed a yellow patch on it by hand. In the rain he held it over them an
 5. Rizal hugs Shila, asks for nothing, and gives back the wedding bangle. He redeemed it with his first wages and never dared to bring it. Mira neither takes him back nor sends him away: "Patutkah aku
    terima dia semula... atau biarkan dia terus menyesal?" Closing card with the same question, BERSAMBUNG.
 
-**"Satu Payung 5: Payung terakhir"** (`episodes/payung_terakhir`, 4:55), the owner's own script, every line word for word (Google Doc "Skrip Satu Payung 5"); called the last episode, but it ends with a question:
+**"Satu Payung 5: Payung terakhir"** (`episodes/payung_terakhir`, 4:50), the owner's own script, every line word for word (Google Doc "Skrip Satu Payung 5"); called the last episode, but it ends before her answer:
 1. Mira gives the bangle neither a yes nor a no; it stays in Rizal's hand. That night Sofea plays a recording of Azli. In the morning the two wives go to the police, hand in hand, and make a report.
 2. Afternoon, rain. Azli comes to Sofea's house, knocks, breaks in. They run out. He raises his hand against Shila. Rizal drops his sack, stands in front of her, is struck twice, does not run, and hugs Shila: "dan biarkan dirinya jadi
    payung". Police. He falls. Shila holds Sofea's black umbrella over him.
 3. Hospital. "Dulu abang biarkan Mira kehujanan. Sekurang-kurangnya hari ni... abang sempat jadi payung." Mira closes his fingers round the bangle: she forgives him and does **not** go back to him. He accepts it.
 4. Months later Azli is on trial. Mira and Sofea have a stall, "KUIH MIRA & SOFEA". The black umbrella has a yellow patch now: one umbrella for two mothers and two children.
-5. A black car. **Hakim**: "Awak pernah kata, budi saya awak balas, tapi bukan dengan hati awak. Sekarang... hati awak milik siapa?" She stands still, the umbrella almost slips out of her hand. Card: open your heart once more, or go on
-   standing alone? "TAMAT"
+5. A black car. **Hakim**: "Awak pernah kata, budi saya awak balas, tapi bukan dengan hati awak. Sekarang... hati awak milik siapa?" She stands still, the umbrella almost slips out of her hand. The last picture carries only the word
+   "TAMAT".
 
 **Open at the end of the last film** (nothing here is decided; the user decides):
-- What does Mira answer Hakim? The card asks the viewers. Ask the user what the comments say: a sequel that answers them brings people back.
+- What does Mira answer Hakim? The film ends before it. Ask the user what the comments say: a sequel that answers them brings people back.
 - Azli is before the court; no verdict was told. Whether Mira and Sofea are divorced from him was not said either.
 - Rizal keeps the bangle. He heals "tapi perlukan masa"; where he lives now was not said. He and Mira part in peace.
 - Where Mira, Sofea and the children live now was not said. What Sofea signed over to Azli was not spoken of again. The gardener was not seen.
@@ -186,7 +186,11 @@ Said by them about these films; it is the measure for every new one.
 - **Calm before short.** "No worry kalau video jadi lebih 5 minit sedikit. Video jangan kelam kabut." Do not cut pauses to reach a length: the big moments get a second or more of silence after the last word, what one
   hears comes before what is said about it (three knocks, then "Aku ketuk pintu tu"), things fall and dust settles in their own time, and nobody speaks faster than about 2.8 words a second. In film 4 that made 5:27 out of 4:49.
 - What they put in quotation marks is spoken word for word. The same with a finished script of theirs (film 4): every line and the order stay, what you add are pictures without words.
-- The last episode of a series closes with the plain word "TAMAT", not "TAMAT... atau?": "aku mahu TAMAT tanpa atau lagi" (film 5).
+- The last episode of a series closes with one word, "TAMAT", a little larger, and nothing else on the picture: no question, no "atau?", no help line ("tidak perlu ada wordings lain kecuali TAMAT", film 5).
+- The hook may tell that somebody is coming, never who: "aku tidak mahu reveal dulu watak lelaki kaya itu" (film 5). The person who is the surprise of the end is not in the opening, also not dark or from behind, nor is their
+  car or umbrella; one sees the face of the one who has seen them. The caption texts for Facebook keep the secret, too.
+- Everybody speaks the Malay of Malaysia: "bahasa mira jangan indonesia" (film 5, about the first sentence of the hook; its words were right, its accent was not). `voice` measures it now, and `ACCENT` in
+  story.py prevents it (audio.md, 3).
 - Episodes are counted within the series: "ini episod 4 siri Satu Payung, bukan episod 6". Never by the number of films in the archive.
 
 ## 7. Keeping this page true

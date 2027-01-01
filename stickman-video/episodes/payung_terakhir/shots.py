@@ -313,7 +313,8 @@ def peluk(c, t, r, g, t0, talk=0.0):
 
 
 def menunggu(c, t, d, A):
-    """Four people under one umbrella; and a dark man whom nobody has seen yet."""
+    """Four people under one umbrella. Then only Mira's face: she has seen somebody, and we do not learn who (the owner: "aku tidak mahu reveal dulu watak lelaki kaya itu").
+    No man, no second umbrella, no car: the film shows them for the first time in the shot hakim."""
     a = "n02"
     t1 = A.w(a, "rupanya") - .2
     if t < t1:
@@ -322,24 +323,25 @@ def menunggu(c, t, d, A):
         vignette(c, .40)
         return
     u, D = t - t1, d - t1
-    k = smooth(u / D)
-    cx, cy, z = lerp(600, 566, k), lerp(980, 930, k), lerp(1.30, 1.75, k)
-    kampung(c, "rain", cx, cy, z, t, house=False)
+    ts = A.w(a, "seorang") - .15                                     # what she sees reaches her face
+    tm = A.w(a, "menunggu") - .1
     hold = {}
-    with cam(c, cx, cy, z):
-        rain(c, t, 1.1, .45, .12, 5, near=False)
-        car(c, 850, 1290, 1.02, -1, .4, .9)
-        glow(c, 540, 860, 460, "#dfe8f5", .45)
 
-        def um(q, j):
-            hold["p"] = (j.hF[0], j.hF[1], 1.36, -4)
-            umbrella(q, *hold["p"], "lux")
-        with layer(c, cf=tint(.20, .22, .32, sat=.5)):               # no face yet
-            person(c, "tycoon", pose(x=520, y=GY, s=ST, f=-1, aF=(64, -6), aB=(10, 116), turn=-.5), NEUTRAL, t, 5, held_f=um)
+    def um(q, x, y):
+        hold["p"] = (x, y, 1.36, lerp(-3, 6, ss(t, ts + .1, tm + .7)))
+        payung_kita(q, *hold["p"])
+    m = (Actor("wife_masak", MRX, f=1, e=SENYUM, seed=176).hands(-9, -8, F=(68, -2), B=(8, 114)).hold("F", um)          # this seed blinks just before her eyes widen
+         .feel(ts, ex(eye=1.30, by=.65, ba=.5, lx=.7, mc=-.12, mw=.15, mo=.28, well=.5, blush=.7), .45)
+         .hands(ts + .1, tm + .7, F=(64, 24)).body(ts, ts + .5, lean=-3))
+    cx, cy, z = face_push(u, D, MRX + 40, 1.10, (2.70, 3.90), 830, seed=77)
+    kampung(c, "rain", cx, cy, z, t, house=False)
+    with cam(c, cx, cy, z):
+        rain(c, t, 1.0, .45, .12, 5, near=False)
+        gerai_kita(c, -40, GY - 26, t)
+        m.draw(c, t)
         umbrella_splash(c, *hold["p"], t)
-        splashes(c, t, 1262, 1420, 30, .55)
-        rain(c, t, 1.1, .8, .12, 9, clip=[umbrella_mask(*hold["p"])])
-    vignette(c, .64)
+        rain(c, t, 1.0, .7, .12, 9, clip=[umbrella_mask(*hold["p"])])
+    vignette(c, .56)
 
 
 # ================================================================= the stall, months later
@@ -1723,7 +1725,7 @@ def hadap(em=TERGAMAM, eh=KIND, ang=-4):
     return m, h, hold
 
 
-def berdepan(c, t, cam_, m, h, hold, tm=0.0, th=0.0, v=.48, sofea=True, kid=True):
+def berdepan(c, t, cam_, m, h, hold, tm=0.0, th=0.0, v=.48, sofea=True, kid=232):
     cx, cy, z = cam_
     kampung(c, "rain", cx, cy, z, t, house=False)
     with cam(c, cx, cy, z):
@@ -1734,7 +1736,7 @@ def berdepan(c, t, cam_, m, h, hold, tm=0.0, th=0.0, v=.48, sofea=True, kid=True
             Actor(F_, -10, f=1, y=GY - 20, e=LEMBUT).hands(-9, -8, F=(34, 50), B=(28, 60)).draw(c, t)
         gerai_kita(c, -60, GY - 2, t, True)
         if kid:
-            Actor(S, 232, f=1, y=GY + 6, e=ex(eye=1.1, by=.4, ba=.5, mc=.1, mw=.18, blush=.6)).hands(-9, -8, F=(40, 30), B=(30, 40)).draw(c, t)
+            Actor(S, kid, f=1, y=GY + 6, e=ex(eye=1.1, by=.4, ba=.5, mc=.1, mw=.18, blush=.6)).hands(-9, -8, F=(40, 30), B=(30, 40)).draw(c, t)
         h.draw(c, t, th)
         m.draw(c, t, tm)
         for u in hold.values():
@@ -1819,26 +1821,14 @@ def terkaku(c, t, d, A):
 
 
 def endcard(c, t, d, A):
+    """The camera goes back and up; one word in the free sky and no other writing in the picture (the owner). So the sign of the stall stays outside, too."""
     k = smooth(prog(t, 0, d - .4))
-    z = lerp(1.40, 1.08, k)
+    z = lerp(1.32, 1.20, k)
     m, h, hold = hadap(ex(eye=1.1, by=.35, ba=.65, mc=-.02, mw=.2, well=.8, blush=.7), ex(eye=.98, by=.2, ba=.75, mc=.12, mw=.24, well=.5, blush=.3), ang=-4)
-    berdepan(c, t, (lerp(570, 540, k), camy(z, 1290), z), m, h, hold)
-    c.drawRect(skia.Rect.MakeWH(W, 900), P(shader=lin((0, 0), (0, 900), [C("#0a1024", .84 * ss(t, .1, .8)), C("#0a1024", .68 * ss(t, .1, .8)), C("#0a1024", 0)], [0, .55, 1])))
-    for i, s in enumerate(("Dulu dia bayar bil hospital Shila", "tanpa minta apa-apa.", "Kali ini, apa yang dia mahu?")):
-        a = ss(t, .35 + i * .40, .80 + i * .40)
-        sz = 76 * min(1, 960 / font("Baloo2-ExtraBold", 76).measureText(s))
-        text(c, s, 540, 262 + 92 * i + 18 * (1 - a), font("Baloo2-ExtraBold", sz), "#ffffff" if i < 2 else "#ffd766", a, stroke="#0a1024", sw=13, shadow=12)
-    a = ss(t, 2.2, 2.7)
-    if a > 0:
-        f, y = font("Poppins-SemiBold", 38), 1090 if AD else 1400
-        rows = ("Kalau anda Mira: buka hati sekali lagi,", "atau terus berdiri sendiri?")
-        w = max(f.measureText(s) for s in rows) + 90
-        c.drawRoundRect(skia.Rect.MakeXYWH(540 - w / 2, y, w, 138), 50, 50, P("#ffffff", .94 * a))
-        for i, s in enumerate(rows):
-            text(c, s, 540, y + 56 + i * 52, f, "#8c2430", a)
-    label(c, "TAMAT", t, 3.4, d - .75, 556)
-    q = ss(t, 3.2, 3.7) * (0 if AD else 1)
-    c.drawRoundRect(skia.Rect.MakeXYWH(100, 1564, 880, 68), 34, 34, P("#0a1024", .62 * q))
-    text(c, "Perlu bantuan? Talian Kasih 15999 (24 jam)", 540, 1611, font("Poppins-SemiBold", 37), "#ffffff", .96 * q)
+    berdepan(c, t, (lerp(590, 618, k), camy(z, lerp(1410, 1535, k)), z), m, h, hold, kid=286)
+    g = ss(t, .5, 2.0)
+    c.drawRect(skia.Rect.MakeWH(W, 900), P(shader=lin((0, 0), (0, 900), [C("#0a1024", .74 * g), C("#0a1024", .50 * g), C("#0a1024", 0)], [0, .5, 1])))
+    a = ss(t, 1.9, 2.7)
+    text(c, "TAMAT", 540, 400 + 16 * (1 - a), font("Baloo2-ExtraBold", 180), "#ffffff", a, stroke="#0a1024", sw=20, shadow=16, track=10)
     vignette(c, .46)
     flash(c, ss(t, d - .7, d - .05), "#000000")

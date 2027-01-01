@@ -46,7 +46,7 @@ class Sheet:
         q = self.S.makeImageSnapshot().toarray(colorType=skia.kRGB_888x_ColorType)[..., :3]
         DRAWN[name] = q
         if folder:
-            Image.fromarray(q).save(os.path.join(folder, f"{name}.{KIND}"), **({"lossless": True, "quality": 70, "method": 4} if KIND == "webp" else {"optimize": True}))
+            Image.fromarray(q).save(os.path.join(folder, f"{name}.{KIND}"), **({"lossless": True, "quality": 100, "method": 6} if KIND == "webp" else {"optimize": True}))
             print(os.path.join(folder, f"{name}.{KIND}"))
 
 
@@ -454,12 +454,17 @@ def series(folder):
 SHEETS = (cast, bones, moods, movement, poses, things, places, screen, series)
 
 
-def main(folder, kind="png"):
+def _write(q):
     global KIND
-    KIND = kind
+    i, folder, KIND = q
+    SHEETS[i](folder)
+
+
+def main(folder, kind="png"):
+    import multiprocessing as mp
     os.makedirs(folder, exist_ok=True)
-    for f in SHEETS:
-        f(folder)
+    with mp.get_context("spawn").Pool(min(4, os.cpu_count() or 1)) as pool:
+        pool.map(_write, [(i, folder, kind) for i in range(len(SHEETS))], chunksize=1)
 
 
 def _draw(i):

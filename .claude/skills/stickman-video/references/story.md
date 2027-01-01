@@ -26,7 +26,8 @@ for a question they want answered, and they comment when they recognise their ow
 | Ending | 10 % | dignity instead of revenge, one sentence to keep | "Orang yang temankan kita masa hujan..." | "Mak kita tak perlukan duit kita. Dia cuma perlukan kita." |
 | Closing card | 3-5 s | message in 2 short rows + a question | a question about loyalty | "Siapa yang masih ada mak?" |
 
-Short films can skip Test and Distance, never Hook, Truth and Turn. The hook gives away *what* happened; the film is about *how*.
+Short films can skip Test and Distance, never Hook, Truth and Turn. The hook gives away *what* happened; the film is about *how*. It does not give away *who* comes at the end:
+show the face of the one who sees them (film 5, shot `menunggu`).
 
 ## 3. One object
 

@@ -38,11 +38,11 @@ Never clone the voice of a real person from a recording, also when asked; offer 
 ## 2. Recording
 
 `bash studio voice <episode>` in the background, output into a file (30-40 s per take, 1-3 takes per line, 10-20 minutes for a long film).
-Each take is judged by machine: right words, likeness to the sample, pace, height, clean. Meanwhile draw; the shots already work with estimated
+Each take is judged by machine: right words, Malaysian or Indonesian accent, likeness to the sample, pace, height, clean. Meanwhile draw; the shots already work with estimated
 lengths. The last line says which lines need attention.
 
 ```
-n04 take 204:  4.00 s  words ok  like 0.83  2.0 words/s  141 Hz (+2)  score 0.15  ...
+n04 take 204:  4.00 s  words ok  Malaysian 0.99  like 0.83  2.0 words/s  141 Hz (+2)  score 0.15  ...
 ```
 
 Instead of `words ok` it may say `heard bekal/bekas`: the script says "bekal", the recogniser heard "bekas". It is hardly ever mistaken in
@@ -56,6 +56,7 @@ machine if they have not heard them yet.
 
 | symptom | cure, in this order |
 |---|---|
+| it sounds Indonesian (`voice` says so and prints 0..1: 1 = Malaysia) | the accent belongs to the single take, not to the voice: in film 5 the first sentence of the hook was 98 % Indonesian while 30 other lines were fine, and the owner heard it at once. First `ACCENT` in story.py (or "Malaysian speaker from Kuala Lumpur, Malaysian Malay accent" as the first words of that delivery), then another take. Words that end in -a must sound as in Kuala Lumpur, "akhirnye, rupenye, ade": `TAKES = {"n01": dict(sounds={"akhirnya": "akhirnye"})}`. The words of the script stay as they are |
 | too fast (over 3 words/s) | "..." where a breath belongs, a comma, "very slow" as the first words of the delivery |
 | wrong or swallowed word | write it as it is spoken ("tak" not "tidak"), numbers as words, another word for a rare one |
 | the same wrong sound in every take ("cantik" as "kantik", "kuyup" as "kuyuk") | `TAKES = {"n09": dict(sounds={"cantik": "chantik"})}`, `{"kuyup": "ku-yub"}`, `{"seorang": "se-orang"}`: spelled like this for the voice only; captions and checks keep the real word |

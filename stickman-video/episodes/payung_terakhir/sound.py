@@ -78,10 +78,11 @@ def effects(F):
     hit(fx.thunder(4.0, 3, .4), .05, -18)
     hit(fx.splash(.7, 5), t1 + .02, -15)
     hit(fx.thunder(3.6, 9, .7), t2 - .02, -14)
-    t1 = W("menunggu", "n02", "rupanya") - .2
-    rain(b["menunggu"], t1, -25, 6, True)
-    rain(t1, b["jawapan"], -20, 8, True)
-    hit(fx.boom(2.6, 46, 4), t1 + .02, -17)
+    ts = W("menunggu", "n02", "seorang") - .15                       # she has seen somebody: only her face and her heart tell it
+    rain(b["menunggu"], b["title"], -25, 6, True)
+    rain(b["title"], b["jawapan"], -20, 8, True)
+    hit(fx.boom(2.6, 46, 4), ts, -17)
+    hit(fx.heartbeat(45), E("menunggu", "n02") + .12, -17)
     hit(fx.fwap(3, 1.0), b["title"] + .1, -16, 0, "open", .2)
     # 2 the night before, the recording ----------------------------------------------------------------------------
     ta, tp = W("jawapan", "n03", "Semalam") - .2, W("jawapan", "n03", "tapi") - .2
@@ -237,4 +238,4 @@ def effects(F):
     hit(tiga.scrape(.5, 90, 900, 3600), th + .2, -25)
     hit(fx.cloth(40), E("terkaku", "n17") + .1, -20)
     hit(fx.heartbeat(44), E("terkaku", "n17") + .45, -15)
-    hit(fx.thunder(4.6, 14, .25), b["endcard"] + 2.9, -20)
+    hit(fx.thunder(4.6, 14, .25), b["endcard"] + 1.9, -20)

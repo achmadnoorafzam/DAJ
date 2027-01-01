@@ -60,7 +60,8 @@ to them exactly. `studio plan` shows the length; the default is 60-170 seconds, 
 under 175 unless they ask for a longer film (`LONGEST` in story.py).
 
 **2. Voices**, in the background, as soon as the words are final: `studio voice <ep> > <ep>/work/voice.log 2>&1`. It takes the longest, and
-everything else can go on meanwhile. Changed words later cost only that line.
+everything else can go on meanwhile. Changed words later cost only that line. Every line must sound like Malaysia, not like Indonesia: `voice`
+measures that too, and the owner hears it at once (audio.md, 3).
 
 **3. Pictures.** `shots.py`, shot by shot. After each one draw it (`studio sheet <ep> <shot> --every .5`) and look at the picture; after each walk, turn, hug or
 hand-over also `studio frames`. A mistake found now costs a minute, after rendering it costs the film. Vary size and place from shot to shot, show

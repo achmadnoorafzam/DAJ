@@ -117,3 +117,7 @@ in one go: spelling, no Indonesian words, every line there. Then hand it over.
   it was still ringing over its first letter. Put such a sound after the word, on the glint, not in the breath before it. `studio sound` changes that without drawing the film again.
 - "...di depan anak aku" ended with "anak": the recogniser writes "Sheila" for "Shila" and "itu" for "tu", and the two extra letters made the cut after `say=` come one short word too early. The engine now compares
   the neighbours as well. A last word that the log marks as missing (`aku/-`) is really missing.
+- The first sentence of a film was spoken with an Indonesian accent. All checks had passed, because they compare words, and the words were right. Since film 5 `voice` also prints how Malaysian a take sounds; below .80 choose
+  another one (audio.md, 3).
+- The hook showed the person whose coming is the surprise of the last minute. Ask of every picture in the hook: what does somebody who stops here know already? Show the face that sees, not what it sees.
+- The last picture had grown a question, a help line and a cut-off shop sign around the word "TAMAT". What is in the last picture stays in the memory: one word, free sky around it, nothing else with letters.

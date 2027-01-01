@@ -11,9 +11,12 @@ PAUSE = 19
 VOICES = {k: BANK[k] for k in ("isteri", "anak", "perempuan", "suami", "bos", "kaya", "doktor")}
 PHONE = ("b01",)                                           # this voice comes out of a telephone
 
+# the owner about the hook: "bahasa mira jangan indonesia". Said to the voice where a line had come out with an Indonesian accent; the words of the script are untouched
+MY = "Malaysian woman from Kuala Lumpur, Malaysian Malay accent, "
+
 LINES = [  # id, speaker, narrator?, text, delivery
-    ("n01", "isteri", 1, "Lelaki yang dulu biarkan aku kehujanan... akhirnya rebah dalam hujan, melindungi anak aku.", "quiet, shaken, intimate storytelling, slow"),
-    ("n02", "isteri", 1, "Dan hari yang aku sangka penamat... rupanya ada seorang lagi yang menunggu.", "hushed, wondering, intimate storytelling, slow"),
+    ("n01", "isteri", 1, "Lelaki yang dulu biarkan aku kehujanan... akhirnya rebah dalam hujan, melindungi anak aku.", MY + "quiet, shaken, intimate storytelling, slow"),
+    ("n02", "isteri", 1, "Dan hari yang aku sangka penamat... rupanya ada seorang lagi yang menunggu.", MY + "hushed, wondering, intimate storytelling, slow"),
     ("n03", "isteri", 1, "Nama aku Mira. Semalam, Rizal pulangkan gelang kahwin aku. Aku ambil... tapi hati aku belum ada jawapan.", "quiet, sad, intimate storytelling, slow"),
     ("s01", "perempuan", 0, "Mira, dengar ni.", "hushed, serious, quiet, slow"),
     ("b01", "bos", 0, "Kalau kau berdua cuba lari, aku cari kau. Anak-anak kau pun aku tak lepaskan.", "very slow, cold, menacing, low voice"),
@@ -34,7 +37,7 @@ LINES = [  # id, speaker, narrator?, text, delivery
     ("n10", "isteri", 1, "Siren polis berbunyi. Tapi Rizal... dah rebah dalam hujan.", "broken, quiet storytelling, slow"),
     ("a01", "anak", 0, "Ayah! Ayah bangun! Adik payungkan ayah... ayah bangunlah!", "crying, pleading, longing, every word clear, slow"),
     ("n11", "isteri", 1, "Malam tu, di hospital yang sama... tempat Shila pernah dirawat dulu.", "tired, quiet, sad storytelling, slow"),
-    ("d01", "doktor", 0, "Tulang rusuknya patah, kepalanya cedera. Dia akan sembuh... tapi perlukan masa.", "calm, gentle, serious, slow"),
+    ("d01", "doktor", 0, "Tulang rusuknya patah, kepalanya cedera. Dia akan sembuh... tapi perlukan masa.", MY.replace("woman", "man") + "calm, gentle, serious, slow"),
     ("r03", "suami", 0, "Shila... dia tak apa-apa?", "weak, worried, hoarse, quiet, slow"),
     ("i02", "isteri", 0, "Dia selamat. Sebab abang.", "gentle, moved, quiet, slow"),
     ("r04", "suami", 0, "Dulu abang biarkan Mira kehujanan. Sekurang-kurangnya hari ni... abang sempat jadi payung.", "weak, regretful, tender, quiet, slow"),
@@ -50,10 +53,12 @@ LINES = [  # id, speaker, narrator?, text, delivery
     ("n16", "isteri", 1, "Petang tu, sebuah kereta hitam berhenti di depan gerai. Lelaki yang keluar... aku kenal. Hakim. Dialah yang bayar bil hospital Shila, dulu.", "hushed, surprised, intimate storytelling, slow"),
     ("h01", "kaya", 0, "Awak pernah kata, budi saya awak balas... tapi bukan dengan hati awak.", "gentle, sincere, calm, warm, slow"),
     ("h02", "kaya", 0, "Sekarang... hati awak milik siapa?", "soft, sincere, hopeful, quiet, very slow"),
-    ("n17", "isteri", 1, "Aku terkaku. Dan payung di tangan aku... hampir terlepas.", "stunned, breathless, almost whispering, slow"),
+    ("n17", "isteri", 1, "Aku terkaku. Dan payung di tangan aku... hampir terlepas.", MY + "stunned, breathless, almost whispering, slow"),
 ]
 
-TAKES = {                                                  # longer texts for short lines, dots where they breathe
+TAKES = {                                                  # -nya as people say it in Kuala Lumpur; longer texts for short lines, dots where they breathe
+    "n01": dict(sounds={"akhirnya": "akhirnye"}),
+    "n02": dict(sounds={"sangka": "sangke", "rupanya": "rupenye", "ada": "ade"}),
     "s01": dict(say="Mira, dengar ni... Ini suara dia."),
     "b01": dict(say="Kalau kau berdua cuba lari... aku cari kau. Anak-anak kau pun... aku tak lepaskan."),
     "b02": dict(say="Sofea!... Mira!... Buka pintu ni!... Aku tahu kau ada di dalam.", sounds={"Sofea": "Sofiya"}, seeds=(10, 60, 110, 160, 210)),
@@ -66,6 +71,7 @@ TAKES = {                                                  # longer texts for sh
     "r02": dict(say="Aku ayah dia... Itu saja yang aku ada sekarang."),
     "n08": dict(say="Dia angkat tangan pada Shila. Dan sebelum tangan tu jatuh... Rizal... dari tapak binaan seberang jalan, berdiri di depan anak aku... Dia tak takut."),
     "n09": dict(say="Azli pukul dia... Sekali... Dua kali... Rizal tak lari. Dia peluk Shila... dan biarkan dirinya jadi payung."),
+    "d01": dict(sounds={"rusuknya": "rusuknye", "kepalanya": "kepalanye", "cedera": "cedere", "masa": "mase"}),
     "r03": dict(say="Shila... dia tak apa-apa?... Dia di mana?"),
     "i02": dict(say="Dia selamat... Sebab abang... Rehatlah dulu."),
     "r05": dict(say="Jadi, Mira... takkan kembali?... Betul ke, Mira?", seeds=(28, 78, 128, 178, 228)),
@@ -114,7 +120,7 @@ CAPS = {
 
 PLAN = [
     ("rebah", "n01", .30, .55, ("cut", 0)),                # the hook: who falls in the rain ...
-    ("menunggu", "n02", .40, .80, ("cut", 0)),             # ... and who is still waiting
+    ("menunggu", "n02", .40, .80, ("cut", 0)),             # ... and that somebody is waiting: only her face, never who
     ("title", None, 0, 2.80, ("cut", 0)),
     ("jawapan", "n03", .50, .80, ("fade", .30)),           # before this
     ("dengar", "s01", .90, .60, ("cut", 0)),               # the recording
@@ -154,7 +160,7 @@ PLAN = [
     ("budi", "h01", .60, .80, ("cut", 0)),
     ("milik", "h02", .70, 1.20, ("cut", 0)),
     ("terkaku", "n17", .60, 1.60, ("cut", 0)),
-    ("endcard", None, 0, 8.20, ("fade", .40)),
+    ("endcard", None, 0, 6.60, ("fade", .40)),
 ]
 PLACE = {
     "s01": (.10, "room", .10), "b01": (0, "room", .05), "s02": (.10, "room", .10), "i01": (-.10, "room", .10), "b02": (-.12, "open", .10), "s03": (.10, "room", .12),
@@ -172,7 +178,7 @@ ABOUT = dict(
            "Hakim (lelaki kaya pertama dari episod 1, kali pertama bernama)",
     thing="Rakaman suara dalam telefon Sofea, gelang kahwin Mira, payung Sofea, kereta hitam dan payung hitam Hakim",
     who=dict(isteri="Mira", anak="Shila", perempuan="Sofea", suami="Rizal", bos="Azli", kaya="Hakim", doktor="Doktor"),
-    end="Dulu dia bayar bil hospital Shila tanpa minta apa-apa. Kali ini, apa yang dia mahu? Kalau anda Mira: buka hati sekali lagi, atau terus berdiri sendiri? TAMAT.",
+    end="TAMAT",
     captions=["Lelaki yang dulu biarkan Mira kehujanan, hari ini rebah dalam hujan melindungi anaknya. Mira maafkan dia, tapi tak kembali. Kalau anda Mira, adakah anda buat pilihan yang sama?",
               "Dulu satu payung untuk tiga orang. Sekarang satu payung untuk dua ibu dan dua anak. Siapa yang pernah jadi payung anda, walaupun dia pernah lukakan anda?",
-              "\"Sekarang... hati awak milik siapa?\" Lelaki yang pernah Mira tolak datang semula. Patutkah Mira buka hati sekali lagi, atau terus berdiri sendiri?"])
+              "Mira sangka semuanya sudah berakhir. Rupanya ada seorang lagi yang menunggu dia. Siapa agaknya? Teka dulu, baru tengok sampai habis."])

@@ -368,6 +368,7 @@ bullets("Pilih **satu barang** harian dan ulang sekurang-kurangnya tiga kali den
 H1("Semakan sebelum video dihantar")
 bullets("**Reka bentuk:** sembilan helaian rujukan dilukis semula dan dibandingkan dengan yang asal.",
         "**Suara watak:** dibandingkan dengan rakaman asal, supaya orang yang sama yang bercakap.",
+        "**Loghat:** setiap ayat diukur supaya berbunyi Melayu Malaysia, bukan Indonesia.",
         "**Gerakan:** setiap bingkai diukur. Tulang, tangan, lompatan, gelongsoran, jangkauan dan wajah yang terlindung semuanya disemak.",
         "**Mata:** setiap babak dilihat sebagai gambar, gerakan sukar dilihat bingkai demi bingkai.",
         "**Sebutan:** komputer mendengar video siap dan menulis semula ayatnya. Ayat yang susah difahami dirakam semula.",
@@ -392,7 +393,7 @@ table(["Siri", "Tajuk", "Cerita", "Barang", "Panjang", "Saiz"],
        ["2", "Satu Payung 2: Bawah bumbung dia", "Selepas diceraikan, dia kahwin lagi supaya anaknya ada tempat berteduh. Bumbung besar itu berkunci dari luar.", "Payung merah lama", "4:11", "36.4 MB"],
        ["3", "Satu Payung 3: Selangkah lagi", "Azli membakar lukisan “KITA” dan payung lama. Mira lari, berhenti di pagar, dan berpatah balik... sampai dia terjumpa abunya.", "Payung yang hangus", "4:42", "37 MB"],
        ["4", "Satu Payung 4: Gelang yang ditebus", "Yang membuka pintu untuk Mira ialah perempuan yang merampas suaminya dulu. Di seberang jalan, bekas suaminya menghulur gelang kahwin yang sudah ditebus.", "Gelang kahwin", "5:27", "52 MB"],
-       ["5", "Satu Payung 5: Payung terakhir", "Dua isteri Azli pergi ke balai polis bersama-sama. Azli mengamuk dalam hujan, dan Rizal melindungi Shila sampai dia rebah. Mira memaafkannya tanpa kembali kepadanya.", "Payung hitam bertampal kuning", "4:55", "48 MB"]],
+       ["5", "Satu Payung 5: Payung terakhir", "Dua isteri Azli pergi ke balai polis bersama-sama. Azli mengamuk dalam hujan, dan Rizal melindungi Shila sampai dia rebah. Mira memaafkannya tanpa kembali kepadanya.", "Payung hitam bertampal kuning", "4:50", "47 MB"]],
       [1.5, 3.4, 6.4, 2.0, 1.8, 1.9])
 p("Claude boleh memuat naik fail sehingga kira-kira 7 MB sahaja ke Drive. Bagi video yang lebih besar, yang disimpan ialah salinan kecil. "
   "Seret video penuh ke folder episod itu kalau mahu arkib yang lengkap.")
@@ -428,7 +429,8 @@ table(["Versi", "Tarikh", "Perubahan"],
        ["5", "31 Disember 2026", "Nama watak: Sofea dan Rizal. Anak kecil Sofea, dan baju buruh Rizal, di helaian 9. Lorong belakang, pintu hijau, rumah Sofea, tapak binaan dan kedai pajak "
         "dalam filem keempat boleh dipakai semula."],
        ["6", "1 Januari 2027", "Lelaki kaya pertama kini bernama Hakim. Suara doktor, baju hospital Rizal dan polis ditambah. Gerai kuih Mira dan Sofea, balai polis, mahkamah dan payung bertampal kuning "
-        "dalam filem kelima boleh dipakai semula. Suara boleh kedengaran seperti keluar dari telefon."]],
+        "dalam filem kelima boleh dipakai semula. Suara boleh kedengaran seperti keluar dari telefon. "
+        "Loghat setiap ayat kini diukur juga."]],
       [1.6, 4.0, 11.4])
 
 # page number at the foot

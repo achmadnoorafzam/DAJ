@@ -10,7 +10,7 @@ semakan kualiti sentiasa sama. **Yang berubah hanya cerita.**
 | `bawah_bumbung_dia` | "Satu Payung 2", sambungannya: isteri yang diceraikan kahwin lagi supaya anaknya ada tempat berteduh, tetapi bumbung besar itu berkunci dari luar. | 4:11 | 36 MB |
 | `selangkah_lagi` | "Satu Payung 3", sambungannya: Azli membakar lukisan "KITA" dan payung lama. Mira lari, berhenti di pagar, berpatah balik... sampai dia terjumpa abunya. | 4:42 | 37 MB |
 | `gelang_ditebus` | "Satu Payung 4", sambungannya: yang membuka pintu untuk Mira ialah Sofea, perempuan yang merampas suaminya dulu, dengan lebam yang sama. Di seberang jalan, Rizal menghulur gelang kahwin yang ditebusnya. | 5:27 | 52 MB |
-| `payung_terakhir` | "Satu Payung 5", episod terakhir: Azli datang mengamuk, dan Rizal yang dulu membiarkan Mira kehujanan kini menjadi payung untuk Shila. Mira memaafkannya, tetapi belajar berdiri sendiri. | 4:55 | 48 MB |
+| `payung_terakhir` | "Satu Payung 5", episod terakhir: Azli datang mengamuk, dan Rizal yang dulu membiarkan Mira kehujanan kini menjadi payung untuk Shila. Mira memaafkannya, tetapi belajar berdiri sendiri. | 4:50 | 47 MB |
 | `mak_tunggu` | Anak yang selalu sibuk akhirnya balik kepada mak yang menunggu di sebelah telefon. | 0:45 | 4 MB |
 
 Video, rakaman suara dan model tidak disimpan dalam repo ini.

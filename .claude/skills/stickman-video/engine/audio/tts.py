@@ -3,7 +3,7 @@ again with a speech recogniser (Whisper large-v3, MIT). Run through  studio.py v
 
 For each line a few takes are spoken. A take is judged on: are the words right, does it sound like the character's sample, is it
 spoken at the character's own height (a sad line may go up or down a little, not turn into another person), is the pace natural,
-is it clean. The best one is trimmed and copied to work/voice; its word times drive captions, lips,
+is it clean, and is it Malaysian: the same words can come out with an Indonesian accent, and the owner hears that at once. The best one is trimmed and copied to work/voice; its word times drive captions, lips,
 music and camera. A line is recorded again only when its words or delivery changed, so running it twice costs nothing.
 
 Which take was chosen for which line is written into takes.json next to story.py. It is committed with the story, so another
@@ -13,6 +13,7 @@ story.TAKES can steer one line:  "s02": dict(style="flat, tired", say="Abang dah
   say    speak this longer text and keep only the beginning that matches the line (lines of 1-3 words sound bad on their own)
   seed   use exactly this take; seeds=(5, 9) tries these;  cut = seconds, if the automatic cut after `say` is not right
   sounds {"cantik": "chantik"}: a word the voice reads wrongly in every take, spelled for the voice only; captions and checks keep the real word
+  story.ACCENT (one sentence, in template/story.py) is said to the voice before the delivery of every line, so that it speaks the Malay of Malaysia
   gaps   .75: silences inside the line that last longer are closed up to this many seconds (after a change choose the take again:  take <ep> n16=496)"""
 import argparse
 import contextlib
@@ -119,6 +120,12 @@ class Studio:
         words = [(w.word.strip(), round(w.start, 3), round(w.end, 3), round(w.probability, 3)) for s in segs for w in s.words]
         return " ".join(s.text.strip() for s in segs), words
 
+    def malaysian(self, x):
+        """0..1: does this recording sound like Malaysia (1) or like Indonesia (0)? The recogniser's guess which of the two languages it hears."""
+        y = np.interp(np.arange(0, len(x) / self.sr, 1 / 16000), np.arange(len(x)) / self.sr, x).astype(np.float32)
+        p = dict(self.asr.detect_language(y)[2])
+        return p["ms"] / (p["ms"] + p["id"])
+
     def print_of(self, path):
         from resemblyzer import VoiceEncoder, preprocess_wav
         self.enc = self.enc or VoiceEncoder("cpu", verbose=False)
@@ -182,6 +189,11 @@ def judge(m):
             + .04 * max(0, abs(m.get("shift", 0)) - 3))
 
 
+def weigh(m):
+    """judge() and the accent: what decides between new takes. takes.json keeps judge() alone, so old films choose the same takes as before."""
+    return judge(m) + 1.5 * max(0, .80 - m.get("ms", 1))
+
+
 def unclear(m):
     """Words the recogniser had to guess, although it may have guessed right: another take is safer if one of them matters."""
     return [f"{w[0].strip('.,?!')} {w[3]:.2f}" for w in m["words"] if w[3] < .6 and len(letters(w[0])) > 3]
@@ -207,7 +219,7 @@ def record(st, lid, who, text, style, seed, say=None, cut=None, sounds=None):
     talk = max(.1, words[-1][2] - words[0][1]) if words else .1
     m = dict(text=text, style=style, seed=seed, say=say, end=end, dur=round(len(x) / st.sr, 2), cer=round(error_rate(text, heard), 3), hyp=heard, words=words,
              like=round(st.likeness(path + ".wav", who), 3), rate=round(len(text.split()) / talk, 2), clip=bool(np.abs(x).max() > .985), hz=round(pitch(x, st.sr)))
-    m["shift"], m["wrong"] = round(st.shift(m["hz"], who), 1), wrong_words(text, heard)
+    m["shift"], m["wrong"], m["ms"] = round(st.shift(m["hz"], who), 1), wrong_words(text, heard), round(st.malaysian(x), 2)
     if sounds:
         m["sounds"] = sounds
     json.dump(m, open(path + ".json", "w"), ensure_ascii=False)
@@ -308,8 +320,9 @@ def main():
     todo = []
     for i, (lid, who, _, text, style) in enumerate(LINES):
         r = recipe.get(lid, {})
-        if a.what == "lines" and (lid in a.names if a.names else not fresh(lid, text, r.get("style", style), r.get("say"), r.get("sounds"))):
-            todo.append((i, lid, who, text, r.get("style", style), r))
+        style = ", ".join(q for q in (getattr(story, "ACCENT", ""), r.get("style", style)) if q)
+        if a.what == "lines" and (lid in a.names if a.names else not fresh(lid, text, style, r.get("say"), r.get("sounds"))):
+            todo.append((i, lid, who, text, style, r))
     if a.what == "lines" and not todo:
         print("every line is recorded already")
         return
@@ -357,11 +370,11 @@ def main():
         for seed in seeds:
             t = time.time()
             m = record(st, lid, who, text, style, seed, r.get("say"), r.get("cut"), r.get("sounds"))
-            q = judge(m)
-            print(f"{lid} take {seed}: {m['dur']:5.2f} s  {'heard ' + ', '.join(m['wrong']) if m['wrong'] else 'words ok'}{'  unclear ' + ', '.join(unclear(m)) if unclear(m) else ''}  like {m['like']:.2f}  {m['rate']:.1f} words/s  {m['hz']} Hz ({m['shift']:+.0f})  score {q:.2f}  ({time.time() - t:.0f} s)  {m['hyp']}", flush=True)
+            q = weigh(m)
+            print(f"{lid} take {seed}: {m['dur']:5.2f} s  {'heard ' + ', '.join(m['wrong']) if m['wrong'] else 'words ok'}{'  unclear ' + ', '.join(unclear(m)) if unclear(m) else ''}  {'SOUNDS INDONESIAN' if m['ms'] < .5 else 'Malaysian'} {m['ms']:.2f}  like {m['like']:.2f}  {m['rate']:.1f} words/s  {m['hz']} Hz ({m['shift']:+.0f})  score {q:.2f}  ({time.time() - t:.0f} s)  {m['hyp']}", flush=True)
             if best is None or q < best[0]:
                 best = (q, seed, m)
-            if q < .10 or was and seed == was["seed"] and q < was["score"] + .02:      # good enough, or the very take that is in the film
+            if q < .10 or was and seed == was["seed"] and judge(m) < was["score"] + .02:      # good enough, or the very take that is in the film
                 break
         choose(lid, best[1])
         if best[0] > .45 or best[2]["wrong"]:

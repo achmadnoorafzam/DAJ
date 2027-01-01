@@ -21,6 +21,7 @@ then replaced: it shows a phone call in two strips, a title, a drive, somebody a
 | `TITLE` | shown nowhere by itself; `title_words` in shots.py draws the title |
 | `VOICES` | `{k: BANK[k] for k in ("lelaki", "ibu")}`, plus own characters (audio.md) |
 | `LINES` | `(id, speaker, narrator 1/0, text, delivery)`; ids: n01.. narration, others by character |
+| `ACCENT` | keep the one of the template: the voice speaks the Malay of Malaysia. Films before number 6 have none; leave them so, or their recordings change |
 | `TAKES` | optional, steers the recording of single lines (audio.md) |
 | `CAPS` | optional captions by hand: `"n01": ["Setiap malam, / mak telefon aku.", ...]`, " / " = second row, exactly the words of LINES. Rows up to about 22 letters. Lines not listed are split automatically |
 | `PLAN` | the film: `(shot, line or None, pre, post, (transition, seconds))` |
