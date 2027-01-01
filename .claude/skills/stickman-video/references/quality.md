@@ -136,5 +136,6 @@ in one go: spelling, no Indonesian words, every line there. Then hand it over.
   looked at somebody who had not come yet; the rain on the same road was suddenly 8 dB quieter; the music of left-out shots fell on the first second. Look at both sides of every seam, in the picture and in the sound, before drawing.
 - `joins` on the older films (made before that check existed) found nine places where somebody suddenly sat, stood or held something else: Shila behind her mother and in the next picture before her, in her father's arms and then under the
   umbrella again. Two got their walk (.6-1 s of it at the start of the shot, before the line), the other seven a dissolve of .30-.40 s instead of the cut (`lembut` in `satu_payung_penuh/bahagian.py`).
-- A film drawn while its voices were being recorded: every take needed three times as long. On one processor of its own (`taskset -c 3 nice -n 15 ...`) it costs the recording little. Do not go
-  lower than that with `chrt -i 0`: the system then takes this processor for a free one, puts the voice there too, and every take is slow again.
+- A film drawn while its voices were being recorded: takes needed three to eight times as long (193 s instead of 31). Each needs processors of its own, on a computer with four:
+  `taskset -c 0-2 bash $S/studio voice ...` (it then works with three threads, as fast as with four) and `taskset -c 3 nice -n 15 bash $S/studio ...` for the drawing. Lower priority
+  alone is not enough, also not `chrt -i 0`: the system puts two threads of the voice on one processor, and all of them wait for the slower one.

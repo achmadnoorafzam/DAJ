@@ -1,10 +1,11 @@
 """Makes one film out of the five parts b1 ... b5.
 
     PY=$HOME/.cache/stickman/render/bin/python
-    $PY gabung.py lukis b1 b2 ... [--jobs 4]      draw and encode the parts in pieces of about 14 s (a piece that exists is kept: delete it to draw it again)
+    $PY gabung.py lukis b1 b2 ... [--jobs 4]      draw and encode the parts in pieces of about 14 s (a piece is drawn again when words or lengths have changed; delete it after a
+                                                  change of shots.py or of a transition)
                                                   [--sampai 90]: only what lies before second 90 of the part
-    taskset -c 3 $PY gabung.py ikut               the same while the voices are still being recorded: always what has its final words by now. On one processor of its own it does
-                                                  not slow the recording; with more, every take needs three times as long
+    taskset -c 3 $PY gabung.py ikut               the same while the voices are still being recorded (taskset -c 0-2 bash suara.sh): always what has its final words by now. Each has
+                                                  its own processors, or every take needs several times as long
     $PY gabung.py tepi                            the seams where two parts dissolve into each other
     $PY gabung.py bunyi                           one sound for the whole film, from the stems of  studio mix bN
     $PY gabung.py sambung                         everything together -> output/satu-payung-penuh.mp4
@@ -44,7 +45,8 @@ def enjin():
     return timeline.Timeline()
 
 
-TERIMA = dict(b1=["a01"])                                                  # lines the accent check calls Indonesian, listened to and kept (see story.py of the part)
+# Lines the accent check calls Indonesian and that stay as they are: hardly one of their words sounds different in Kuala Lumpur ("Ayah... jangan pergi..."), and the check leans on such words. a08 ("kenape kite") and n15 ("diye") already have them.
+TERIMA = dict(b1=["n15", "a01"], b2=["b07", "a05"], b3=["a02", "i01", "a03", "a05", "n14", "i06", "a08", "n18"])
 
 
 def tanda(T):
@@ -115,6 +117,11 @@ def keping(part):
     return [(p, q, os.path.join(HERE, part, "work", "keping", f"{p:05d}-{q:05d}.mp4")) for p, q in zip(cuts, cuts[1:] + [z])]
 
 
+def siap(part, a, b, f):
+    """Is this piece drawn, and with the recordings of today?"""
+    return os.path.exists(f) and os.path.exists(f[:-4] + ".json") and json.load(open(f[:-4] + ".json")) == dalam(jadual(part)["tanda"], a, b)
+
+
 def lukis(parts, jobs, upto=1e9):
     """upto: only the pieces that end before this second of their part (while later lines are still being recorded)."""
     todo = []
@@ -122,7 +129,7 @@ def lukis(parts, jobs, upto=1e9):
         if jadual(p)["missing"] and upto > 1e8:
             sys.exit(f"{p}: no recording yet for {jadual(p)['missing']}")
         os.makedirs(os.path.join(HERE, p, "work", "keping"), exist_ok=True)
-        todo += [(p, *k) for k in keping(p) if not os.path.exists(k[2]) and k[1] <= upto * FPS]
+        todo += [(p, *k) for k in keping(p) if not siap(p, *k) and k[1] <= upto * FPS]
     print(f"{len(todo)} pieces to draw", flush=True)
 
     def one(q):
@@ -145,7 +152,7 @@ def ikut(parts=PARTS):
             jadual.__defaults__[0].clear()
             J = jadual(p)
             os.makedirs(os.path.join(HERE, p, "work", "keping"), exist_ok=True)
-            todo = [k for k in keping(p) if not os.path.exists(k[2])]
+            todo = [k for k in keping(p) if not siap(p, *k)]
             left += len(todo) + bool(J["missing"]) + (J["sure"] < 1e8)
             now = [k for k in todo if k[1] <= J["sure"] * FPS + .5]
             for a, b, f in now[:2]:                                        # then look again: the next part may have become more urgent
@@ -245,7 +252,7 @@ def sambung():
     lost = [f for f in files if not os.path.exists(f)]
     if lost:
         sys.exit(f"missing: {lost}")
-    old = [f for p in PARTS for a, b, f in keping(p) if json.load(open(f[:-4] + ".json")) != json.loads(json.dumps(dalam(jadual(p)["tanda"], a, b)))]
+    old = [f for p in PARTS for a, b, f in keping(p) if not siap(p, a, b, f)]
     if old:
         sys.exit(f"drawn with other recordings (delete them and draw again): {old}")
     with open(os.path.join(WORK, "senarai.txt"), "w") as f:

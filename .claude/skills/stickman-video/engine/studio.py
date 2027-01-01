@@ -147,12 +147,18 @@ def crop(a):
     return tuple(float(v) for v in a.crop.split(",")) if a.crop else None
 
 
+def processors():
+    """How many processors this command may use: fewer than the computer has when it was started with  taskset -c 0-2  (because something else is drawn on the last one)."""
+    return len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count()
+
+
 def voice(a, what="lines"):
     ep = open_episode(a.episode)
     if not os.path.exists(VOICE_PY):
         sys.exit("the voice tools are not installed: bash setup.sh voice")
-    env = dict(os.environ, OMP_NUM_THREADS=str(os.cpu_count()), TOKENIZERS_PARALLELISM="false", TQDM_DISABLE="1")
-    cmd = [VOICE_PY, "-W", "ignore", os.path.join(ENGINE, "audio", "tts.py"), what, *a.rest, "--takes", str(a.takes),
+    n = str(processors())
+    env = dict(os.environ, OMP_NUM_THREADS=n, TOKENIZERS_PARALLELISM="false", TQDM_DISABLE="1")
+    cmd = [VOICE_PY, "-W", "ignore", os.path.join(ENGINE, "audio", "tts.py"), what, *a.rest, "--takes", str(a.takes), "--threads", n,
            "--voice-model", os.path.join(MODELS, "voxcpm2"), "--asr-model", os.path.join(MODELS, "whisper")]
     if subprocess.run(cmd, env=env, cwd=ep.DIR).returncode:
         sys.exit("recording failed")

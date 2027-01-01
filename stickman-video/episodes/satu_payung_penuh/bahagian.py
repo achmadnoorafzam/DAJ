@@ -4,6 +4,7 @@ Each part b1 ... b5 is an ordinary episode folder (all studio commands work on i
 film needs: story.py leaves out the hook, the title, "before this" and the closing card; shots.py repairs what does not fit any more; score.py and sound.py let the old film
 play its music and sounds on its old, complete timeline and keep the piece that belongs to the shots that stay. So every cue sounds as it did in the film the owner knows."""
 import os
+import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FROM = dict(b1="satu_payung_2", b2="bawah_bumbung_dia", b3="selangkah_lagi", b4="gelang_ditebus", b5="payung_terakhir")
@@ -105,3 +106,16 @@ def sebutan(story, **ayat):
     T = story["TAKES"] = dict(story.get("TAKES") or {})
     for k, r in ayat.items():
         T[k] = {**{a: b for a, b in T.get(k, {}).items() if a != "seed"}, **r}              # the old take number belongs to the old delivery
+
+
+SEBUT = {"pergi": "pegi", "ya": "ye", "dia": "diye", **{w: w[:-1] + "e" for w in "apa bagaimana bila cuma dua isterinya kenapa kita lama mana masa pertama rasa sama saya selama semua semuanya siapa tanya".split()}}    # as Kuala Lumpur says them ("die" is read "di", and "ade" becomes "adik")
+
+
+def kl(story, *ayat):
+    """The same for lines that only need it: their own delivery, spoken slowly by somebody from Kuala Lumpur, with the words of SEBUT as they sound there."""
+    for k, who, _, text, style in [q for q in story["LINES"] if q[0] in ayat]:
+        r = (story.get("TAKES") or {}).get(k, {})
+        style, said = r.get("style", style), (r.get("say") or text).lower()
+        sounds = {a: b for a, b in SEBUT.items() if re.search(rf"\b{a}\b", said)}
+        sebutan(story, **{k: dict(style=dict(anak=KL_ANAK, isteri=KL, perempuan=KL).get(who, KL_LELAKI) + (style if "very slow" in style else re.sub(r",? ?\bslow\b", "", style) + ", very slow"),
+                                  **(dict(sounds={**sounds, **r.get("sounds", {})}) if sounds else {}), seeds=(140, 190))})
