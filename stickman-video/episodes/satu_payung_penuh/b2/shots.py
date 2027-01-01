@@ -5,7 +5,9 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from bahagian import muat  # noqa: E402
 
-muat("b2", "shots", globals())
+muat("b2", "shots", globals(), [
+    ("c.save()\n        c.translate(842, GY + 14)", "tanah(c, up)\n        c.save()\n        c.translate(842, GY + 14)"),                                   # his car stands on the ground,
+    ("        c.drawRect(skia.Rect.MakeLTRB(100, GY + 4, 1200, GY + 400), P(shader=lin((0, GY), (0, GY + 200), [\"#dcc095\", \"#a98a5e\"])))\n", "")])   # not behind it
 
 
 # ================================================================= the picture on his phone: it is Sofea
@@ -69,10 +71,19 @@ from kad import nama  # noqa: E402
 _datang, _manis = datang, manis  # noqa: F821
 
 
+def tanah(c, up):
+    """The yard in front of the blurred village: it begins softly behind the car, so no line runs through the picture at the height of his shoes. up: how far the camera has risen; the village sinks
+    behind the yard meanwhile, and the yard has to hide its grass."""
+    y0, y1 = GY - lerp(26, 130, up), GY - lerp(2, 70, up)
+    c.drawRect(skia.Rect.MakeLTRB(100, y0, 1200, y1 + 1), P(shader=lin((0, y0), (0, y1), [C("#dcc095", 0), C("#dcc095", 1)])))
+    c.drawRect(skia.Rect.MakeLTRB(100, y1, 1200, GY + 400), P(shader=lin((0, GY - 20), (0, GY + 200), ["#dcc095", "#a98a5e"])))
+    c.drawOval(skia.Rect.MakeLTRB(600, GY - 14, 1180, GY + 34), P("#3a2c1a", .30, blur=12))
+
+
 def datang(c, t, d, A):
     """Long enough for the elegant woman to have left Rizal and to have a small son with this man: film 4 needs the years."""
     _datang(c, t, d, A)
-    label(c, "BEBERAPA TAHUN KEMUDIAN", t, .10, 2.3, 318)
+    label(c, "BEBERAPA TAHUN KEMUDIAN", t, 0, A.w("n08", "seorang") - .72, 318)            # gone before we see him
     tb = A.w("n08", "Bukan")
     nama(c, "AZLI", 250, 1000, prog(t, tb + .25, tb + .61))
 

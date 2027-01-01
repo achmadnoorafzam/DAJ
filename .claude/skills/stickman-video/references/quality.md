@@ -132,3 +132,9 @@ in one go: spelling, no Indonesian words, every line there. Then hand it over.
   sees the cut at all.
 - The stick of an umbrella lay before a child's eye during the saddest sentence, and it jumped behind her head when the hand sank below the shoulder. Hold it beside the face, upright, and keep it in front (`di_depan_muka` in film 5).
 - The last picture had grown a question, a help line and a cut-off shop sign around the word "TAMAT". What is in the last picture stays in the memory: one word, free sky around it, nothing else with letters.
+- Five films in one (`satu_payung_penuh`): what nobody had noticed between two films was plain when they stood side by side. The mark on Mira's cheek was missing in the last seven shots of one film and in the first three of another; two people
+  looked at somebody who had not come yet; the rain on the same road was suddenly 8 dB quieter; the music of left-out shots fell on the first second. Look at both sides of every seam, in the picture and in the sound, before drawing.
+- `joins` on the older films (made before that check existed) found nine places where somebody suddenly sat, stood or held something else: Shila behind her mother and in the next picture before her, in her father's arms and then under the
+  umbrella again. Two got their walk (.6-1 s of it at the start of the shot, before the line), the other seven a dissolve of .30-.40 s instead of the cut (`lembut` in `satu_payung_penuh/bahagian.py`).
+- A film drawn while its voices were being recorded: every take needed three times as long. On one processor of its own (`taskset -c 3 nice -n 15 ...`) it costs the recording little. Do not go
+  lower than that with `chrt -i 0`: the system then takes this processor for a free one, puts the voice there too, and every take is slow again.
