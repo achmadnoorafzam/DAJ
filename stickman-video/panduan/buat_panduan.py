@@ -224,7 +224,8 @@ bullets("“Buat video stickman: anak yang malu dengan kerja ayahnya.”",
         "“Buat video stickman pasal menantu yang jaga mak mertua, tapi tak pernah dihargai. Akhirnya dia dihargai.”",
         "“Buat sambungan Satu Payung.”",
         "“Buat video stickman 60 saat, dan buat versi iklan sekali.”",
-        "“Gabungkan semua episod Satu Payung jadi satu filem penuh.”")
+        "“Gabungkan semua episod Satu Payung jadi satu filem penuh.”",
+        "“Buat Dua Pilihan episod 2: RM5 sehari.”")
 p("Kalau anda ceritakan jalan cerita atau penamat, itu yang diikut. Kalau tidak, ini yang dipakai:", keep=True)
 table(["Perkara", "Kalau tidak disebut", "Contoh permintaan lain"],
       [["Panjang", "1 hingga 3 minit, ikut keperluan cerita", "“buat 45 saat”, “boleh sampai 5 minit”"],
@@ -366,13 +367,31 @@ bullets("Pilih **satu barang** harian dan ulang sekurang-kurangnya tiga kali den
         "Watak rekaan sahaja, tanpa nama orang atau jenama sebenar.",
         "Tanya soalan yang betul-betul mengajak orang bercerita. Elakkan “share kalau setuju”, kerana Facebook mengurangkan sebaran ayat begitu.")
 
+H1("Siri Dua Pilihan: dua skrin, satu orang")
+p("Siri kedua ini ialah motivasi gaya perbandingan. Skrin terbahagi dua: **A di atas, B di bawah**. Orangnya sama, barangnya sama, masanya sama. Hanya satu pilihan kecil yang berbeza, dan hidup mereka berakhir dengan cara yang berbeza. "
+  "Setiap video 30 hingga 60 saat, dengan **muzik dan teks sahaja**.", keep=True)
+picture("10-dua-pilihan.jpg", alt="Helaian 10: susun atur skrin terbahagi, garisan tengah yang melentur dan putus, papan pembuka dan kad penutup")
+p("Yang sama dalam setiap episod:", keep=True)
+bullets("Gambar pertama serupa, atas dan bawah. Kemudian A nampak menang dahulu, dan B gagal tetapi mencuba lagi.",
+        "Di hujung cerita, **sesuatu melintasi garisan tengah dan B menolong A**. Tiada sesiapa diejek, dan A boleh memilih semula.",
+        "Soalan penutupnya sama: **“Kau A atau B?”** Itulah yang mengajak orang menulis komen.",
+        "Semua tulisan berada di tengah skrin, jadi tidak ditutup butang Facebook. Fail yang sama sesuai untuk siaran biasa dan untuk iklan.")
+table(["Episod", "Atas: A", "Bawah: B", "Apa jadi di hujung", "Keadaan"],
+      [["1. Satu Jam", "Tengok video lucu setiap malam", "Belajar baiki telefon", "Tiga tahun kemudian telefon A rosak, dan B yang membaikinya di kedai sendiri", "Siap"],
+       ["2. RM5 Sehari", "Habis untuk air manis", "Masuk tin", "Setahun jadi RM1,825. Bila motor rosak, A berhutang dan B buka tin", "Cadangan"],
+       ["3. Hari Pertama: Kosong", "Tiada pelanggan, terus tutup gerai", "Tiada pelanggan, esok buka lagi", "A akhirnya beratur di gerai B", "Cadangan"],
+       ["4. Kejap, Ya", "Anak tunjuk lukisan, ayah tengok telefon", "Ayah letak telefon dan tengok lukisan itu", "Bila ayah sudah tua, anak A pula yang jawab “Kejap, ayah”", "Cadangan"],
+       ["5. Rehat", "Kerja tanpa henti", "Rehat sekejap, esok sambung", "Yang nampak rajin jatuh sakit, dan B yang sampai", "Cadangan"]],
+      [2.8, 3.6, 3.6, 4.6, 2.4])
+
 H1("Semakan sebelum video dihantar")
-bullets("**Reka bentuk:** sembilan helaian rujukan dilukis semula dan dibandingkan dengan yang asal.",
+bullets("**Reka bentuk:** sepuluh helaian rujukan dilukis semula dan dibandingkan dengan yang asal.",
         "**Suara watak:** dibandingkan dengan rakaman asal, supaya orang yang sama yang bercakap.",
         "**Loghat:** setiap ayat diukur supaya berbunyi Melayu Malaysia, bukan Indonesia.",
         "**Gerakan:** setiap bingkai diukur. Tulang, tangan, lompatan, gelongsoran, jangkauan dan wajah yang terlindung semuanya disemak.",
         "**Mata:** setiap babak dilihat sebagai gambar, gerakan sukar dilihat bingkai demi bingkai.",
         "**Sambungan babak:** gambar terakhir setiap babak diletak di sebelah gambar pertama babak berikutnya, supaya tiada watak atau barang yang tiba-tiba melompat atau hilang.",
+        "**Tulisan pada skrin terbahagi:** tidak menutup muka, tidak keluar dari kawasan selamat, dan cukup lama untuk dibaca.",
         "**Sebutan:** komputer mendengar video siap dan menulis semula ayatnya. Ayat yang susah difahami dirakam semula.",
         "**Fail:** empat belas ujian, termasuk saiz, kekuatan bunyi, gambar dan bunyi seiring, serta tiada maklumat peribadi dalam fail.",
         st="List Number")
@@ -381,13 +400,14 @@ H1("Muat naik ke Facebook")
 q = p("**Hidupkan label AI.** Suara dalam video dijana oleh AI dan kedengaran seperti manusia. Meta mahu audio begini ditandakan, walaupun gambarnya kartun. "
       "Video yang tidak ditandakan boleh hilang sebaran cadangan. ", "List Bullet")
 link(q, "Peraturan Meta", "https://transparency.meta.com/enforcement/taking-action/transparency-for-ai-generated-media/")
+p("Video siri **Dua Pilihan** tiada suara, jadi sebab itu tidak terpakai padanya. Kalau ragu, label itu boleh dihidupkan juga.", "List Bullet")
 p("**Kapsyen:** setiap video dihantar bersama dua atau tiga cadangan kapsyen dengan satu soalan yang mengajak orang bercerita.", "List Bullet")
-q = p("**Untuk iklan berbayar,** minta “versi iklan”. Meta mencadangkan 35% bahagian bawah skrin iklan Reels bebas daripada tulisan, jadi sari kata dinaikkan ke kawasan selamat. ", "List Bullet", after=8)
+q = p("**Untuk iklan berbayar,** minta “versi iklan”. Meta mencadangkan 35% bahagian bawah skrin iklan Reels bebas daripada tulisan, jadi sari kata dinaikkan ke kawasan selamat. Dua Pilihan sudah mengikut kawasan itu. ", "List Bullet", after=8)
 link(q, "Panduan iklan Reels", "https://www.facebook.com/business/ads-guide/update/video/facebook-facebook-reels/outcome-traffic")
 
 H1("Episod")
 p("Video dan skrip setiap episod ada dalam folder **Episod**. Setiap video baharu ditambah di situ:", keep=True)
-p("Lajur pertama ialah nombor dalam siri Satu Payung. “Mak Masih Tunggu” ialah cerita lain, jadi tiada nombor.", keep=True)
+p("Lajur pertama ialah nombor dalam siri Satu Payung. “DP” bermaksud siri Dua Pilihan. “Mak Masih Tunggu” ialah cerita lain, jadi tiada nombor.", keep=True)
 table(["Siri", "Tajuk", "Cerita", "Barang", "Panjang", "Saiz"],
       [["1 (lama)", "Satu Payung", "Isteri menolak lelaki kaya demi suami yang miskin. Bila suami senang, dia pula yang ditolak.", "Payung", "2:49", "29.9 MB"],
        ["-", "Mak Masih Tunggu", "Anak yang selalu sibuk akhirnya balik kepada mak yang menunggu di sebelah telefon.", "Telefon", "0:45", "4.3 MB"],
@@ -396,8 +416,9 @@ table(["Siri", "Tajuk", "Cerita", "Barang", "Panjang", "Saiz"],
        ["3", "Satu Payung 3: Selangkah lagi", "Azli membakar lukisan “KITA” dan payung lama. Mira lari, berhenti di pagar, dan berpatah balik... sampai dia terjumpa abunya.", "Payung yang hangus", "4:42", "37 MB"],
        ["4", "Satu Payung 4: Gelang yang ditebus", "Yang membuka pintu untuk Mira ialah perempuan yang merampas suaminya dulu. Di seberang jalan, bekas suaminya menghulur gelang kahwin yang sudah ditebus.", "Gelang kahwin", "5:27", "52 MB"],
        ["5", "Satu Payung 5: Payung terakhir", "Dua isteri Azli pergi ke balai polis bersama-sama. Azli mengamuk dalam hujan, dan Rizal melindungi Shila sampai dia rebah. Mira memaafkannya tanpa kembali kepadanya, dan Mahkamah Syariah meluluskan fasakh Mira dan Sofea.", "Payung hitam bertampal kuning", "5:01", "49 MB"],
-       ["1-5", "Satu Payung (filem penuh)", "Kelima-lima episod dalam satu filem yang mengalir terus: satu pembuka, satu kad TAMAT. Nama watak keluar pada kad kecil, dan isteri pada telefon Azli kini Sofea.", "Payung", "20:03", "183 MB"]],
-      [1.5, 3.4, 6.4, 2.0, 1.8, 1.9])
+       ["1-5", "Satu Payung (filem penuh)", "Kelima-lima episod dalam satu filem yang mengalir terus: satu pembuka, satu kad TAMAT. Nama watak keluar pada kad kecil, dan isteri pada telefon Azli kini Sofea.", "Payung", "20:03", "183 MB"],
+       ["DP 1", "Dua Pilihan 1: Satu Jam", "Orang yang sama, satu jam setiap malam. A menonton video lucu, B belajar baiki telefon. Tiga tahun kemudian telefon A rosak, jatuh merentas garisan, dan B menyambutnya.", "Telefon", "0:54", "5.9 MB"]],
+      [1.5, 3.3, 6.1, 2.4, 1.8, 1.9])
 p("Claude boleh memuat naik fail sehingga kira-kira 7 MB sahaja ke Drive. Bagi video yang lebih besar, yang disimpan ialah salinan kecil. "
   "Seret video penuh ke folder episod itu kalau mahu arkib yang lengkap.")
 
@@ -413,7 +434,7 @@ bullets("Minta video dalam Claude Code, bukan dalam chat biasa. Rakaman suara pe
 
 H1("Apa yang ada dalam folder ini")
 table(["Folder", "Isi"],
-      [["Gambar Rujukan", "Sembilan helaian reka bentuk dalam saiz penuh"],
+      [["Gambar Rujukan", "Sepuluh helaian reka bentuk dalam saiz penuh"],
        ["Suara", "Contoh sebelas suara, boleh didengar terus"],
        ["Skill", "Fail skill. Sesi baharu juga mengambil rakaman suara asal dari sini, jadi biarkan fail ini di tempatnya"],
        ["Versi lama", "Fail yang sudah diganti. Boleh dipadam bila-bila masa"],
@@ -434,7 +455,9 @@ table(["Versi", "Tarikh", "Perubahan"],
        ["6", "1 Januari 2027", "Lelaki kaya pertama kini bernama Hakim. Suara doktor, baju hospital Rizal dan polis ditambah. Gerai kuih Mira dan Sofea, balai polis, mahkamah, Mahkamah Syariah dan payung bertampal kuning "
         "dalam filem kelima boleh dipakai semula. Suara boleh kedengaran seperti keluar dari telefon. "
         "Loghat setiap ayat dan sambungan antara babak kini disemak juga."],
-       ["7", "1 Januari 2027", "Kelima-lima episod “Satu Payung” dalam satu filem penuh, dan cara menggabung episod untuk siri lain. Nama watak boleh keluar pada kad kecil."]],
+       ["7", "1 Januari 2027", "Kelima-lima episod “Satu Payung” dalam satu filem penuh, dan cara menggabung episod untuk siri lain. Nama watak boleh keluar pada kad kecil."],
+       ["8", "1 Januari 2027", "Siri baharu “Dua Pilihan”: skrin terbahagi dua, muzik dan teks sahaja, helaian 10. Garisan tengah boleh melentur, putus dan bercantum. "
+        "Tulisan pada skrin kini disemak juga, dan halaman skrip menyenaraikan semua tulisan berserta masanya. Kedai baiki telefon dalam episod pertama boleh dipakai semula."]],
       [1.6, 4.0, 11.4])
 
 # page number at the foot

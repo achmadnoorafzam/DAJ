@@ -13,6 +13,7 @@ semakan kualiti sentiasa sama. **Yang berubah hanya cerita.**
 | `payung_terakhir` | "Satu Payung 5", episod terakhir: Azli datang mengamuk, dan Rizal yang dulu membiarkan Mira kehujanan kini menjadi payung untuk Shila. Mira memaafkannya, tetapi belajar berdiri sendiri. | 5:01 | 49 MB |
 | `satu_payung_penuh` | "Satu Payung" penuh: kelima-lima episod dalam satu filem, tanpa pembuka dan kad penutup yang berulang. Cara membuatnya di bawah. | 20:03 | 183 MB |
 | `mak_tunggu` | Anak yang selalu sibuk akhirnya balik kepada mak yang menunggu di sebelah telefon. | 0:45 | 4 MB |
+| `satu_jam` | "Dua Pilihan 1": skrin terbahagi dua, orang yang sama, satu jam setiap malam. Atas menonton video lucu, bawah belajar baiki telefon. Muzik dan teks sahaja. | 0:54 | 6 MB |
 
 Video, rakaman suara dan model tidak disimpan dalam repo ini.
 
@@ -20,6 +21,9 @@ Video, rakaman suara dan model tidak disimpan dalam repo ini.
 
 Dalam Claude Code, minta sahaja: *"Buat video stickman: anak yang malu dengan kerja ayahnya."* Skill `stickman-video` dalam
 `.claude/skills/` akan digunakan secara automatik. Untuk sambungan, sebut tajuk filemnya: *"Buat sambungan Satu Payung 4: ..."*
+
+Ada dua siri. **Satu Payung**: satu keluarga, dengan suara. **Dua Pilihan**: motivasi gaya perbandingan, 30 hingga 60 saat, skrin atas dan bawah, muzik dan teks sahaja:
+*"Buat Dua Pilihan episod 2: RM5 sehari."* Siri kedua tidak perlukan pemasangan suara (`bash $K/setup.sh draw` sudah cukup), dan episod baharunya bermula sebagai salinan `satu_jam`.
 
 Sesi baharu tidak ingat perbualan lama. Ia membaca `CLAUDE.md`, skill, buku siri
 (`.claude/skills/stickman-video/references/series.md`: siapa setiap watak dan apa sudah berlaku) dan fail episod lama di sini.
@@ -77,5 +81,5 @@ pada episod itu: rakaman baharu akan berbeza sedikit daripada video yang sudah d
 | Fon Baloo 2, Fredoka, Nunito, Poppins | SIL OFL 1.1 (teks dalam `engine/fonts/`) | Ya |
 | Lukisan, gubahan muzik, kesan bunyi | Dihasilkan oleh kod dalam repo ini | - |
 
-Suara watak direka daripada penerangan bertulis, bukan tiruan suara sesiapa. Semasa muat naik ke Facebook, hidupkan label kandungan AI,
-kerana suaranya dijana AI.
+Suara watak direka daripada penerangan bertulis, bukan tiruan suara sesiapa. Semasa muat naik filem yang bersuara ke Facebook, hidupkan label kandungan AI,
+kerana suaranya dijana AI. Siri "Dua Pilihan" tiada suara.
