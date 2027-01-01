@@ -47,6 +47,17 @@ def enjin():
 TERIMA = dict(b1=["a01"])                                                  # lines the accent check calls Indonesian, listened to and kept (see story.py of the part)
 
 
+def tanda(T):
+    """A fingerprint of every shot: where it lies and when each of its words is spoken. A piece that was drawn with other words is found by it."""
+    from hashlib import sha1
+    words = {k: [(w[0], round(w[1], 2), round(w[2], 2)) for w in L.words] for k, L in T.lines.items()}
+    return [(round(s.t0 * FPS), round((s.t0 + s.d) * FPS), sha1(json.dumps([s.name, round(s.t0, 2), round(s.d, 2), words.get(s.lid)]).encode()).hexdigest()[:10]) for s in T.shots]
+
+
+def dalam(tanda_, a, b):
+    return [h for x, y, h in tanda_ if x < b and y > a]
+
+
 # ------------------------------------------------------------------ inside one part (own process)
 def _jadual():
     """What the others have to know about this part."""
@@ -55,7 +66,7 @@ def _jadual():
     me = os.path.basename(os.environ["EPISODE"])
     ms = {k: json.load(open(os.path.join(VOICE, k + ".json"))).get("ms", 1) for k, L in T.lines.items() if not L.guess}
     open_ = [s.t0 for s in T.shots if s.lid and (T.lines[s.lid].guess or ms[s.lid] < .5 and s.lid not in TERIMA.get(me, ()))]
-    print(json.dumps(dict(n=round(T.total * FPS), total=T.total, missing=[k for k, L in T.lines.items() if L.guess], sure=min(open_, default=1e9), shots=[(s.name, round(s.t0 * FPS)) for s in T.shots],
+    print(json.dumps(dict(n=round(T.total * FPS), total=T.total, missing=[k for k, L in T.lines.items() if L.guess], sure=min(open_, default=1e9), shots=[(s.name, round(s.t0 * FPS)) for s in T.shots], tanda=tanda(T),
                           lines=[(k, T.at[k], T.at[k] + L.dur, L.text, L.who, L.narr) for k, L in T.lines.items()])))
 
 
@@ -74,13 +85,14 @@ def _gambar(a, b, sink):
 
 
 def _keping(a, b, out):
-    enjin()
+    T = enjin()
     tmp = out + ".part.mp4"
     p = sp.Popen(["ffmpeg", "-y", "-v", "error", *RAW, *X264, "-threads", "1", tmp], stdin=sp.PIPE)
     _gambar(a, b, p.stdin)
     p.stdin.close()
     if p.wait():
         sys.exit("encoding failed")
+    json.dump(dalam(tanda(T), a, b), open(out[:-4] + ".json", "w"))
     os.replace(tmp, out)
 
 
@@ -233,6 +245,9 @@ def sambung():
     lost = [f for f in files if not os.path.exists(f)]
     if lost:
         sys.exit(f"missing: {lost}")
+    old = [f for p in PARTS for a, b, f in keping(p) if json.load(open(f[:-4] + ".json")) != json.loads(json.dumps(dalam(jadual(p)["tanda"], a, b)))]
+    if old:
+        sys.exit(f"drawn with other recordings (delete them and draw again): {old}")
     with open(os.path.join(WORK, "senarai.txt"), "w") as f:
         f.writelines(f"file '{x}'\n" for x in files)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)

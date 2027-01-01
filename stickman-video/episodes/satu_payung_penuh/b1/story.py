@@ -3,12 +3,13 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from bahagian import KL, muat, sebutan, tinggal  # noqa: E402
+from bahagian import KL, lembut, muat, sebutan, tinggal  # noqa: E402
 
 muat("b1", "story", globals())
 _lain = {"mend": ("mend", "n03", 1.25, .40, ("fade", .45)),                      # a moment longer: everybody gets a name here
          "ending": ("ending", "n18", .45, 1.45, ("black", .60))}                # time for the picture to go dark before "Seminggu kemudian..."
 PLAN = [_lain.get(q[0], q) for q in PLAN]  # noqa: F821
+lembut(globals(), child=.40)                                             # the umbrella lay in the street and is now in the child's hand
 tinggal(globals(), ("endcard",))
 sebutan(globals(),
         n15=dict(style=KL + "hurt, quiet, bitter storytelling, very slow", sounds={"dia": "die"}, seeds=(120, 170, 220, 270)),

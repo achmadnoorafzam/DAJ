@@ -89,6 +89,12 @@ def tinggal(story, out, first=None):
     story["LONGEST"] = 400
 
 
+def lembut(story, **detik):
+    """A dissolve (seconds) in place of a cut, where somebody would stand, sit or hold something else from one picture to the next. In a short film nobody had time to see it; told in one go it
+    looks like a jump (the owner about film 5: "kenapa scene macam cacat dan lompat"). Before tinggal()."""
+    story["PLAN"] = [q if q[0] not in detik else q[:4] + (("fade", detik[q[0]]),) for q in story["PLAN"]]
+
+
 KL = "Malaysian woman from Kuala Lumpur, Malaysian Malay accent, "
 
 

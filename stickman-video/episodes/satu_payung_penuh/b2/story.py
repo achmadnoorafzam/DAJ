@@ -3,7 +3,8 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from bahagian import muat, tinggal  # noqa: E402
+from bahagian import lembut, muat, tinggal  # noqa: E402
 
 muat("b2", "story", globals())
+lembut(globals(), air=.35, teduh=.40)                                    # he sits down, she gets up from her mother's arms: later that evening
 tinggal(globals(), ("janji", "sorok", "title", "dulu", "adik", "endcard"), ("black", .95))

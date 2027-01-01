@@ -13,3 +13,5 @@ def effects(F):
     bunyi(F, _effects)
     t1 = F.b["hujung"] + F.V["hujung"].w("p02", "Perempuan") - .16            # until we see the alley he means
     F.bed("rain", 0, t1 + .3, -21, .01, .9, seed=51)
+    F.footsteps("biru", -23, hard=.4, wet=.2)                              # Shila's two new ways
+    F.footsteps("bukan", -23, hard=.4, wet=.6)
