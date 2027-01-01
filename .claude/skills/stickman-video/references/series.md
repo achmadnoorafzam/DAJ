@@ -83,7 +83,7 @@ torn; he sewed a yellow patch on it by hand. In the rain he held it over them an
 5. Rizal hugs Shila, asks for nothing, and gives back the wedding bangle. He redeemed it with his first wages and never dared to bring it. Mira neither takes him back nor sends him away: "Patutkah aku
    terima dia semula... atau biarkan dia terus menyesal?" Closing card with the same question, BERSAMBUNG.
 
-**"Satu Payung 5: Payung terakhir"** (`episodes/payung_terakhir`), the owner's own script, every line word for word (Google Doc "Skrip Satu Payung 5"); called the last episode, but it ends with a question:
+**"Satu Payung 5: Payung terakhir"** (`episodes/payung_terakhir`, 4:55), the owner's own script, every line word for word (Google Doc "Skrip Satu Payung 5"); called the last episode, but it ends with a question:
 1. Mira gives the bangle neither a yes nor a no; it stays in Rizal's hand. That night Sofea plays a recording of Azli. In the morning the two wives go to the police, hand in hand, and make a report.
 2. Afternoon, rain. Azli comes to Sofea's house, knocks, breaks in. They run out. He raises his hand against Shila. Rizal drops his sack, stands in front of her, is struck twice, does not run, and hugs Shila: "dan biarkan dirinya jadi
    payung". Police. He falls. Shila holds Sofea's black umbrella over him.
