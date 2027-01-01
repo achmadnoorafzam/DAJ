@@ -12,7 +12,7 @@ PLAN = [_lain.get(q[0], q) for q in PLAN]  # noqa: F821
 lembut(globals(), child=.40)                                             # the umbrella lay in the street and is now in the child's hand
 tinggal(globals(), ("endcard",))
 sebutan(globals(),
-        n15=dict(style=KL + "hurt, quiet, bitter storytelling, very slow", sounds={"dia": "die"}, seeds=(120, 170, 220, 270)),
+        n15=dict(style=KL + "hurt, quiet, bitter storytelling, very slow", sounds={"dia": "diye"}, seeds=(120, 170, 220)),
         n17=dict(style=KL + "deeply sad, soft voice, holding back tears, very slow", sounds={"selama": "selame"}))
 # a01 ("Ibu... jangan menangis. Biar adik payungkan ibu.") is called Indonesian in every take: none of its words ends in the -a that Kuala Lumpur speaks differently, so nobody can hear it.
 # The recording of the film stays.

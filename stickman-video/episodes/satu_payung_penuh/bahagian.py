@@ -96,6 +96,7 @@ def lembut(story, **detik):
 
 
 KL = "Malaysian woman from Kuala Lumpur, Malaysian Malay accent, "
+KL_LELAKI, KL_ANAK = KL.replace("woman", "man"), KL.replace("woman", "little girl")
 
 
 def sebutan(story, **ayat):
@@ -103,4 +104,4 @@ def sebutan(story, **ayat):
     Kuala Lumpur. ayat: line = dict(style=..., sounds=..., say=..., seeds=...), the same keys as TAKES in story.py."""
     T = story["TAKES"] = dict(story.get("TAKES") or {})
     for k, r in ayat.items():
-        T[k] = {**T.get(k, {}), **r}
+        T[k] = {**{a: b for a, b in T.get(k, {}).items() if a != "seed"}, **r}              # the old take number belongs to the old delivery
