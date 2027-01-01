@@ -136,6 +136,7 @@ in one go: spelling, no Indonesian words, every line there. Then hand it over.
   looked at somebody who had not come yet; the rain on the same road was suddenly 8 dB quieter; the music of left-out shots fell on the first second. Look at both sides of every seam, in the picture and in the sound, before drawing.
 - `joins` on the older films (made before that check existed) found nine places where somebody suddenly sat, stood or held something else: Shila behind her mother and in the next picture before her, in her father's arms and then under the
   umbrella again. Two got their walk (.6-1 s of it at the start of the shot, before the line), the other seven a dissolve of .30-.40 s instead of the cut (`lembut` in `satu_payung_penuh/bahagian.py`).
-- A film drawn while its voices were being recorded: takes needed three to eight times as long (193 s instead of 31). Each needs processors of its own, on a computer with four:
-  `taskset -c 0-2 bash $S/studio voice ...` (it then works with three threads, as fast as with four) and `taskset -c 3 nice -n 15 bash $S/studio ...` for the drawing. Lower priority
-  alone is not enough, also not `chrt -i 0`: the system puts two threads of the voice on one processor, and all of them wait for the slower one.
+- A film drawn while its voices were being recorded: takes needed three to eight times as long (193 s instead of 31), because two threads of the voice shared one processor and the others waited for
+  them; a lower priority (`nice`, `chrt -i 0`) does not prevent that. Record first and draw afterwards, or give each its own processors, on a computer with four: `taskset -c 0-2 bash $S/studio voice ...`
+  (three threads are about as fast as four) and `taskset -c 3 nice -n 15 bash $S/studio ...`. But three threads speak a little differently from four: the same number is another take. Lines that have to
+  come out as in an older film (36 of 36 did, to the last digit of the score) need all processors, so draw later.

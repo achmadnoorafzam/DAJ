@@ -5,7 +5,7 @@
                                                   change of shots.py or of a transition)
                                                   [--sampai 90]: only what lies before second 90 of the part
     taskset -c 3 $PY gabung.py ikut               the same while the voices are still being recorded (taskset -c 0-2 bash suara.sh): always what has its final words by now. Each has
-                                                  its own processors, or every take needs several times as long
+                                                  its own processors, or every take needs several times as long; takes that have to be the ones of the old film want all four
     $PY gabung.py tepi                            the seams where two parts dissolve into each other
     $PY gabung.py bunyi                           one sound for the whole film, from the stems of  studio mix bN
     $PY gabung.py sambung                         everything together -> output/satu-payung-penuh.mp4
@@ -45,8 +45,8 @@ def enjin():
     return timeline.Timeline()
 
 
-# Lines the accent check calls Indonesian and that stay as they are: hardly one of their words sounds different in Kuala Lumpur ("Ayah... jangan pergi..."), and the check leans on such words. a08 ("kenape kite") and n15 ("diye") already have them.
-TERIMA = dict(b1=["n15", "a01"], b2=["b07", "a05"], b3=["a02", "i01", "a03", "a05", "n14", "i06", "a08", "n18"])
+# Lines the accent check calls Indonesian and that stay as they are: hardly one of their words sounds different in Kuala Lumpur ("Ayah... jangan pergi..."), and the check leans on such words. a08 ("kenape kite") and both n15 ("diye") already have them.
+TERIMA = dict(b1=["n15", "a01"], b2=["b07", "a05"], b3=["a02", "i01", "a03", "a05", "n14", "i06", "a08", "n18"], b4=["i07", "n15", "r01", "a05"])
 
 
 def tanda(T):

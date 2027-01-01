@@ -108,7 +108,8 @@ def sebutan(story, **ayat):
         T[k] = {**{a: b for a, b in T.get(k, {}).items() if a != "seed"}, **r}              # the old take number belongs to the old delivery
 
 
-SEBUT = {"pergi": "pegi", "ya": "ye", "dia": "diye", **{w: w[:-1] + "e" for w in "apa bagaimana bila cuma dua isterinya kenapa kita lama mana masa pertama rasa sama saya selama semua semuanya siapa tanya".split()}}    # as Kuala Lumpur says them ("die" is read "di", and "ade" becomes "adik")
+SEBUT = {"pergi": "pegi", "ya": "ye", "dia": "diye", "bagaimana": "bagaimane", "kenapa": "kenape", "selama": "selame"}
+# as Kuala Lumpur says them, and as the voice reads them rightly. Tried, and heard as something else: ada ("ade": adik), kita ("kite": kait), sama and warna ("same warne": same one), dia as "die" (di)
 
 
 def kl(story, *ayat):

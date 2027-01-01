@@ -60,7 +60,7 @@ to them exactly. `studio plan` shows the length; the default is 60-170 seconds, 
 under 175 unless they ask for a longer film (`LONGEST` in story.py).
 
 **2. Voices**, in the background, as soon as the words are final: `studio voice <ep> > <ep>/work/voice.log 2>&1`. It takes the longest, and
-everything else can go on meanwhile (for long drawing give each its own processors, or every take needs several times as long: `taskset -c 0-2 bash $S/studio voice ...`, `taskset -c 3 nice -n 15 bash $S/studio sheet ...`). Changed words later cost only that line. Every line must sound like Malaysia, not like Indonesia: `voice`
+everything else can go on meanwhile (for long drawing give each its own processors, or every take needs several times as long: quality.md, 6, last point). Changed words later cost only that line. Every line must sound like Malaysia, not like Indonesia: `voice`
 measures that too, and the owner hears it at once (audio.md, 3).
 
 **3. Pictures.** `shots.py`, shot by shot. After each one draw it (`studio sheet <ep> <shot> --every .5`) and look at the picture; after each walk, turn, hug or

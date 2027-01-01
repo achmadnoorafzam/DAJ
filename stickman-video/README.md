@@ -11,6 +11,7 @@ semakan kualiti sentiasa sama. **Yang berubah hanya cerita.**
 | `selangkah_lagi` | "Satu Payung 3", sambungannya: Azli membakar lukisan "KITA" dan payung lama. Mira lari, berhenti di pagar, berpatah balik... sampai dia terjumpa abunya. | 4:42 | 37 MB |
 | `gelang_ditebus` | "Satu Payung 4", sambungannya: yang membuka pintu untuk Mira ialah Sofea, perempuan yang merampas suaminya dulu, dengan lebam yang sama. Di seberang jalan, Rizal menghulur gelang kahwin yang ditebusnya. | 5:27 | 52 MB |
 | `payung_terakhir` | "Satu Payung 5", episod terakhir: Azli datang mengamuk, dan Rizal yang dulu membiarkan Mira kehujanan kini menjadi payung untuk Shila. Mira memaafkannya, tetapi belajar berdiri sendiri. | 5:01 | 49 MB |
+| `satu_payung_penuh` | "Satu Payung" penuh: kelima-lima episod dalam satu filem, tanpa pembuka dan kad penutup yang berulang. Cara membuatnya di bawah. | 20:03 | 183 MB |
 | `mak_tunggu` | Anak yang selalu sibuk akhirnya balik kepada mak yang menunggu di sebelah telefon. | 0:45 | 4 MB |
 
 Video, rakaman suara dan model tidak disimpan dalam repo ini.
@@ -45,6 +46,21 @@ bash $K/studio make stickman-video/episodes/nama        # semak setiap bingkai, 
 
 Panduan penuh ada dalam `.claude/skills/stickman-video/references/`, termasuk gambar rujukan semua watak dalam `references/sheets/`.
 Panduan bergambar dalam Bahasa Melayu dibina dengan `python3 stickman-video/panduan/buat_panduan.py`.
+
+## Filem penuh daripada beberapa episod
+
+`satu_payung_penuh` tidak menyambung video yang sudah siap. Setiap bahagian (`b1` hingga `b5`) ialah episod biasa yang memakai fail episod asalnya, dan hanya mengubah apa yang
+perlu: babak yang ditinggalkan, gambar yang dibetulkan. Muzik dan bunyi dipotong daripada episod asal supaya kedengaran sama.
+
+```bash
+K=$PWD/.claude/skills/stickman-video; PY=~/.cache/stickman/render/bin/python
+cd stickman-video/episodes/satu_payung_penuh
+bash suara.sh                       # rakam semula suara bahagian 1-4
+$PY potong.py                       # bahagian 5 memakai rakaman episod 5 (kalau belum ada: bash $K/studio voice ../payung_terakhir)
+for b in b1 b2 b3 b4 b5; do bash $K/studio audit $b; bash $K/studio mix $b; done
+$PY gabung.py lukis; $PY gabung.py tepi; $PY gabung.py bunyi; $PY gabung.py sambung
+$PY gabung.py semak; $PY gabung.py dengar; $PY gabung.py skrip
+```
 
 ## Nota tentang `satu_payung`
 

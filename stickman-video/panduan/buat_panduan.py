@@ -223,7 +223,8 @@ p("Satu ayat sudah cukup. Contoh:", keep=True)
 bullets("“Buat video stickman: anak yang malu dengan kerja ayahnya.”",
         "“Buat video stickman pasal menantu yang jaga mak mertua, tapi tak pernah dihargai. Akhirnya dia dihargai.”",
         "“Buat sambungan Satu Payung.”",
-        "“Buat video stickman 60 saat, dan buat versi iklan sekali.”")
+        "“Buat video stickman 60 saat, dan buat versi iklan sekali.”",
+        "“Gabungkan semua episod Satu Payung jadi satu filem penuh.”")
 p("Kalau anda ceritakan jalan cerita atau penamat, itu yang diikut. Kalau tidak, ini yang dipakai:", keep=True)
 table(["Perkara", "Kalau tidak disebut", "Contoh permintaan lain"],
       [["Panjang", "1 hingga 3 minit, ikut keperluan cerita", "“buat 45 saat”, “boleh sampai 5 minit”"],
@@ -251,7 +252,7 @@ bullets("Buka sesi baharu di **claude.ai/code** dan pilih projek **DAJ**.",
         "Tulis permintaan. Untuk sambungan, sebut tajuknya: “Buat sambungan Satu Payung 4: ...”. Untuk cerita lain, sebut “watak dan gaya yang sama”.",
         "Selepas menonton, beritahu apa yang anda suka dan tidak suka. Itu ditulis dalam buku siri untuk sesi seterusnya.",
         st="List Number")
-p("Kalau sesi baharu itu tidak kenal skill stickman, buka semula dan pilih cabang **claude/ecstatic-einstein-jkm7ke** di sebelah nama projek.")
+p("Biarkan cabang di sebelah nama projek pada pilihan asalnya, iaitu versi utama. Di situlah semua filem, buku siri dan skill yang terkini disimpan.")
 
 H1("Yang tetap dan yang berubah")
 table(["Sentiasa sama", "Berubah setiap video"],
@@ -394,7 +395,8 @@ table(["Siri", "Tajuk", "Cerita", "Barang", "Panjang", "Saiz"],
        ["2", "Satu Payung 2: Bawah bumbung dia", "Selepas diceraikan, dia kahwin lagi supaya anaknya ada tempat berteduh. Bumbung besar itu berkunci dari luar.", "Payung merah lama", "4:11", "36.4 MB"],
        ["3", "Satu Payung 3: Selangkah lagi", "Azli membakar lukisan “KITA” dan payung lama. Mira lari, berhenti di pagar, dan berpatah balik... sampai dia terjumpa abunya.", "Payung yang hangus", "4:42", "37 MB"],
        ["4", "Satu Payung 4: Gelang yang ditebus", "Yang membuka pintu untuk Mira ialah perempuan yang merampas suaminya dulu. Di seberang jalan, bekas suaminya menghulur gelang kahwin yang sudah ditebus.", "Gelang kahwin", "5:27", "52 MB"],
-       ["5", "Satu Payung 5: Payung terakhir", "Dua isteri Azli pergi ke balai polis bersama-sama. Azli mengamuk dalam hujan, dan Rizal melindungi Shila sampai dia rebah. Mira memaafkannya tanpa kembali kepadanya, dan Mahkamah Syariah meluluskan fasakh Mira dan Sofea.", "Payung hitam bertampal kuning", "5:01", "49 MB"]],
+       ["5", "Satu Payung 5: Payung terakhir", "Dua isteri Azli pergi ke balai polis bersama-sama. Azli mengamuk dalam hujan, dan Rizal melindungi Shila sampai dia rebah. Mira memaafkannya tanpa kembali kepadanya, dan Mahkamah Syariah meluluskan fasakh Mira dan Sofea.", "Payung hitam bertampal kuning", "5:01", "49 MB"],
+       ["1-5", "Satu Payung (filem penuh)", "Kelima-lima episod dalam satu filem yang mengalir terus: satu pembuka, satu kad TAMAT. Nama watak keluar pada kad kecil, dan isteri pada telefon Azli kini Sofea.", "Payung", "20:03", "183 MB"]],
       [1.5, 3.4, 6.4, 2.0, 1.8, 1.9])
 p("Claude boleh memuat naik fail sehingga kira-kira 7 MB sahaja ke Drive. Bagi video yang lebih besar, yang disimpan ialah salinan kecil. "
   "Seret video penuh ke folder episod itu kalau mahu arkib yang lengkap.")
@@ -431,7 +433,8 @@ table(["Versi", "Tarikh", "Perubahan"],
         "dalam filem keempat boleh dipakai semula."],
        ["6", "1 Januari 2027", "Lelaki kaya pertama kini bernama Hakim. Suara doktor, baju hospital Rizal dan polis ditambah. Gerai kuih Mira dan Sofea, balai polis, mahkamah, Mahkamah Syariah dan payung bertampal kuning "
         "dalam filem kelima boleh dipakai semula. Suara boleh kedengaran seperti keluar dari telefon. "
-        "Loghat setiap ayat dan sambungan antara babak kini disemak juga."]],
+        "Loghat setiap ayat dan sambungan antara babak kini disemak juga."],
+       ["7", "1 Januari 2027", "Kelima-lima episod “Satu Payung” dalam satu filem penuh, dan cara menggabung episod untuk siri lain. Nama watak boleh keluar pada kad kecil."]],
       [1.6, 4.0, 11.4])
 
 # page number at the foot

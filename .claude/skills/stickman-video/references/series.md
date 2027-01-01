@@ -12,6 +12,7 @@ Contents: 1 what is wanted · 2 the people · 3 what has happened · 4 things an
 |---|---|
 | "sambungan", "apa jadi lepas tu" | Go on from section 3. People, clothes, voices, wounds and things are as the last film left them. |
 | "watak yang sama, gaya yang sama", another story | The cast are actors: same looks, same voices, another family. Nothing from section 3 is mentioned, and the red umbrella stays in its series. |
+| all episodes as one film, "gabungkan", "filem penuh" | `episodes/satu_payung_penuh` is that film for episodes 1-5. Never join finished MP4 files, least of all the small copies in Drive: every part is made anew from the files of its old film (`bahagian.py`: leave shots out, keep their music and sounds), and `gabung.py` draws, mixes and joins. What a part changes stands in its own four short files. |
 | shorter, longer, as an advert, another ending | A copy of that episode's folder under a new name, beside the old one, so that the published film can be made again. Its `takes.json` lets `studio voice` repeat exactly the recordings of the film; only new lines are chosen anew. (Two old ones too: `s01` and `a01` of `satu_payung_2` come from the first film.) |
 
 The wishes for the story come from the user, word for word. Everything this page leaves open is free.
@@ -31,7 +32,7 @@ Picture: `sheets/9-watak-siri.webp`. In the first two films nobody has a name. F
 | **Her little boy**, Azli's son | `anak_sofea` | none yet | clings to her leg, says nothing | - |
 | **Azli**, the new husband, second rich man | `bos` (beard, cream suit: outside) · `bos_rumah` (black: at home) · `bos_nikah` | `bos` | charm outside, ownership inside. Everything is a gift he can count up. Provides enough food and money, thanks for nothing, burns what was there before him. Since film 5 on trial | *saya / awak* until the wedding, *aku / kau* since then |
 | **The gardener** of the big house | `tukang_kebun` (straw hat, green shirt, small towel) | `bapa` | old, kind, afraid of his master. Hears her scream, breaks the lock with his hoe, leaves the big gate open | *puan*, *tuan*; the child says *pakcik* |
-| The picture on Azli's phone | `isteri_dia`, `anak_dia` | none yet | seen only in film 2, as "Isteri"; since film 4 the first wife is Sofea, so do not use these two again | - |
+| The picture on Azli's phone | `isteri_dia`, `anak_dia` | none yet | seen only in the single film 2, as "Isteri"; since film 4 the first wife is Sofea, so do not use these two again. In the whole film the phone shows Sofea from behind, with her small boy | - |
 | **The doctor** | `doctor` | `doktor` (since film 5) | calm, serious, gentle | to Mira, about "dia" |
 | Policemen | `polis`, with the cap `topi_polis` (E5), no badge | none yet | quiet, correct, never rough | - |
 | Nurse | `nurse` | none yet | | |
@@ -92,13 +93,23 @@ torn; he sewed a yellow patch on it by hand. In the rain he held it over them an
 5. A black car. **Hakim**: "Awak pernah kata, budi saya awak balas, tapi bukan dengan hati awak. Sekarang... hati awak milik siapa?" She stands still, the umbrella almost slips out of her hand. The last picture carries only the word
    "TAMAT".
 
+**"Satu Payung", the whole film** (`episodes/satu_payung_penuh`, 20:03), the five films told in one go, for Facebook. The owner agreed to this plan: everything made anew from the files of the films, no repeated openings and closing cards, so that the story flows on, one closing card at the end, and the picture of Azli's wife in film 2, who was not Sofea, put right.
+The hooks, titles, "SEBELUM INI" and closing cards of films 2-5 are out, and with them every "Nama aku Mira"; the hook and the title of film 1 open it, TAMAT closes it. Nothing new happens. What is different from the single films:
+- Small cards give the names where somebody is first seen in peace: Rizal, Shila, Mira (the evening with the torn umbrella), Azli (beside his white car). Hakim has none: who he is stays open until film 5 names him.
+- "BEBERAPA TAHUN KEMUDIAN" before Azli's first morning: now there is time for Sofea to leave Rizal, marry Azli and have a boy. The phone shows Sofea from behind, so film 4 still surprises.
+- The mark on Mira's cheek is there from the blow on, until the day Azli is arrested. At the end of part 3 she and Shila hear steps and look round; in the next picture the gardener is there.
+- Part 5 begins with "MALAM TU" and half a line of film 5: "Aku ambil... tapi hati aku belum ada jawapan."
+- Ten lines are spoken anew in the Kuala Lumpur way, because the accent check (made with film 5) calls their old recordings Indonesian: in part 1 "Aku tanggalkan gelang...", "Orang yang aku payungi...", in part 3 "Nanti ibu cari...",
+  "Aku mahu lari...", "Dia kunci rumah...", "Ibu... kenapa kita berhenti?", in part 4 "Marah...", "Seorang buruh...", "Dia hulurkan gelang itu...", "Ibu, ayah basah..."; and "Abang janji..." in part 1, which had a stray sound at its end. All others are
+  the takes of the single films, to the last digit. Some short lines still count as Indonesian (`TERIMA` in `gabung.py`): hardly one of their words sounds different in Kuala Lumpur.
+
 **Open at the end of the last film** (nothing here is decided; the user decides):
 - What does Mira answer Hakim? The film ends before it. Ask the user what the comments say: a sequel that answers them brings people back.
 - Azli is before the court; no verdict was told. Mira and Sofea are no longer his wives (fasakh), so Hakim asks a free woman.
 - Rizal keeps the bangle. He heals "tapi perlukan masa"; where he lives now was not said. He and Mira part in peace.
 - Where Mira, Sofea and the children live now was not said. What Sofea signed over to Azli was not spoken of again. The gardener was not seen.
-- Two things that do not quite fit, told to the owner: the picture "Isteri" on Azli's phone in film 2 showed a woman in a blue scarf with a bigger boy (not Sofea), and Sofea must have married Azli, and had a
-  child with him, while Mira was still with Rizal or very soon after. Do not explain it in a film unless the owner wants to.
+- Two things in the single films that do not quite fit, told to the owner: the picture "Isteri" on Azli's phone in film 2 showed a woman in a blue scarf with a bigger boy (not Sofea), and Sofea must have married Azli, and had a
+  child with him, while Mira was still with Rizal or very soon after. The whole film repairs both (the phone, "BEBERAPA TAHUN KEMUDIAN"); that is how it is from now on.
 
 **Not in this series:** "Mak Masih Tunggu" (`episodes/mak_tunggu`, 0:45): a busy son, a mother who fell asleep hugging the phone.
 
