@@ -527,7 +527,7 @@ def jawapan(c, t, d, A):
             empat_.dengan_gelang(r, hand=(104, 30))
             p = empat_.Berpayung(empat_.MX_, em=RINDU, eg=ex(eye=1.1, by=.4, ba=.7, mc=-.05, mw=.18, well=.7, blush=.7))
             memory(c, lambda q: empat_.hujan_tapak(q, t, (lerp(520, 540, k), camy(1.5, 1310), lerp(1.50, 1.62, k)), p=p, r=r))
-            nama(c, "RIZAL", 800, 640, prog(u, .25, .6))
+            nama(c, "RIZAL", 820, 486, prog(u, .25, .6))
             return
         memory(c, lambda q: empat_.hulur(q, 1.2 + (t - ta), 4.2, Then(tepat=1.9)))
         return
@@ -1424,15 +1424,19 @@ def genggam(c, t, d, A):
         if buka_ < 1:                                                # her fingers still hide it
             for i in range(4):
                 yy = 660 + i * 42
-                g = quad((640 - 60 * buka_, yy), (720, yy - 34 - 60 * buka_), (800, yy + 6))
-                c.drawPath(g, P(INK, 1 - buka_, 48))
-                c.drawPath(g, P(SKIN, 1 - buka_, 28))
+                q = 1 - smooth(buka_)                                # the fingers draw back, one length, no fading
+                g = quad((786 - 146 * q, yy), (790 - 70 * q, yy - 34 * q), (790, yy + 6))
+                f = min(1, q * 6)
+                c.drawPath(g, P(INK, 1, 48 * f))
+                c.drawPath(g, P(SKIN, 1, 28 * f))
         if tutup > 0:                                                # and his close over it
             for i in range(4):
                 xx = 330 + i * 46
-                g = quad((xx, 1030), (xx + 8, 925 + 30 * (1 - tutup)), (xx + 40, 985))
-                c.drawPath(g, P(INK, tutup, 48))
-                c.drawPath(g, P(SKIN, tutup, 28))
+                q = smooth(tutup)
+                g = quad((xx, 1034), (xx + 8 * q, 1034 - 112 * q), (xx + 42 * q, 1034 - 48 * q))
+                f = min(1, q * 6)
+                c.drawPath(g, P(INK, 1, 48 * f))
+                c.drawPath(g, P(SKIN, 1, 28 * f))
         sparkle(c, x - 80, y - 46, 60 * bump(t, t2 + .35, t2 + .55, t2 + .75, t2 + 1.2), 1)
     dust(c, t, 16, .3)
     vignette(c, .56)
@@ -1441,7 +1445,7 @@ def genggam(c, t, d, A):
 def kahwin(c, t, d, A):
     a = "i03"
     tb = A.w(a, "bila") - .2
-    cx, cy, z = push(t, d, (560, 600), (1.72, 1.90), feet=1340, seed=76)
+    cx, cy, z = push(t, d, (500, 525), (1.66, 1.80), feet=1340, seed=76)
     m = di_sisi(LEMBUT).body(tb - .5, tb, nod=.2)
     look = ss(t, .1, .55) * (1 - ss(t, tb + .2, tb + .7))
     m.feel(tb, ex(eye=.95, by=.1, ba=.8, mc=.35, mw=.28, well=1, tear=.5, blush=.5))
@@ -1464,7 +1468,7 @@ def berdiri(c, t, d, A):
     k = smooth(t / d)
     naik = ss(t, t1, t1 + .9)
     z = lerp(2.0, 2.2, k)
-    cx, cy = lerp(430, 462, k), lerp(1010, 905, naik)
+    cx, cy = lerp(400, 420, k), lerp(1035, 1000, naik)
     m = Actor(M, 462, f=-1, y=GY - 30, e=LEMBUT).body(-9, -8, lean=8, nod=.45, hip=.80).hands(-9, -8, F=(60, 78), B=(46, 84))
     m.hands(t1 - .2, t1 + .4, F=(20, 112), B=(6, 118)).body(t1, t1 + .9, hip=1.0, lean=0, nod=.05).feel(t1 + .2, ex(eye=1.0, by=.1, ba=.45, mc=-.02, mw=.24, well=1, tear=.4, blush=.4)).feel(t2, ex(eye=1.0, by=.12, ba=.35, mc=.18, mw=.26, well=1, tear=.7, blush=.45))
     katil(c, t, (cx, cy, z), er=ex(eye=.8, lid=.25, ba=1, mc=-.2, mw=.24, well=1, tear=.5, blush=.15), tm=A.talk(a, t), m=m, v=.52)
@@ -1483,7 +1487,7 @@ def lepas(c, t, d, A):
         u, D = t - t1, t2 - t1
         k = smooth(u / D)
         m = Actor(M, 462, f=-1, y=GY - 30, e=ex(eye=.9, by=.1, ba=1, mc=-.25, mw=.24, well=1, tear=1, blush=.5)).hands(-9, -8, F=(20, 112), B=(6, 118)).hands(.3, .9, F=(30, -12)).body(.3, .9, nod=.3)
-        katil(c, t, (452, 880, lerp(2.35, 2.5, k)), er=LEMAH, m=m, v=.54)
+        katil(c, t, (420, 1000, lerp(2.15, 2.3, k)), er=LEMAH, m=m, v=.54)
         return
     u, D = t - t2, d - t2                                            # a new morning: the two of them walk out of the hospital, no umbrella over them
     k = smooth(u / D)
@@ -1694,7 +1698,7 @@ def hakim(c, t, d, A):
             umbrella_splash(c, *hold["p"], t)
             splashes(c, t, 1262, 1420, 26, .5)
             rain(c, t, 1.0, .7, .12, 9, clip=[umbrella_mask(*hold["p"])])
-            nama(c, "HAKIM", 760, 800, prog(t, A.w(a, "Hakim") - .1, A.w(a, "Hakim") + .26))
+            nama(c, "HAKIM", 800, 760, prog(t, A.w(a, "Hakim") - .1, A.w(a, "Hakim") + .26))
         vignette(c, .50)
         return
     u = t - t3                                                       # the night he paid
@@ -1714,7 +1718,7 @@ def hadap(em=TERGAMAM, eh=KIND, ang=-4):
         hold["h"] = (x, y, 1.36, 3)
         umbrella(q, *hold["h"], "lux")
     hadap.ang = ang
-    m = Actor("wife_masak", MRX, f=1, e=em).hands(-9, -8, F=(50, -4), B=(8, 114)).hold("F", um)
+    m = Actor("wife_masak", MRX, f=1, e=em).hands(-9, -8, F=(68, -2), B=(8, 114)).hold("F", um)
     h = Actor("tycoon", HX, f=-1, e=eh).hands(-9, -8, F=(18, 112), B=(50, 0)).hold("B", uh)
     return m, h, hold
 
