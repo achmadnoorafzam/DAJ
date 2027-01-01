@@ -410,13 +410,14 @@ def screen(folder):
 
 SERIES = [("Keluarga", [("wife", "Mira (isteri)", "isteri"), ("wife_rumah", "Mira, rumah besar", "isteri"), ("pengantin", "Mira, hari nikah", "isteri"), ("girl", "Shila, masih kecil", "anak"),
                         ("girl_school", "Shila (anak)", "anak"), ("girl_nikah", "Shila, hari nikah", "anak")]),
-          ("Lelaki dalam hidupnya", [("hub_home", "Rizal, masa susah", "suami"), ("hub_rich", "Rizal, masa kaya", "suami"), ("tycoon", "Lelaki kaya pertama", "kaya"),
+          ("Lelaki dalam hidupnya", [("hub_home", "Rizal, masa susah", "suami"), ("hub_rich", "Rizal, masa kaya", "suami"), ("tycoon", "Hakim", "kaya"),
                                      ("bos", "Azli (suami baru)", "bos"), ("bos_rumah", "Azli, di rumah", "bos"), ("bos_nikah", "Azli, hari nikah", "bos")]),
           ("Orang lain", [("woman", "Sofea, masa dulu", "perempuan"), ("isteri_dia", "Gambar di telefon", None), ("anak_dia", "Gambar di telefon", None), ("nurse", "Jururawat", None),
-                          ("doctor", "Doktor", None), ("tukang_kebun", "Pakcik tukang kebun", "bapa")]),
+                          ("doctor", "Doktor", "doktor"), ("tukang_kebun", "Pakcik tukang kebun", "bapa")]),
           ("Pakaian lain", [("wife_masak", "Mira, di dapur", "isteri"), ("girl_seragam", "Shila, baju sekolah", "anak"), ("wife_apron", "Mira, rumah lama", "isteri"),
                             ("hub_site", "Rizal, tapak bina dulu", "suami"), ("hub_shop", "Rizal, kedai", "suami")]),
-          ("Satu Payung 4", [("sofea", "Sofea, isteri Azli", "perempuan"), ("anak_sofea", "Anak Sofea", None), ("rizal", "Rizal, buruh semula", "suami"), ("rizal_topi", "Rizal, topi keledar", "suami")])]
+          ("Satu Payung 4 dan 5", [("sofea", "Sofea, isteri Azli", "perempuan"), ("anak_sofea", "Anak Sofea", None), ("rizal", "Rizal, buruh semula", "suami"), ("rizal_topi", "Rizal, topi keledar", "suami"),
+                              ("rizal_sakit", "Rizal, di hospital", "suami"), ("polis", "Polis", None)])]
 MORE = [("CHARM", "Menggoda", "bos"), ("SHY", "Malu", "wife"), ("FLUSTER", "Tersipu", "wife"), ("MOVED", "Terharu", "wife"), ("WORRY", "Risau", "wife"), ("FEAR", "Takut", "girl_school"),
         ("ANGRY", "Marah", "bos_rumah"), ("RAGE", "Mengamuk", "bos_rumah"), ("EMPTY", "Kosong", "wife_rumah")]
 

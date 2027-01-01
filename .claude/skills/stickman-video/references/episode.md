@@ -29,6 +29,7 @@ then replaced: it shows a phone call in two strips, a title, a drive, somebody a
 | `ABOUT` | what it is about in three sentences, people, object, closing words, three captions for Facebook that end in a real question. `studio script` makes the archive page from it |
 | `LONGEST` | optional: the longest film the user agreed to, in seconds. Without it `plan` and `check` stop at 175 (a film under 3 minutes); "boleh lebih 3 minit tetapi kurang 5 minit" is `LONGEST = 290` |
 | `PAUSE` | keep the 19 of the template: a silence shorter than .19 s is the stop inside a word ("ba-kar", "te-pat"), not a pause before it, so the word lights up in the caption when it is really spoken; and a short word after "..." or a full stop starts after the silence, not before it. The published films have 9 (no entry) or 16: leave them so, their shots would shift |
+| `PHONE` | optional: `PHONE = ("b01",)`, lines that come out of a telephone or a recorder; the mix takes away the low and the high sounds |
 | `CAPTION_Y` | optional, only if the captions of the whole film must sit elsewhere (normal: 1424) |
 
 **A shot lasts pre + length of its line + post.** `pre` is silence before the line (.2-.6), `post` after it (.3 in flowing narration,

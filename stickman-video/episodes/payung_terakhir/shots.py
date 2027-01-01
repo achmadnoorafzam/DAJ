@@ -32,8 +32,6 @@ SENYUM = ex(eye=.95, by=.12, ba=.25, mc=.55, mw=.30, blush=.55)
 LEGA = ex(happy=.7, by=.2, ba=.4, mc=.45, mw=.30, blush=.6, tear=.5)
 PEJAM = ex(happy=-1.2, mc=-.02, mw=.20, ba=.45, blush=.05)                                # unconscious
 
-LOOKS["rizal_sakit"] = {k: v for k, v in dict(LOOKS["rizal"], col="#b9dbe4", collar="#eaf5f8", pants="#9cc3cf", shoe="#e8eef2").items() if k != "vest"}
-LOOKS["polis"] = dict(LOOKS["man"], col="#2d4168", collar="#40598a", pants="#1d2944", shoe="#14151d", haircol="#1d1b20", hair="short", seed=51)
 
 
 # ================================================================= things
@@ -1819,7 +1817,7 @@ def terkaku(c, t, d, A):
 def endcard(c, t, d, A):
     k = smooth(prog(t, 0, d - .4))
     z = lerp(1.40, 1.08, k)
-    m, h, hold = hadap(ex(eye=1.1, by=.35, ba=.65, mc=-.02, mw=.2, well=.8, blush=.7), ex(eye=.98, by=.2, ba=.75, mc=.12, mw=.24, well=.5, blush=.3), ang=-11)
+    m, h, hold = hadap(ex(eye=1.1, by=.35, ba=.65, mc=-.02, mw=.2, well=.8, blush=.7), ex(eye=.98, by=.2, ba=.75, mc=.12, mw=.24, well=.5, blush=.3), ang=-4)
     berdepan(c, t, (lerp(570, 540, k), camy(z, 1290), z), m, h, hold)
     c.drawRect(skia.Rect.MakeWH(W, 900), P(shader=lin((0, 0), (0, 900), [C("#0a1024", .84 * ss(t, .1, .8)), C("#0a1024", .68 * ss(t, .1, .8)), C("#0a1024", 0)], [0, .55, 1])))
     for i, s in enumerate(("Dulu dia bayar bil hospital Shila", "tanpa minta apa-apa.", "Kali ini, apa yang dia mahu?")):

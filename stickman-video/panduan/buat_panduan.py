@@ -281,7 +281,7 @@ table(["Watak", "Ciri yang tidak berubah", "Suara", "Nama dalam skill"],
 
 H2("Siri Satu Payung: siapa siapa")
 picture("9-watak-siri.jpg", w=13.2, alt="Helaian 9: semua watak siri Satu Payung dengan nama suara, dan sembilan muka tambahan")
-p("Sejak filem ketiga dalam siri ini mereka ada nama: isteri ialah **Mira**, anaknya **Shila**, suami barunya **Azli**. Dalam filem keempat, suami pertama bernama **Rizal** dan perempuan lain itu **Sofea**.", keep=True)
+p("Sejak filem ketiga dalam siri ini mereka ada nama: isteri ialah **Mira**, anaknya **Shila**, suami barunya **Azli**. Dalam filem keempat, suami pertama bernama **Rizal** dan perempuan lain itu **Sofea**. Dalam filem kelima, lelaki kaya pertama bernama **Hakim**.", keep=True)
 table(["Watak", "Ciri yang tidak berubah", "Suara", "Nama dalam skill"],
       [["Mira di rumah besar, dan sebagai pengantin", "Tudung dan muka yang sama, warna lebih pudar di rumah besar, apron di dapur. Mahkota kecil pada hari nikah", "isteri", "wife_rumah, wife_masak, pengantin"],
        ["Shila pada hari nikah, dan ke sekolah", "Baju merah jambu muda. Baju sekolah biru dengan beg biru", "anak", "girl_nikah, girl_seragam"],
@@ -289,7 +289,9 @@ table(["Watak", "Ciri yang tidak berubah", "Suara", "Nama dalam skill"],
        ["Pakcik tukang kebun", "Topi jerami, misai putih, baju hijau, tuala kecil di bahu", "bapa", "tukang_kebun"],
        ["Sofea, isteri pertama Azli", "Rambut panjang, gaun hijau yang makin pudar, gelang emas berlapis di atas lebam. Dialah “perempuan lain” dalam filem pertama", "perempuan", "sofea (dulu woman)"],
        ["Anak kecil Sofea", "Baju hijau muda, sentiasa dekat dengan kaki ibunya", "belum ada", "anak_sofea"],
-       ["Rizal, suami pertama Mira", "Rambut tercacak yang sama. Kini buruh semula: jaket oren lusuh, topi keledar", "suami", "rizal, rizal_topi"]],
+       ["Rizal, suami pertama Mira", "Rambut tercacak yang sama. Kini buruh semula: jaket oren lusuh, topi keledar", "suami", "rizal, rizal_topi, rizal_sakit"],
+       ["Hakim, lelaki kaya pertama", "Sut hitam, cermin mata hitam, misai, payung hitam besar", "kaya", "tycoon"],
+       ["Polis", "Baju biru tua dan topi, tanpa lambang", "belum ada", "polis"]],
       [3.6, 6.2, 2.4, 4.8])
 p("Watak baharu boleh ditambah bila cerita perlukannya. Rangka dan mukanya tetap sama, hanya pakaian dan rambut yang berbeza.")
 
@@ -337,7 +339,8 @@ table(["Suara", "Siapa", "Warna perkataan"],
        ["bapa", "Ayah yang sudah tua, serak sedikit", "hijau"],
        ["anak", "Budak perempuan lima tahun", "merah jambu"],
        ["budak", "Budak lelaki lapan tahun", "oren muda"],
-       ["bos", "Lelaki kaya 40-an, sangat dalam dan garau", "merah"]],
+       ["bos", "Lelaki kaya 40-an, sangat dalam dan garau", "merah"],
+       ["doktor", "Doktor lelaki, tenang dan lembut", "biru muda"]],
       [3.4, 9.2, 4.4])
 
 H1("Muzik dan bunyi")
@@ -406,7 +409,7 @@ bullets("Minta video dalam Claude Code, bukan dalam chat biasa. Rakaman suara pe
 H1("Apa yang ada dalam folder ini")
 table(["Folder", "Isi"],
       [["Gambar Rujukan", "Sembilan helaian reka bentuk dalam saiz penuh"],
-       ["Suara", "Contoh sepuluh suara, boleh didengar terus"],
+       ["Suara", "Contoh sebelas suara, boleh didengar terus"],
        ["Skill", "Fail skill. Sesi baharu juga mengambil rakaman suara asal dari sini, jadi biarkan fail ini di tempatnya"],
        ["Versi lama", "Fail yang sudah diganti. Boleh dipadam bila-bila masa"],
        ["Episod", "Satu folder untuk setiap video: video dan skrip"]],
@@ -422,7 +425,9 @@ table(["Versi", "Tarikh", "Perubahan"],
        ["4", "30 Disember 2026", "Nama watak: Mira, Shila, Azli. Pakcik tukang kebun, baju sekolah Shila dan apron Mira di helaian 9. Rumah besar pada waktu pagi, bilik Shila, "
         "taman, pagar dan jalan besar dalam filem ketiga boleh dipakai semula."],
        ["5", "31 Disember 2026", "Nama watak: Sofea dan Rizal. Anak kecil Sofea, dan baju buruh Rizal, di helaian 9. Lorong belakang, pintu hijau, rumah Sofea, tapak binaan dan kedai pajak "
-        "dalam filem keempat boleh dipakai semula."]],
+        "dalam filem keempat boleh dipakai semula."],
+       ["6", "1 Januari 2027", "Lelaki kaya pertama kini bernama Hakim. Suara doktor, baju hospital Rizal dan polis ditambah. Gerai kuih Mira dan Sofea, balai polis, mahkamah dan payung bertampal kuning "
+        "dalam filem kelima boleh dipakai semula. Suara boleh kedengaran seperti keluar dari telefon."]],
       [1.6, 4.0, 11.4])
 
 # page number at the foot

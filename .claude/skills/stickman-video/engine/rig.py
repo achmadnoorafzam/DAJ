@@ -63,6 +63,8 @@ LOOKS["sofea"] = dict(LOOKS["woman"], col="#5c9484", col2="#447567", shoe="#4475
 LOOKS["anak_sofea"] = dict(LOOKS["anak_dia"], size=.54, headk=1.22, seed=43)
 LOOKS["rizal"] = dict(LOOKS["hub_tired"], col="#dcd6c6", vest="#e07f3a", pants="#4a586b", seed=2)                                       # a labourer again: worn clothes
 LOOKS["rizal_topi"] = dict(LOOKS["rizal"], helmet="#e9b93a")
+LOOKS["rizal_sakit"] = {k: v for k, v in dict(LOOKS["rizal"], col="#b9dbe4", collar="#eaf5f8", pants="#9cc3cf", shoe="#e8eef2").items() if k != "vest"}      # in hospital clothes
+LOOKS["polis"] = dict(LOOKS["man"], col="#2d4168", collar="#40598a", pants="#1d2944", shoe="#14151d", haircol="#1d1b20", hair="short", seed=51)            # cap: topi_polis in payung_terakhir
 
 # ---------------------------------------------------------------- expressions
 E0 = dict(eye=1.0, happy=0.0, lid=0.0, lx=0.0, ly=0.0, by=0.0, ba=0.0, mc=.25, mw=.30, mo=0.0, smirk=0.0, blush=.35,

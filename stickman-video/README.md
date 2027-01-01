@@ -27,7 +27,7 @@ Kalau mahu buat sendiri:
 ```bash
 K=.claude/skills/stickman-video
 bash $K/setup.sh                                        # sekali untuk setiap komputer: 11 GB, tanpa akaun, tanpa kad grafik
-bash $K/studio voices ~/Downloads/stickman-video.skill  # ambil rakaman asal sepuluh suara daripada pakej skill
+bash $K/studio voices ~/Downloads/stickman-video.skill  # ambil rakaman asal sebelas suara daripada pakej skill
 bash $K/studio same                                     # bukti bahawa lukisannya masih sama
 bash $K/studio new stickman-video/episodes/nama "Judul" # salin contoh, kemudian tulis semula 4 fail di dalamnya
 bash $K/studio voice stickman-video/episodes/nama       # rakam suara

@@ -14,7 +14,7 @@ drawing people again.
 |---|---|
 | cast, skeleton, faces, line style (`references/sheets/*.webp`) | the story and its object |
 | how they walk, turn, sit, hold, hug | which places, what happens, in which order |
-| ten voices and their caption colours | who speaks and what they say |
+| eleven voices and their caption colours | who speaks and what they say |
 | instruments, motif, loudness | which mood plays where |
 | audit, file check, listening check | - |
 
