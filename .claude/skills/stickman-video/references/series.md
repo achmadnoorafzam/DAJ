@@ -90,7 +90,7 @@ torn; he sewed a yellow patch on it by hand. In the rain he held it over them an
 3. Hospital. "Dulu abang biarkan Mira kehujanan. Sekurang-kurangnya hari ni... abang sempat jadi payung." Mira closes his fingers round the bangle: she forgives him and does **not** go back to him. He accepts it.
 4. Months later Azli is on trial. Mira and Sofea have a stall, "KUIH MIRA & SOFEA". The black umbrella has a yellow patch now: one umbrella for two mothers and two children.
 5. A black car. **Hakim**: "Awak pernah kata, budi saya awak balas, tapi bukan dengan hati awak. Sekarang... hati awak milik siapa?" She stands still, the umbrella almost slips out of her hand. Card: open your heart once more, or go on
-   standing alone? "TAMAT... atau?"
+   standing alone? "TAMAT"
 
 **Open at the end of the last film** (nothing here is decided; the user decides):
 - What does Mira answer Hakim? The card asks the viewers. Ask the user what the comments say: a sequel that answers them brings people back.
@@ -186,6 +186,7 @@ Said by them about these films; it is the measure for every new one.
 - **Calm before short.** "No worry kalau video jadi lebih 5 minit sedikit. Video jangan kelam kabut." Do not cut pauses to reach a length: the big moments get a second or more of silence after the last word, what one
   hears comes before what is said about it (three knocks, then "Aku ketuk pintu tu"), things fall and dust settles in their own time, and nobody speaks faster than about 2.8 words a second. In film 4 that made 5:27 out of 4:49.
 - What they put in quotation marks is spoken word for word. The same with a finished script of theirs (film 4): every line and the order stay, what you add are pictures without words.
+- The last episode of a series closes with the plain word "TAMAT", not "TAMAT... atau?": "aku mahu TAMAT tanpa atau lagi" (film 5).
 - Episodes are counted within the series: "ini episod 4 siri Satu Payung, bukan episod 6". Never by the number of films in the archive.
 
 ## 7. Keeping this page true

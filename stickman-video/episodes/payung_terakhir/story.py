@@ -25,7 +25,7 @@ LINES = [  # id, speaker, narrator?, text, delivery
     ("n04", "isteri", 1, "Pagi tu, dua orang isteri Azli masuk balai polis... berpegangan tangan.", "calm, brave, quiet storytelling, slow"),
     ("n05", "isteri", 1, "Laporan dibuat. Tapi Azli... lebih cepat dapat tahu.", "quiet, uneasy storytelling, slow"),
     ("n06", "isteri", 1, "Petang tu hujan lebat. Sebuah kereta berhenti mengejut di depan rumah.", "hushed, tense storytelling, slow"),
-    ("b02", "bos", 0, "Sofea! Mira! Buka pintu ni!", "slow, furious, threatening, loud low voice"),
+    ("b02", "bos", 0, "Sofea! Mira! Buka pintu ni!", "very slow, deep low bass voice, furious, threatening, growling"),
     ("s03", "perempuan", 0, "Bawa budak-budak masuk bilik! Cepat!", "afraid, urgent, hushed"),
     ("n07", "isteri", 1, "Pintu tu terbuka dengan satu hentakan.", "hushed, afraid, tense storytelling, slow"),
     ("b03", "bos", 0, "Berani kau buat laporan polis? Aku bagi kau makan, aku bagi kau rumah!", "very slow, cold, furious, menacing, low voice"),
@@ -43,7 +43,7 @@ LINES = [  # id, speaker, narrator?, text, delivery
     ("r04", "suami", 0, "Dulu abang biarkan Mira kehujanan. Sekurang-kurangnya hari ni... abang sempat jadi payung.", "weak, regretful, tender, quiet, slow"),
     ("n12", "isteri", 1, "Aku buka genggaman aku. Gelang kahwin tu... aku letak di tapak tangan dia.", "trembling, quiet storytelling, slow"),
     ("i03", "isteri", 0, "Simpan untuk Shila, bila dia kahwin nanti.", "tender, sad, soft, slow"),
-    ("r05", "suami", 0, "Jadi Mira... takkan kembali?", "very slow, sad, hopeful, quiet, low voice"),
+    ("r05", "suami", 0, "Jadi Mira... takkan kembali?", "very slow, sad, hopeful, low voice, every word clear"),
     ("i04", "isteri", 0, "Saya maafkan abang. Tapi saya dah belajar berdiri... tanpa tunggu sesiapa payungkan saya.", "gentle, firm, honest, tearful, slow"),
     ("n13", "isteri", 1, "Dia menangis, dan dia angguk. Aku pun menangis. Bukan sebab menyesal... sebab akhirnya, kami berdua lepas.", "tearful, relieved, quiet storytelling, slow"),
     ("n14", "isteri", 1, "Beberapa bulan kemudian, Azli dihadapkan ke mahkamah. Aku dan Sofea buka gerai kuih kecil.", "calm, lighter, warm storytelling, slow"),
@@ -59,17 +59,19 @@ LINES = [  # id, speaker, narrator?, text, delivery
 TAKES = {                                                  # longer texts for short lines, dots where they breathe
     "s01": dict(say="Mira, dengar ni... Ini suara dia."),
     "b01": dict(say="Kalau kau berdua cuba lari... aku cari kau. Anak-anak kau pun... aku tak lepaskan."),
-    "b02": dict(say="Sofea! Mira! Buka pintu ni!... Aku tahu kau ada di dalam."),
+    "b02": dict(say="Sofea!... Mira!... Buka pintu ni!... Aku tahu kau ada di dalam.", sounds={"Sofea": "Sofiya"}, seeds=(10, 60, 110, 160, 210)),
+    "n07": dict(say="Pintu tu terbuka... dengan satu hentakan... Semua orang diam."),
+    "s02": dict(say="Dah lama aku... simpan rakaman ni. Tapi aku tak pernah... berani seorang diri."),
     "s03": dict(say="Bawa budak-budak masuk bilik! Cepat!... Jangan keluar."),
     "b03": dict(say="Berani kau... buat laporan polis? Aku bagi kau makan. Aku bagi kau rumah!"),
     "r01": dict(say="Jangan sentuh anak aku... Lepaskan dia."),
-    "b04": dict(say="Kau?... Buruh jalanan?... Kau ingat kau siapa?"),
+    "b04": dict(say="Kau?... Buruh jalanan?... Seorang buruh, nak lawan aku?", seeds=(16, 66, 116, 166, 216)),
     "r02": dict(say="Aku ayah dia... Itu saja yang aku ada sekarang."),
-    "n08": dict(say="Dia angkat tangan pada Shila. Dan sebelum tangan tu jatuh... Rizal... dari tapak binaan seberang jalan, berdiri di depan anak aku."),
+    "n08": dict(say="Dia angkat tangan pada Shila. Dan sebelum tangan tu jatuh... Rizal... dari tapak binaan seberang jalan, berdiri di depan anak aku... Dia tak takut."),
     "n09": dict(say="Azli pukul dia... Sekali... Dua kali... Rizal tak lari. Dia peluk Shila... dan biarkan dirinya jadi payung."),
     "r03": dict(say="Shila... dia tak apa-apa?... Dia di mana?"),
     "i02": dict(say="Dia selamat... Sebab abang... Rehatlah dulu."),
-    "r05": dict(say="Jadi Mira... takkan kembali?... Betul ke?"),
+    "r05": dict(say="Jadi, Mira... takkan kembali?... Betul ke, Mira?", seeds=(28, 78, 128, 178, 228)),
     "h02": dict(say="Sekarang... hati awak milik siapa?... Saya nak tahu."),
 }
 
@@ -162,7 +164,7 @@ PLACE = {
     "b03": (-.12, "room", .12), "r01": (.06, "open", .06), "b04": (-.12, "open", .07), "r02": (.08, "open", .06), "a01": (.05, "open", .07), "d01": (.10, "hall", .12),
     "r03": (-.10, "room", .10), "i02": (.10, "room", .10), "r04": (-.10, "room", .10), "i03": (.10, "room", .10), "r05": (-.10, "room", .10), "i04": (.10, "room", .10),
     "s04": (.10, "open", .07), "a02": (-.05, "open", .08), "h01": (.12, "open", .07), "h02": (.12, "open", .07)}
-LOOKED_AT = {}
+LOOKED_AT = {"balai": "the first frame only, still invisible in the cross-fade: the boy's hand is there one frame later"}
 ABOUT = dict(
     plot="Sambungan Satu Payung 4, episod terakhir. Sofea memperdengarkan rakaman Azli mengugut mereka, dan buat kali pertama dua isteri Azli pergi ke balai polis bersama-sama. Azli dapat tahu. "
          "Petang itu dalam hujan lebat dia datang mengamuk dan mengangkat tangan pada Shila. Rizal, dari tapak binaan seberang jalan, berdiri di depan anaknya dan menahan pukulan sampai rebah. "
@@ -173,7 +175,7 @@ ABOUT = dict(
            "Hakim (lelaki kaya pertama dari episod 1, kali pertama bernama)",
     thing="Rakaman suara dalam telefon Sofea, gelang kahwin Mira, payung Sofea, kereta hitam dan payung hitam Hakim",
     who=dict(isteri="Mira", anak="Shila", perempuan="Sofea", suami="Rizal", bos="Azli", kaya="Hakim", doktor="Doktor"),
-    end="Dulu dia bayar bil hospital Shila tanpa minta apa-apa. Kali ini, apa yang dia mahu? Kalau anda Mira: buka hati sekali lagi, atau terus berdiri sendiri? TAMAT... atau?",
+    end="Dulu dia bayar bil hospital Shila tanpa minta apa-apa. Kali ini, apa yang dia mahu? Kalau anda Mira: buka hati sekali lagi, atau terus berdiri sendiri? TAMAT.",
     captions=["Lelaki yang dulu biarkan Mira kehujanan, hari ini rebah dalam hujan melindungi anaknya. Mira maafkan dia, tapi tak kembali. Kalau anda Mira, adakah anda buat pilihan yang sama?",
               "Dulu satu payung untuk tiga orang. Sekarang satu payung untuk dua ibu dan dua anak. Siapa yang pernah jadi payung anda, walaupun dia pernah lukakan anda?",
               "\"Sekarang... hati awak milik siapa?\" Lelaki yang pernah Mira tolak datang semula. Patutkah Mira buka hati sekali lagi, atau terus berdiri sendiri?"])

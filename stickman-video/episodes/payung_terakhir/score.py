@@ -115,7 +115,7 @@ def compose(tl):
     hammer_(s, B("gegar"), B("bilik"))
     hammer_(s, B("bilik"), B("hentak") - .1)
     th = tl.s("n07") - .62                                           # the door: everything stops before it, and falls with it
-    s.chord("pf", th, 2.6, "A0 A1 E2", 92)
+    s.chord("pf", th, 2.6, "A0 A1 E2", 72)
     s.chord("tr", th + .6, B("berani") - th - .6, "A2 E3 A3", 46)
     held(s, B("berani"), B("lari"), "A1 E2 A2", 54, 96)
     falling(s, B("berani") + .2, (B("lari") - B("berani")) * .9, 60, ("vc", "hn"), -2)
@@ -156,9 +156,9 @@ def level(tl):
     B, W, th = tl.t, tl.w, tl.s("n07") - .62
     return [(0, 0), (B("title") - .2, 0), (B("title"), -6.5), (B("title") + 1.8, -5.5), (B("jawapan"), 0),
             (B("rakaman") - .2, 0), (B("rakaman") + .3, -3), (B("simpan"), 0),
-            (B("hentak") - .5, 0), (B("hentak") - .05, -16), (th - .05, -16), (th, 2), (th + 1, 0),
+            (B("hentak") - .5, 0), (B("hentak") - .05, -16), (th - .05, -16), (th, -2), (th + 1, 0),
             (tl.s("r01") - .4, 0), (tl.s("r01") - .1, -7), (tl.e("r01") + .3, -7), (B("ayahnya"), 0),
-            (W("n09", "jadi") - .3, 0), (W("n09", "jadi") + .9, 2.5), (B("siren") - .1, 2), (B("siren") + .3, 0),
+            (W("n09", "jadi") - .3, 0), (W("n09", "jadi") + .9, -1.5), (B("siren") - .1, -2), (B("siren") + .3, 0),
             (tl.s("i04") - .3, 0), (tl.s("i04"), -2), (tl.e("i04"), 0), (tl.e("n13"), 0), (tl.e("n13") + .4, 3), (B("mahkamah"), 0),
             (tl.s("h02") - .3, 0), (tl.s("h02"), -5), (tl.e("h02") + .2, -5), (B("terkaku") + .4, 0),
             (B("endcard") + .8, -5), (B("endcard") + 3.5, -5), (tl.total, -4)]

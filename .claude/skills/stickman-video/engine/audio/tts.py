@@ -144,7 +144,9 @@ def last_of(words, text):
         got += len(letters(w[0]))
         if got >= want - 1:
             break
-    return i
+    # names are heard with more or fewer letters ("Sheila", "itu"), so a short last word could be lost: look at the neighbours too
+    near = range(max(0, i - 1), min(len(words), i + 3))
+    return min(near, key=lambda k: (error_rate(text, " ".join(w[0] for w in words[:k + 1])), abs(k - i)))
 
 
 def cut_after(words, text, x, sr):

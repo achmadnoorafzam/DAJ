@@ -14,13 +14,13 @@ tiga = empat.tiga
 knock, slam, creak, handle, breath = tiga.knock, tiga.slam, tiga.creak, tiga.handle, tiga.breath
 
 
-def siren_(d, near0=.15, near1=1.0):
+def siren_(d, near=((0, .2), (1, 1))):
     """A police siren that comes closer: a tone that swings between two heights, soft like through rain."""
     t = np.arange(int(d * fx.SR)) / fx.SR
     f = 760 + 230 * np.sin(2 * np.pi * .55 * t)
     ph = 2 * np.pi * np.cumsum(f) / fx.SR
     x = np.sin(ph) + .28 * np.sin(2 * ph) + .12 * np.sin(3 * ph)
-    return fx.fade(fx.nz(fx.lp(x, 2100) * np.interp(t, [0, d * .7, d], [near0, near1, near1 * .9])), .35, .5)
+    return fx.fade(fx.nz(fx.lp(x, 2100) * np.interp(t / d, *zip(*near))), .35, .5)
 
 
 def beep(seed=0):
@@ -120,7 +120,7 @@ def effects(F):
     rain(b["gegar"], b["bilik"], -22, 34)
     hits = [.25, .55, .85] + [V["gegar"].w("b02", "Buka") + .05, V["gegar"].w("b02", "Buka") + .40]
     for i, h in enumerate(hits):
-        hit(knock(i), b["gegar"] + h, -9 if i < 3 else -18, -.1, "hall", .35)
+        hit(knock(i), b["gegar"] + h, -12 if i < 3 else -19, -.1, "hall", .35)
         hit(slam(i + 2), b["gegar"] + h, -17 if i < 3 else -25, -.1, "hall", .3)
     bed("roof", b["bilik"], b["hentak"], -27, .1, .2, seed=36)
     for i, h in enumerate((.1, .38, d["bilik"] - .75, d["bilik"] - .45)):
@@ -130,8 +130,8 @@ def effects(F):
     bed("roof", b["hentak"], hb, -31, .05, .02, seed=38)
     hit(fx.heartbeat(3), b["hentak"] + .12, -16)
     hit(slam(3), hb - .78, -17, 0, "hall", .4)
-    hit(slam(8), hb, -6, 0, "hall", .45)
-    hit(fx.boom(2.4, 50, 5), hb, -9)
+    hit(slam(8), hb, -9, 0, "hall", .45)
+    hit(fx.boom(2.4, 50, 5), hb, -12)
     hit(fx.thunder(4.2, 7, .9), hb + .03, -11)
     hit(tiga.rattle(3, 3), hb + .12, -18)
     rain(hb, b["berani"], -19, 40, fin=.02)
@@ -171,8 +171,9 @@ def effects(F):
     # 6 the siren --------------------------------------------------------------------------------------------------------------------
     sn = W("siren", "n10", "Tapi") - .2
     rain(b["siren"], b["bangun"], -21, 60)
-    hit(siren_(sn - b["siren"] + .3), b["siren"] + .02, -22, -.4, "open", .4)
-    hit(siren_(2.6, .8, .25), sn + .1, -28, -.5, "open", .5)
+    q = max(.25, min(.8, (S_("siren", "n10") - .25 - b["siren"]) / (sn - b["siren"] + .3)))        # loud before the sentence, far under it
+    hit(siren_(sn - b["siren"] + .3, ((0, .2), (q * .75, 1), (q, .22), (1, .25))), b["siren"] + .02, -23, -.4, "open", .4)
+    hit(siren_(2.6, ((0, .8), (1, .2))), sn + .1, -37, -.5, "open", .5)
     hit(fx.steps(1.4, 3.2, 23, .9, .8), b["siren"] + 1.1, -22, -.5, "open", .2)
     hit(fx.splash(1.0, 15), sn - .02, -12)
     hit(fx.door(5), sn + .35, -24, -.5, "open", .3)

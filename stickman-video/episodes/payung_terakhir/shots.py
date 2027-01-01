@@ -870,7 +870,7 @@ def bilik(c, t, d, A):
     ruang(c, cx, cy, z, t, 1.0)
     with cam(c, cx, cy, z):
         s = Actor(F_, 400, f=1, e=FEAR).hands(-2, -1, F=(40, 30), B=(30, 40)).hands(.15, .55, F=(112, 10)).body(.1, .5, lean=7)
-        s.turn(tc + .75, -1).hands(tc + .9, tc + 1.3, F=(50, 40), B=(44, 52)).feel(tc + .8, TEGUH)
+        s.hands(tc + .25, tc + .70, F=(10, 104), B=(4, 106)).turn(tc + .75, -1).hands(tc + 1.1, tc + 1.55, F=(50, 40), B=(44, 52)).feel(tc + .8, TEGUH)
         m = Actor(M, 648, f=-1, e=FEAR).hands(-2, -1, F=(30, 60), B=(-44, 92))
         t0 = A.s(a) + .55
         g = Actor(S, 740, f=-1, y=GY + 14, e=FEAR).hands(-2, -1, F=lambda q: Wd(*m.j.hB) if q < t0 - .05 else (40, 70), B=(24, 50))
@@ -1064,7 +1064,7 @@ def angkat(c, t, d, A):
                 r.draw(c, u, mid=(lambda q, j: sack(q, j.head[0] + 66 * SH, j.head[1] + 4, 1.06, 14)) if f <= 0 else None)
                 if f > 0:
                     sack(c, x0 + 78 + 46 * f, lerp(868, GY - 30, f * f), 1.06, 14 - 40 * f)
-            puff(c, x0 + 124, GY + 4, prog(u, tl * .3 + .32, tl * .3 + .95), 1.1, "#c9ced3")
+            empat_.debu(c, x0 + 124, GY + 6, 2.2 * (u - tl * .3 - .30), .34, "#a9aeb6")
             head_wet(c, r.j, u, 3)
             splashes(c, t, 1262, 1440, 30, .55, 7, cx - 420, cx + 420)
         rain(c, t, 1.4, .85, .12, 9)
@@ -1173,7 +1173,7 @@ def payung(c, t, d, A):
     u, D = t - t2, d - t2
     k = smooth(u / D)
     tj = t3 - t2
-    r = Actor(R_, RX_, f=-1, e=TEGUH, wet=1).hands(-7, -6, F=(30, 86), B=(-62, 62)).turn(0, 1).feel(.1, LEMBUT).feel(.9, SAKIT).body(.2, .75, hip=.62, lean=13, nod=.45)
+    r = Actor(R_, RX_, f=-1, e=TEGUH, wet=1).hands(-7, -6, F=(12, 108), B=(-8, 110)).turn(0, 1).feel(.1, LEMBUT).feel(.9, SAKIT).body(.2, .75, hip=.62, lean=13, nod=.45)
     g = Actor(S, SX_ - 24, f=-1, y=GY + 14, e=CRY, wet=1).hands(-7, -6, F=(52, 4), B=(46, 20)).feel(1.2, ex(happy=-1, ba=.9, mc=-.3, mw=.2, tear=.8, blush=.6))
     z = lerp(1.75, 1.60, ss(u, .2, D))
     cx, cy = lerp(620, 622, k), lerp(1030, 960, k)
@@ -1446,7 +1446,7 @@ def kahwin(c, t, d, A):
     a = "i03"
     tb = A.w(a, "bila") - .2
     cx, cy, z = push(t, d, (500, 525), (1.66, 1.80), feet=1340, seed=76)
-    m = di_sisi(LEMBUT).body(tb - .5, tb, nod=.2)
+    m = di_sisi(LEMBUT).body(-7, -6, lean=0, nod=.2)               # upright: the head must not swing round with the turn
     look = ss(t, .1, .55) * (1 - ss(t, tb + .2, tb + .7))
     m.feel(tb, ex(eye=.95, by=.1, ba=.8, mc=.35, mw=.28, well=1, tear=.5, blush=.5))
     m.turn(.05, 1).turn(tb + .2, -1)
@@ -1698,7 +1698,7 @@ def hakim(c, t, d, A):
             umbrella_splash(c, *hold["p"], t)
             splashes(c, t, 1262, 1420, 26, .5)
             rain(c, t, 1.0, .7, .12, 9, clip=[umbrella_mask(*hold["p"])])
-            nama(c, "HAKIM", 800, 760, prog(t, A.w(a, "Hakim") - .1, A.w(a, "Hakim") + .26))
+            nama(c, "HAKIM", 736, 735, prog(t, A.w(a, "Hakim") - .1, A.w(a, "Hakim") + .26))
         vignette(c, .50)
         return
     u = t - t3                                                       # the night he paid
@@ -1836,7 +1836,7 @@ def endcard(c, t, d, A):
         c.drawRoundRect(skia.Rect.MakeXYWH(540 - w / 2, y, w, 138), 50, 50, P("#ffffff", .94 * a))
         for i, s in enumerate(rows):
             text(c, s, 540, y + 56 + i * 52, f, "#8c2430", a)
-    label(c, "TAMAT... atau?", t, 3.4, d - .75, 556)
+    label(c, "TAMAT", t, 3.4, d - .75, 556)
     q = ss(t, 3.2, 3.7) * (0 if AD else 1)
     c.drawRoundRect(skia.Rect.MakeXYWH(100, 1564, 880, 68), 34, 34, P("#0a1024", .62 * q))
     text(c, "Perlu bantuan? Talian Kasih 15999 (24 jam)", 540, 1611, font("Poppins-SemiBold", 37), "#ffffff", .96 * q)

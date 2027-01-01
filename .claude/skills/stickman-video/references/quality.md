@@ -115,3 +115,5 @@ in one go: spelling, no Indonesian words, every line there. Then hand it over.
 - A dark crescent at the edge of the picture for one second: the hair of somebody who stood just outside a close shot. In a shot of one person of two, look at both edges of its first and last frame.
 - "Gelang ni", the words the whole film is about, was heard as "kelam ni" in the finished film, although the recording was clear and lay 10 dB above everything: a small bell half a second before
   it was still ringing over its first letter. Put such a sound after the word, on the glint, not in the breath before it. `studio sound` changes that without drawing the film again.
+- "...di depan anak aku" ended with "anak": the recogniser writes "Sheila" for "Shila" and "itu" for "tu", and the two extra letters made the cut after `say=` come one short word too early. The engine now compares
+  the neighbours as well. A last word that the log marks as missing (`aku/-`) is really missing.
