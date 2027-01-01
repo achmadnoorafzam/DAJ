@@ -131,7 +131,12 @@ def _voices(tl):
             continue
         assert L.sr == SR
         p, r, wet = getattr(story, "PLACE", {}).get(lid, (0.0, "room", .07))
-        put(voice, verb(pan(fx.fade(treat(L.wav), .004, .02), p), IR[r], wet), tl.at[lid])
+        x = treat(L.wav)
+        if lid in getattr(story, "PHONE", ()):                # a voice from a small loudspeaker: PHONE = ("b01",) in story.py
+            x = fx.bp(x, 380, 3300, 2)
+            x = np.tanh(x * 5) / 5
+            x *= db(-20 - lufs(x))
+        put(voice, verb(pan(fx.fade(x, .004, .02), p), IR[r], wet), tl.at[lid])
     return voice
 
 

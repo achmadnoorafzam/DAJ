@@ -293,10 +293,10 @@ def kneel(cc, t, x=430, look=0.0, e=CRY, hands=1.0, cover=0.0):
 
 # ---------------------------------------------------------------- Actor
 # ---------------------------------------------------------------- lying in bed, riding a motorbike
-def bed(c, t, look, x=470, y=GY + 24, e=SLEEP, talk=0.0, hospital=True, cover=.62, hand=True, sheet="#ffffff", rug="#8fc3dc"):
+def bed(c, t, look, x=470, y=GY + 24, e=SLEEP, talk=0.0, hospital=True, cover=.62, hand=True, sheet="#ffffff", rug="#8fc3dc", **k):
     """Somebody in bed, head to the left, under a blanket. (x, y) = middle of the bed and the floor under it; the mattress is 116 px
     high for a hospital bed and 46 px for a mattress on the floor. The near hand lies on the blanket and its place is returned:
-    a visitor holds it with hands(..., F=Wd(*place))."""
+    a visitor holds it with hands(..., F=Wd(*place)). k: hooks of rig.person (over= for a bandage)."""
     s = LOOKS[look]["size"]
     top = y - (116 if hospital else 46)
     w = 640
@@ -323,7 +323,7 @@ def bed(c, t, look, x=470, y=GY + 24, e=SLEEP, talk=0.0, hospital=True, cover=.6
     c.save()
     c.translate(feet, back)
     c.rotate(-90)
-    j = person(c, look, p, e, t, LOOKS[look]["seed"], talk)
+    j = person(c, look, p, e, t, LOOKS[look]["seed"], talk, **k)
     c.restore()
     a, b = feet - s * (LEG + TORSO * cover), feet + 6                        # blanket from the chest to the toes
     q, rise = skia.Path(), 3 * math.sin(t * 1.7)
