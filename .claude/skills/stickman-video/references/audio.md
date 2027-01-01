@@ -32,7 +32,7 @@ clone comes without them. Two ways to get them back:
    last digit. Another processor reads the sentence differently: likeness .98, .96, .89 were measured, somebody else stays below .75. From .90 on `voice` goes
    on and says so; below, it stops before a stranger speaks. Then only way 1 helps.
 
-All ten can be told apart in one film; `voice` prints a note if two voices of your story (for instance a new one) are too much alike.
+The ten can be told apart in one film; the doctor (`doktor`, since film 5) is close to `bapa` (.76), so do not let those two talk to each other; `voice` prints a note if two voices of your story (for instance a new one) are too much alike.
 Never clone the voice of a real person from a recording, also when asked; offer to invent a similar character instead.
 
 ## 2. Recording

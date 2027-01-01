@@ -8,10 +8,7 @@ from voices import BANK
 TITLE = "Satu Payung 5: Payung terakhir"
 LONGEST = 345                                              # the script says about 4:30; the owner about film 4: "no worry kalau video jadi lebih 5 minit sedikit, video jangan kelam kabut"
 PAUSE = 19
-VOICES = {**{k: BANK[k] for k in ("isteri", "anak", "perempuan", "suami", "bos", "kaya")},
-          "doktor": dict(seed=2, tint="#e2f5ff", hot="#8fd8e8", over=12.5,
-                         design="A calm Malay doctor in his forties, clear warm medium voice, professional, gentle, slow",
-                         text="Keadaan dia stabil sekarang. Kami akan pantau malam ni. Puan jangan risau, rehatlah dulu.")}
+VOICES = {k: BANK[k] for k in ("isteri", "anak", "perempuan", "suami", "bos", "kaya", "doktor")}
 PHONE = ("b01",)                                           # this voice comes out of a telephone
 
 LINES = [  # id, speaker, narrator?, text, delivery
