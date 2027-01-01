@@ -74,15 +74,12 @@ def effects(F):
     # 1 the hook ------------------------------------------------------------------------------------------------
     t1, t2 = W("rebah", "n01", "akhirnya") - .22, W("rebah", "n01", "melindungi") - .22
     rain(0, t1, -20, 1)
-    rain(t1, b["menunggu"], -17, 3)
+    rain(t1, b["title"], -17, 3)
     hit(fx.thunder(4.0, 3, .4), .05, -18)
     hit(fx.splash(.7, 5), t1 + .02, -15)
     hit(fx.thunder(3.6, 9, .7), t2 - .02, -14)
-    ts = W("menunggu", "n02", "seorang") - .15                       # she has seen somebody: only her face and her heart tell it
-    rain(b["menunggu"], b["title"], -25, 6, True)
     rain(b["title"], b["jawapan"], -20, 8, True)
-    hit(fx.boom(2.6, 46, 4), ts, -17)
-    hit(fx.heartbeat(45), E("menunggu", "n02") + .12, -17)
+    hit(fx.heartbeat(45), E("rebah", "n01") + .10, -17)
     hit(fx.fwap(3, 1.0), b["title"] + .1, -16, 0, "open", .2)
     # 2 the night before, the recording ----------------------------------------------------------------------------
     ta, tp = W("jawapan", "n03", "Semalam") - .2, W("jawapan", "n03", "tapi") - .2
@@ -90,13 +87,15 @@ def effects(F):
     rain(ta, tp, -24, 12)
     ting(W("jawapan", "n03", "Aku", 3) - .26 + .75, -21)
     rumah(tp, b["rakaman"], 14)
-    hit(fx.cloth(4), b["dengar"] + .3, -25, .2)
+    hit(fx.cloth(4), b["dengar"] + .22, -25, -.2)                      # the bangle into her pocket, the telephone out of Sofea's
+    hit(fx.cloth(44), b["dengar"] + .5, -25, .2)
     hit(fx.click(2), b["rakaman"] + .18, -14)
     hit(fx.click(3), E("rakaman", "b01") + .35, -18)
     bed("wind", b["rakaman"], b["simpan"], -36, .1, .2, seed=17, lo=110, hi=330)
     hit(breath(.5, True, 9), W("simpan", "s02", "Tapi") - .5, -25, .2)
     rumah(b["simpan"], b["balai"], 18)
-    hit(fx.cloth(14), b["seorang"] + .35, -23)
+    hit(fx.cloth(45), E("simpan", "s02") + .26, -24)                   # the telephone on the bed
+    hit(fx.cloth(14), b["seorang"] + .45, -23)
     # 3 the police station, the man in the dark ----------------------------------------------------------------------
     bed("birds", b["balai"], end("balai"), -31, .4, .3, seed=21, n=5)
     bed("city", b["balai"], end("balai"), -34, .4, .3, seed=22)
@@ -115,14 +114,15 @@ def effects(F):
     hit(fx.thunder(4.4, 11, .4), b["kereta"] + .15, -17)
     t0 = W("kereta", "n06", "Sebuah") - .2
     hit(fx.engine(max(1.4, ts - t0 + .3), max(.9, ts - t0), 3), t0, -21, .3)
-    hit(brake(.8), ts - .72, -19, .1, "open", .25)                     # before the word, so that it stays clear
+    hit(brake(.8), ts - .72, -19, -.15, "open", .25)                     # before the word, so that it stays clear
     hit(fx.splash(.8, 9), ts - .1, -19)
-    hit(fx.door(4), ts + .95, -16, -.1, "open", .2)
+    hit(fx.door(4), ts + .95, -16, -.3, "open", .2)
     rain(b["gegar"], b["bilik"], -22, 34)
     hits = [.25, .55, .85] + [V["gegar"].w("b02", "Buka") + .05, V["gegar"].w("b02", "Buka") + .40]
     for i, h in enumerate(hits):
         hit(knock(i), b["gegar"] + h, -12 if i < 3 else -19, -.1, "hall", .35)
         hit(slam(i + 2), b["gegar"] + h, -17 if i < 3 else -25, -.1, "hall", .3)
+    F.footsteps("gegar", -25, hard=.5, rev="hall", only=("wife_rumah", "sofea"))
     bed("roof", b["bilik"], b["hentak"], -27, .1, .2, seed=36)
     for i, h in enumerate((.1, .38, d["bilik"] - .75, d["bilik"] - .45)):
         hit(knock(i + 7), b["bilik"] + h, -20, -.5, "hall", .6)
@@ -136,13 +136,21 @@ def effects(F):
     hit(fx.thunder(4.2, 7, .9), hb + .03, -11)
     hit(tiga.rattle(3, 3), hb + .12, -18)
     rain(hb, b["berani"], -19, 40, fin=.02)
-    rain(b["berani"], b["lari"], -27, 42)
+    rain(b["berani"], b["rempuh"], -27, 42)
     F.footsteps("berani", -19, hard=.9, wet=.3, rev="hall", only=("bos_rumah",))
     # 5 in the rain ---------------------------------------------------------------------------------------------------------------
+    rain(b["rempuh"], b["lari"], -23, 43)                            # the door is open
+    F.footsteps("rempuh", -16, hard=.8, wet=.2, rev="hall")
+    hit(breath(.45, True, 9), b["rempuh"] + .22, -19, .2)
+    for k, q in enumerate((.18, .42, 1.62, 1.95, 2.60, 3.05)):        # she holds on, he pulls
+        hit(fx.cloth(40 + k), b["rempuh"] + q, -19, .1)
+    hit(fx.boom(1.6, 50, 9), b["rempuh"] + .05, -17, 0, "hall", .4)
     rain(b["lari"], W("angkat", "n08", "Rizal") - .25, -19, 44)
     F.footsteps("lari", -15, hard=.4, wet=.9)
-    hit(fx.splash(.9, 11), end("lari") - .62, -12, .2)
-    hit(breath(.5, True, 5), end("lari") - .35, -21, .2)
+    hit(fx.splash(.9, 11), b["lari"] + 2.50, -12, .3)                 # she falls
+    hit(breath(.5, True, 5), b["lari"] + 2.72, -21, .3)
+    hit(fx.thunder(3.8, 21, .9), b["lari"] + 3.03, -12)               # and there he stands
+    hit(fx.boom(2.2, 44, 12), b["lari"] + 3.05, -15)
     tu = W("angkat", "n08", "angkat") - .1
     hit(fx.whoosh(.5, 220, 1500, 4), tu + .1, -24)
     t2, t3 = W("angkat", "n08", "Rizal") - .25, W("angkat", "n08", "berdiri") - .25
@@ -206,12 +214,19 @@ def effects(F):
         hit(fx.drip(620 + 60 * k, k, False), tb + .4 + .8 * k, -28, (-.4, .5, -.2, .3)[k], "open", .3)
     F.footsteps("lepas", -24, hard=.4, wet=.3)
     # 8 months later --------------------------------------------------------------------------------------------------------------------
-    tg = W("mahkamah", "n14", "Aku") - .2
-    bed("wind", b["mahkamah"], tg, -34, .2, .2, seed=78, lo=90, hi=260)
+    tg, tk = b["gerai_buka"], max(W("fasakh", "n14a", "fasakh") + .70, W("fasakh", "n14a", "kami") - .05)
+    bed("wind", b["mahkamah"], tk, -34, .2, .2, seed=78, lo=90, hi=260)
+    hit(tiga.scrape(.34, 71, 2000, 6200), b["fasakh"] + .06, -27, .1, "room", .2)
+    hit(slam(6), W("fasakh", "n14a", "luluskan") + .10, -17, -.1, "room", .25)          # two orders, two stamps
+    hit(slam(7), W("fasakh", "n14a", "fasakh") + .06, -17, .15, "room", .25)
+    F.footsteps("fasakh", -24, hard=.5)
+    hit(breath(.9, False, 12), tk + 1.15, -27, 0)
+    bed("birds", tk, tg + .2, -28, .3, .4, seed=79, n=9)
     hit(fx.door(9), b["mahkamah"] + .25, -20, 0, "hall", .8)
     bed("birds", tg, b["hujan"] + .8, -29, .4, .6, seed=80, n=12)
     hit(fx.clink(4, 1900), tg + .9, -25, -.1)
     hit(fx.clink(5, 1700), tg + 1.3, -26, .2)
+    F.footsteps("kongsi", -26, hard=.2)
     hit(fx.fwap(4, 1.0), W("kongsi", "s04", "Hari") - .12, -16, 0, "open", .2)
     rain(b["hujan"] + .2, b["empat"], -27, 82, True, fin=.9)
     hit(fx.thunder(4.2, 19, .2), b["hujan"] + .05, -23)
@@ -228,6 +243,7 @@ def effects(F):
     hit(fx.boom(2.4, 50, 9), W("hakim", "n16", "aku", 1) - .35, -20)
     bed("wind", t3, end("hakim"), -35, .1, .2, seed=94, lo=110, hi=300)
     rain(b["budi"], W("budi", "h01", "budi") - .2, -25, 96, True)
+    F.footsteps("budi", -24, hard=.3, wet=.6)
     rain(W("budi", "h01", "budi") - .2, W("budi", "h01", "tapi") - .25, -23, 97)
     rain(W("budi", "h01", "tapi") - .25, b["milik"], -25, 98, True)
     rain(b["milik"], b["terkaku"], -27, 99, True)

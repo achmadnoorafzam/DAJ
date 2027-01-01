@@ -393,7 +393,7 @@ table(["Siri", "Tajuk", "Cerita", "Barang", "Panjang", "Saiz"],
        ["2", "Satu Payung 2: Bawah bumbung dia", "Selepas diceraikan, dia kahwin lagi supaya anaknya ada tempat berteduh. Bumbung besar itu berkunci dari luar.", "Payung merah lama", "4:11", "36.4 MB"],
        ["3", "Satu Payung 3: Selangkah lagi", "Azli membakar lukisan “KITA” dan payung lama. Mira lari, berhenti di pagar, dan berpatah balik... sampai dia terjumpa abunya.", "Payung yang hangus", "4:42", "37 MB"],
        ["4", "Satu Payung 4: Gelang yang ditebus", "Yang membuka pintu untuk Mira ialah perempuan yang merampas suaminya dulu. Di seberang jalan, bekas suaminya menghulur gelang kahwin yang sudah ditebus.", "Gelang kahwin", "5:27", "52 MB"],
-       ["5", "Satu Payung 5: Payung terakhir", "Dua isteri Azli pergi ke balai polis bersama-sama. Azli mengamuk dalam hujan, dan Rizal melindungi Shila sampai dia rebah. Mira memaafkannya tanpa kembali kepadanya.", "Payung hitam bertampal kuning", "4:50", "47 MB"]],
+       ["5", "Satu Payung 5: Payung terakhir", "Dua isteri Azli pergi ke balai polis bersama-sama. Azli mengamuk dalam hujan, dan Rizal melindungi Shila sampai dia rebah. Mira memaafkannya tanpa kembali kepadanya, dan Mahkamah Syariah meluluskan fasakh Mira dan Sofea.", "Payung hitam bertampal kuning", "5:01", "49 MB"]],
       [1.5, 3.4, 6.4, 2.0, 1.8, 1.9])
 p("Claude boleh memuat naik fail sehingga kira-kira 7 MB sahaja ke Drive. Bagi video yang lebih besar, yang disimpan ialah salinan kecil. "
   "Seret video penuh ke folder episod itu kalau mahu arkib yang lengkap.")

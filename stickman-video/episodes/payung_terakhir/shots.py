@@ -312,38 +312,6 @@ def peluk(c, t, r, g, t0, talk=0.0):
     return hug(c, t, t0, r, g, talk_b=talk)
 
 
-def menunggu(c, t, d, A):
-    """Four people under one umbrella. Then only Mira's face: she has seen somebody, and we do not learn who (the owner: "aku tidak mahu reveal dulu watak lelaki kaya itu").
-    No man, no second umbrella, no car: the film shows them for the first time in the shot hakim."""
-    a = "n02"
-    t1 = A.w(a, "rupanya") - .2
-    if t < t1:
-        k = smooth(t / t1)
-        gerai_tempat(c, t, (lerp(560, 540, k), camy(1.28, 1300), lerp(1.28, 1.40, k)), hujan=.8, orang=lambda q: berempat(q, t, 560))
-        vignette(c, .40)
-        return
-    u, D = t - t1, d - t1
-    ts = A.w(a, "seorang") - .15                                     # what she sees reaches her face
-    tm = A.w(a, "menunggu") - .1
-    hold = {}
-
-    def um(q, x, y):
-        hold["p"] = (x, y, 1.36, lerp(-3, 6, ss(t, ts + .1, tm + .7)))
-        payung_kita(q, *hold["p"])
-    m = (Actor("wife_masak", MRX, f=1, e=SENYUM, seed=176).hands(-9, -8, F=(68, -2), B=(8, 114)).hold("F", um)          # this seed blinks just before her eyes widen
-         .feel(ts, ex(eye=1.30, by=.65, ba=.5, lx=.7, mc=-.12, mw=.15, mo=.28, well=.5, blush=.7), .45)
-         .hands(ts + .1, tm + .7, F=(64, 24)).body(ts, ts + .5, lean=-3))
-    cx, cy, z = face_push(u, D, MRX + 40, 1.10, (2.70, 3.90), 830, seed=77)
-    kampung(c, "rain", cx, cy, z, t, house=False)
-    with cam(c, cx, cy, z):
-        rain(c, t, 1.0, .45, .12, 5, near=False)
-        gerai_kita(c, -40, GY - 26, t)
-        m.draw(c, t)
-        umbrella_splash(c, *hold["p"], t)
-        rain(c, t, 1.0, .7, .12, 9, clip=[umbrella_mask(*hold["p"])])
-    vignette(c, .56)
-
-
 # ================================================================= the stall, months later
 GX = 560                                                             # the middle of the stall
 
@@ -502,13 +470,25 @@ def berdua(em=SAD, es=SAD):
 
 
 TEL = lambda k, x, y: phone(k, x - 6, y - 26, 1.05, 8, 1)
+TELX, TELY = 592, 1094                                               # where it lies on the bed, between the two
 
 
-def di_bilik(c, t, cam_, m, s, tm=0.0, ts=0.0, mk=None, sk=None, over=None, v=.52):
+def telefon_letak(q):
+    """Her telephone, laid down flat: dark, seen from the side."""
+    q.save()
+    q.translate(TELX, TELY)
+    q.scale(1, .55)
+    phone(q, 0, 0, 1.05, 82, .0)
+    q.restore()
+
+
+def di_bilik(c, t, cam_, m, s, tm=0.0, ts=0.0, mk=None, sk=None, over=None, v=.52, bawah=None):
     cx, cy, z = cam_
     bilik_sofea(c, cx, cy, z, t)
     with cam(c, cx, cy, z):
         with layer(c, cf=tint(.95, .93, .98)):
+            if bawah:
+                bawah(c)
             m.draw(c, t, tm, **mira(**(mk or {})))
             s.draw(c, t, ts, **sof(.42, 1.0, **(sk or {})))
             if over:
@@ -552,8 +532,19 @@ def dengar(c, t, d, A):
     a = "s01"
     cx, cy, z = push(t, d, (606, 616), (1.62, 1.76), feet=1330, seed=61)
     m, s = berdua(SAD, CEMAS)
-    m.body(-7, -6, nod=.4).body(.5, .9, nod=0).feel(.6, TERGAMAM)
-    s.hands(-7, -6, F=(34, 76)).hands(.15, .75, F=(78, 32)).hold("F", TEL).body(.2, .7, lean=8)
+    m.body(-7, -6, nod=.4).body(.6, 1.0, nod=0).feel(.7, TERGAMAM)
+    m.hands(-7, -6, F=(54, 46), B=(50, 60)).hands(.08, .50, F=(20, 100)).hands(.78, 1.25, F=(50, 80))         # the bangle goes into her pocket
+
+    def saku(q, x, y):
+        k = ss(t, .46, .66)
+        gelang(q, x + 4 * (1 - k), y - 14 + 22 * k, 1.3 - .95 * k, -6, 0)
+    m.hold("F", saku, -99, .66)
+    s.hands(-7, -6, F=(50, 80)).hands(.05, .40, F=(14, 104)).hands(.46, .98, F=(78, 32)).body(.4, .9, lean=8)              # and Sofea's telephone out of hers
+
+    def keluar(q, x, y):
+        k = ss(t, .40, .56)
+        phone(q, x - 6 * k, y - 26 * k + 8 * (1 - k), .35 + .70 * k, 8, k)
+    s.hold("F", keluar, .40)
     di_bilik(c, t, (cx, cy, z), m, s, ts=A.talk(a, t))
 
 
@@ -607,8 +598,10 @@ def simpan(c, t, d, A):
     tp = A.w(a, "Tapi") - .2
     cx, cy, z = push(t, d, (704, 712), (2.25, 2.55), feet=(1400, 1420), seed=62)
     m, s = berdua(SAD, MALU)
-    s.hands(-7, -6, F=(78, 32)).hold("F", TEL).body(-7, -6, lean=6, nod=.4).hands(tp - .4, tp + .1, F=(46, 62)).feel(tp, SEBAK).body(tp, tp + .5, nod=.1)
-    di_bilik(c, t, (cx, cy, z), m, s, ts=A.talk(a, t), v=.56)
+    tl = A.e(a) - .15                                                # she lays it down
+    s.hands(-7, -6, F=(78, 32)).hold("F", TEL, -99, tl + .42).body(-7, -6, lean=6, nod=.4).hands(tp - .4, tp + .1, F=(46, 62)).feel(tp, SEBAK).body(tp, tp + .5, nod=.1)
+    s.hands(tl, tl + .40, F=Wd(TELX + 16, TELY - 4)).hands(tl + .46, tl + .9, F=(92, 60))
+    di_bilik(c, t, (cx, cy, z), m, s, ts=A.talk(a, t), v=.56, bawah=telefon_letak if t >= tl + .42 else None)
 
 
 def seorang(c, t, d, A):
@@ -616,13 +609,15 @@ def seorang(c, t, d, A):
     tk = A.w(a, "Kita") - .2
     cx, cy, z = push(t, d, (604, 600), (1.70, 1.90), feet=1345, seed=63)
     m, s = berdua(LEMBUT, SEBAK)
-    s.hands(-7, -6, F=(70, 58)).hold("F", TEL, -99, .05).body(-7, -6, nod=.35)
-    m.hands(-7, -6, F=(40, 70)).hands(.15, .7, F=lambda q: Wd(s.j.hF[0] + 2, s.j.hF[1] - 6) if s.j else (88, 58)).body(.1, .6, lean=10).feel(tk, TEGUH)
+    s.hands(-7, -6, F=(92, 60)).body(-7, -6, nod=.35)
     s.body(tk - .2, tk + .3, nod=-.05).feel(tk + .4, ex(eye=1.0, by=.1, ba=.6, mc=.2, mw=.25, well=1, tear=.4, blush=.5))
+
+    sh = solve(s.pose_at(t)).hF                                      # she is drawn after Mira: her hand has to be known before
+    m.hands(-7, -6, F=(50, 80)).hands(.15, .75, F=Wd(sh[0] - 6, sh[1] - 7)).body(.1, .7, lean=13).feel(tk, TEGUH)
 
     def over(q):
         arm(q, m.j.sF, m.j.eF, m.j.hF, m.s, LOOKS[M], True)
-    di_bilik(c, t, (cx, cy, z), m, s, tm=A.talk(a, t), over=over)
+    di_bilik(c, t, (cx, cy, z), m, s, tm=A.talk(a, t), over=over, bawah=telefon_letak)
 
 
 # ================================================================= the police station, and the man who hears of it
@@ -796,34 +791,29 @@ def kereta(c, t, d, A):
     a = "n06"
     t1 = A.w(a, "Sebuah") - .2
     ts = A.w(a, "mengejut")                                          # it stands still at this moment
-    if t < t1:
-        k = smooth(t / t1)
-        cx, cy, z = lerp(300, 260, k), lerp(900, 930, k), lerp(1.02, 1.12, k)
-        di_luar(c, t, (cx, cy, z), lambda q: None, buka=0, kuat=1.5, v=.56)
-        return
-    u, D = t - t1, d - t1
     q_ = 1 - clamp((t - t1) / (ts - t1))
-    x = 250 + 1900 * q_ ** 2.2                                       # comes from the right and brakes hard
+    x = -400 + 2460 * q_ ** 2.2                                      # comes from the right, past the door, and brakes hard; there no later picture looks for it
     jolt = 11 * bump(t, ts - .25, ts - .02, ts + .03, ts + .28)
-    cx, cy, z = lerp(360, 280, smooth(u / D)), camy(1.18, 1320), 1.18
+    k, kk = smooth(t / t1), ss(t, t1 + .25, ts + .45)                # one picture without a cut: first the house, then along with the car
+    cx, cy, z = lerp(lerp(300, 260, k), -235, kk), lerp(lerp(900, 930, k), camy(1.0, 1320), kk), lerp(lerp(1.02, 1.07, k), 1.0, kk)
     hadapan(c, cx + jolt, cy, z, t, 0)
     with cam(c, cx + jolt, cy, z):
         rain(c, t, 1.5, .45, .12, 5, near=False)
         with layer(c, cf=BASAH):
             c.save()
             c.rotate(-1.5 * jolt / 11, x - 200, 1330)
-            car(c, x, 1352, 1.16, -1, -x / 52, .95, "#3a2b33")
+            car(c, x, 1352, 1.02, -1, -x / 46, .95, "#3a2b33")
             c.restore()
             wave = bump(t, ts - .55, ts - .1, ts + .05, ts + .5)     # water from the tyres
             for i in range(16):
                 r = random.Random(i + 3)
                 an = math.radians(r.uniform(100, 172))
                 L = r.uniform(60, 210) * wave
-                for wx in (x - 232, x + 230):
+                for wx in (x - 204, x + 202):
                     c.drawCircle(wx - 30 + math.cos(an) * L, 1340 - math.sin(an) * L * .8, r.uniform(4, 11), P("#dcecfb", .8 * wave))
         splashes(c, t, 1262, 1480, 40, .6, 7, cx - 480, cx + 480)
         rain(c, t, 1.5, .8, .12, 9)
-    vignette(c, .60)
+    vignette(c, .56)
 
 
 def gegar(c, t, d, A):
@@ -846,6 +836,9 @@ def gegar(c, t, d, A):
                 Actor(S, 950, f=-1, y=GY + 16, e=FEAR).hands(-2, -1, F=(40, 30), B=(30, 40)).walk(.6, 1.2, 968, turn=False)]
         kx[0].draw(c, t, **sof(.42, 1.0))
         kx[1].draw(c, t, **mira())
+        te = A.e(a) - .10                                            # and back, away from the door; the next picture goes on with this step
+        for q, x1, w in ((kx[0], 806, 0), (kx[1], 980, 0), (kids[0], 900, 30), (kids[1], 1072, 30)):
+            q.walk(te, d + .5, x1, swing=w, turn=False)
         for q in kids:
             q.draw(c, t)
         c.save()
@@ -871,12 +864,12 @@ def bilik(c, t, d, A):
     cx, cy, z = push(t, d, (560, 590), (1.36, 1.46), feet=1310, seed=65)
     ruang(c, cx, cy, z, t, 1.0)
     with cam(c, cx, cy, z):
-        s = Actor(F_, 400, f=1, e=FEAR).hands(-2, -1, F=(40, 30), B=(30, 40)).hands(.15, .55, F=(112, 10)).body(.1, .5, lean=7)
+        s = Actor(F_, 306, f=1, e=FEAR).hands(-2, -1, F=(40, 30), B=(30, 40)).walk(-.55, .50, 400, swing=0).hands(.20, .60, F=(112, 10)).body(.2, .6, lean=7)
         s.hands(tc + .25, tc + .70, F=(10, 104), B=(4, 106)).turn(tc + .75, -1).hands(tc + 1.1, tc + 1.55, F=(50, 40), B=(44, 52)).feel(tc + .8, TEGUH)
-        m = Actor(M, 648, f=-1, e=FEAR).hands(-2, -1, F=(30, 60), B=(-44, 92))
+        m = Actor(M, 566, f=-1, e=FEAR).hands(-2, -1, F=(30, 60), B=(-44, 92)).walk(-.55, .40, 648, swing=0, turn=False)
         t0 = A.s(a) + .55
-        g = Actor(S, 740, f=-1, y=GY + 14, e=FEAR).hands(-2, -1, F=lambda q: Wd(*m.j.hB) if q < t0 - .05 else (40, 70), B=(24, 50))
-        k = Actor(Z, 560, f=-1, y=GY + 20, e=FEAR).hands(-2, -1, F=(34, 50), B=(30, 60))
+        g = Actor(S, 658, f=-1, y=GY + 14, e=FEAR).hands(-2, -1, F=lambda q: Wd(*m.j.hB) if q < t0 - .05 else (40, 70), B=(24, 50)).walk(-.55, .40, 740, swing=24, turn=False)
+        k = Actor(Z, 482, f=-1, y=GY + 20, e=FEAR).hands(-2, -1, F=(34, 50), B=(30, 60)).walk(-.55, .40, 560, swing=24, turn=False)
         k.walk(t0 - .1, d + .5, 1160, swing=30).body(t0, t0 + .3, lean=8)
         m.hands(t0 - .4, t0 - .1, F=(20, 110), B=(8, 116)).walk(t0, d + .6, 1270, swing=20).body(t0, t0 + .3, lean=9)
         g.hands(t0 - .4, t0 - .1, F=(20, 100), B=(8, 110)).walk(t0 + .1, d + .7, 1370, swing=34).body(t0, t0 + .3, lean=9)
@@ -993,31 +986,93 @@ def berani(c, t, d, A):
     vignette(c, .68)
 
 
+def rempuh(c, t, d, A):
+    """How they get out: Sofea hangs on his arm with both hands, and behind his back Mira runs with Shila through the door into the rain."""
+    k = smooth(prog(t, .55, d - .25))
+    z = lerp(1.46, 1.32, k)
+    dx, dy = drift(t, .8, 90)
+    cx, cy = lerp(790, 486, k) + dx, camy(z, 1310) + dy
+    empat_.pintu(c, cx, cy, z, t, 1.0, 1.0)
+    with cam(c, cx, cy, z):
+        empat_.daun(c, 1.0)
+        tl = 1.55                                                    # they are behind him now
+        b = Actor(AZ, 690, f=1, e=MARAH, wet=1, lean=6, y=GY + 4).hands(-9, -8, F=(92, 24), B=(-30, 96))
+        b.turn(tl, -1).feel(tl, DENGKI).hands(tl, tl + .40, F=(66, 34), B=(-84, 44)).body(tl - .40, tl - .02, lean=0).body(tl + .32, tl + .85, lean=15).walk(tl + .55, d + .3, 640, swing=0, turn=False)
+
+        def lengannya(q, u):                                         # a place on the arm she holds, u: 0 wrist .. 1 elbow
+            n = "F" if b.j.f > 0 else "B"
+            h, e = getattr(b.j, "h" + n), getattr(b.j, "e" + n)
+            return Wd(lerp(h[0], e[0], u), lerp(h[1], e[1], u))
+        s = Actor(F_, 900, f=-1, e=TERGAMAM, y=GY + 4).walk(-.45, .30, 850, swing=0).hands(-9, -8, F=(40, 20), B=(34, 30)).hands(-.1, .30, F=lambda q: lengannya(q, .12), B=lambda q: lengannya(q, .55))
+        s.feel(.2, ex(eye=1.0, by=.2, ba=.9, mc=-.35, mw=.30, mo=.5, well=1, tear=.4, blush=.2)).body(.2, .6, lean=-7).walk(tl + .1, d + .3, 776, swing=0, turn=False).body(tl + .3, d, lean=-12, hip=.74)
+        p = tiga.Dua(1165, y=GY - 20, bag=False, school=False, gap=96, f=-1, em=FEAR, eg=FEAR).lari(.10, 4.0, -180, lean=13, swing=17)
+        k_ = Actor(Z, 1052, f=-1, y=GY - 6, e=FEAR).hands(-9, -8, F=(22, 14), B=(16, 18))
+        k_.draw(c, t)
+        p.draw(c, t)
+        b.draw(c, t)
+        s.draw(c, t, **sof(.42, 1.0))
+        drips_from(c, b.j, t, 4)
+        c.save()
+        c.clipRect(skia.Rect.MakeLTRB(-600, -600, 505, 1900))
+        splashes(c, t, 1240, 1500, 30, .55, 5, -160, 480)
+        rain(c, t, 1.5, .8, .12, 9)
+        c.restore()
+    full(c, "#141a30", .12)
+    vignette(c, .60)
+
+
+def ke_depan(q, x, k, jauh=74, kecil=.86):
+    """Somebody comes out of the door towards us: everything drawn inside is a little higher and smaller while k (0..1) is small."""
+    k = clamp(k)
+    s_ = lerp(kecil, 1, k)
+    q.translate(x, GY - jauh * (1 - k))
+    q.scale(s_, s_)
+    q.translate(-x, -GY)
+
+
 def lari(c, t, d, A):
-    """Mira and Shila run past him, out into the rain; on the wet road Mira falls."""
-    tj = d - .85
-    k = smooth(t / d)
-    cx, cy, z = lerp(330, 640, smooth(prog(t, .1, d - .5))), camy(1.30, 1300), 1.30
-    p = tiga.Dua(210, bag=False, school=False, gap=-96, em=FEAR, eg=FEAR)
-    p.m.walk(-.35, tj + .1, 800, swing=30).body(-.4, -.1, lean=12)
-    p.g = Actor(S, 306, f=1, y=GY + 14, e=FEAR).hands(-60, -59, F=(-44, 30)).walk(-.33, tj + .15, 690, swing=20).body(-.4, -.1, lean=10).body(tj, tj + .3, lean=0)
-    p.m.hands(-60, -59, F=(20, 110), B=(10, 116))
-    p.m.feel(tj - .1, SHOCK).body(tj - .05, tj + .4, hip=.50, lean=24).hands(tj - .1, tj + .35, F=(76, 96), B=(84, 88))
+    """Out of the door, hand in hand. Mira slips, Shila comes back to her; then he stands in the door. The last picture is the first one of the next shot."""
+    tf, tb, tw = 2.30, 2.95, 3.55                                    # she falls; he is there; he comes
+    q_ = ss(t, tb + .1, d - .05)
+    k = smooth(t / tb)
+    z = lerp(lerp(1.20, 1.05, k), 1.42, q_)
+    dx, dy = drift(t, .8 * (1 - q_), 91)
+    cx, cy = lerp(lerp(420, 522, k), 590, q_) + dx, camy(z, 1310) + dy
+    m = Actor(M, 168, f=1, e=FEAR, wet=1).hands(-60, -59, F=(20, 110), B=TANGAN).walk(-.30, tf, MX_, swing=30).body(-.5, -.2, lean=12)
+    m.feel(tf - .15, SHOCK).body(tf - .12, tf + .36, hip=.50, lean=24).hands(tf - .15, tf + .32, F=(76, 96), B=(84, 88))
+    m.body(tf + .60, tf + .98, hip=.90, lean=10).turn(tf + 1.0, -1).body(tf + 1.30, tf + 1.80, hip=.52, lean=14).hands(tf + 1.0, tf + 1.55, F=(66, 40), B=(50, 96)).feel(tf + 1.15, FEAR)
+    g = Actor(S, 168 - 94, f=1, y=GY + 14, e=FEAR, wet=1).hands(-60, -59, F=lambda q: Wd(*m.j.hB), B=(10, 100)).walk(-.28, tf + .06, MX_ - 94, swing=30).body(-.5, -.2, lean=11)
+    g.hands(tf - .06, tf + .42, F=(54, 52), B=(40, 66)).body(tf - .05, tf + .35, lean=7, nod=.4).feel(tf + .1, SHOCK)
+    g.turn(tf + 1.05, -1).body(tf + 1.0, tf + 1.4, lean=0, nod=0).feel(tf + 1.1, TERGAMAM).hands(tf + 1.1, tf + 1.6, F=(24, 96), B=(10, 104)).walk(tf + 1.45, tf + 2.25, SX_, swing=0)
+    g.feel(tf + 2.0, ex(eye=1.1, by=.3, ba=.8, mc=-.3, mw=.2, well=.6, blush=.4))
+    b = Actor(AZ, 84, f=1, e=MARAH, wet=1).walk(tb - .45, tb + .15, 152, swing=10).walk(tw, d - .75, 340, swing=12).walk(d - .4, d + .5, 455, swing=10)      # the same last step as in angkat
+    bx = b._gait(t)[0]
+    terang = ss(t, tw - .15, tw + .8)
+    keluar = prog(m._gait(t)[0], 190, 430)
+
+    def dia(q):
+        with layer(q, cf=tint(*(lerp(v, 1, terang) for v in (.24, .24, .34)), sat=lerp(.45, 1, terang))):
+            q.save()
+            ke_depan(q, bx, (bx - 152) / 188, 92, .70)
+            b.draw(q, t, shadow=terang)
+            q.restore()
 
     def orang(q):
-        p.g.draw(q, t)
-        p.m.draw(q, t, **mira())
-        u = prog(t, tj + .22, tj + .8)
+        q.save()
+        ke_depan(q, m._gait(t)[0] - 40, keluar)
+        m.draw(q, t, **mira())
+        g.draw(q, t)
+        q.restore()
+        u = prog(t, tf + .18, tf + .80)
         if 0 < u < 1:
-            for i in range(9):
+            for i in range(11):
                 r = random.Random(i)
                 an = math.radians(r.uniform(20, 160))
-                q.drawCircle(860 + math.cos(an) * 130 * u, 1268 - math.sin(an) * 90 * u + 90 * u * u, 7 * (1 - u) + 2, P("#dcecfb", 1 - u))
-
-    def dalam(q):
-        with layer(q, cf=tint(.30, .30, .40, sat=.5)):
-            Actor(AZ, 120, f=1, y=1208, e=MARAH, s=1.0).walk(.55, 1.9, 190).draw(q, t, shadow=0)
-    di_luar(c, t, (cx, cy, z), orang, basah=(p.m, p.g), dalam=dalam, kuat=1.5)
+                q.drawCircle(MX_ + 46 + math.cos(an) * 140 * u, 1268 - math.sin(an) * 100 * u + 100 * u * u, 7.5 * (1 - u) + 2, P("#dcecfb", 1 - u))
+        if t >= tw:
+            dia(q)
+    di_luar(c, t, (cx, cy, z), orang, basah=((m, g) if keluar >= 1 else ()) + ((b,) if terang >= 1 else ()), dalam=dia if tb - .5 < t < tw else None, kuat=1.5, v=.62)
+    flash(c, .42 * bump(t, tb + .10, tb + .13, tb + .18, tb + .50), "#e6efff")
 
 
 # ================================================================= a hand in the air, and somebody who stands before it
@@ -1210,6 +1265,13 @@ def payung(c, t, d, A):
     flash(c, .35 * jolt * (1 - o), "#eef4ff")
 
 
+def di_depan_muka(a, q, t, talk=0.0):
+    """Draw somebody whose front arm, and what it holds, always lies before the face: otherwise the stick of an umbrella jumps behind the head when the hand sinks."""
+    p = a.pose_at(t)
+    p["armtop"] = True
+    return a.draw(q, t, talk, p=p)
+
+
 def siren(c, t, d, A):
     """First the sound and the light. Then his arms let go."""
     a = "n10"
@@ -1232,24 +1294,44 @@ def siren(c, t, d, A):
             lampu_polis(c, t, cx - 360, 900, ss(t, .1, .7), 620)
             lampu_polis(c, t + .1, cx + 380, 1180, .6 * ss(t, .1, .7), 420)
         return
-    u, D = t - t1, d - t1
+    u, D = t - t1, d - t1                                            # he is led away, and out of the same door comes Sofea with her boy and her umbrella
     k = smooth(u / D)
-    cx, cy, z = lerp(500, 560, k), lerp(1060, 1085, k), lerp(1.02, 1.18, k)
+    cx, cy, z = lerp(480, 600, k), lerp(1060, 1130, k), lerp(1.02, 1.40, k)     # the camera ends where the next shot begins
+    u0, tk = 1.75, D - .95                                           # she comes out; the umbrella goes from her hand into the child's
+    TP = Wd(464, 1132)
+    s = Actor(F_, 150, f=1, e=CRY, wet=1).hands(-9, -8, F=(70, 70), B=(-36, 112)).walk(u0, tk - .80, 352, swing=0).body(u0 - .1, u0 + .2, lean=9).body(tk - .90, tk - .35, lean=18, hip=.52, nod=.35)
+
+    def um(q, x, y):
+        payung_kita(q, x, y, 1.46, lerp(66, 1, ss(u, tk - .95, tk + .10)), op=.03, patch=False)
+    s.hands(tk - .75, tk - .15, F=TP).hold("F", um, -99, tk).hands(tk + .12, tk + .70, F=(40, 66), B=(30, 74)).body(tk + .02, tk + .62, lean=1)
+    n = Actor(Z, 98, f=1, y=GY + 12, e=CRY, wet=1).hands(-9, -8, F=lambda q: Wd(s.j.hB[0] - 9, s.j.hB[1] + 10), B=(16, 70)).walk(u0 + .03, tk - .74, 294, swing=24).body(u0 - .05, u0 + .25, lean=9).body(tk - .9, tk - .5, lean=3, nod=.3)
+    n.hands(tk - .95, tk - .45, F=lambda q: Wd(s.j.pF[0] - 22, s.j.pF[1] - 24))
+    sx = s._gait(u)[0]
+    b = Actor(AZ, 214, f=-1, e=MALU, wet=1, y=GY + 2).hands(-9, -8, F=(-24, 96), B=(-30, 92)).body(-9, -8, nod=.6).walk(.45, 2.5, -260, swing=0)
+    p = polis(316, -1).hands(-9, -8, F=(56, 34), B=(50, 44)).walk(.45, 2.5, -158, swing=0)
+    g = Actor(S, 560, f=-1, y=1316, e=CRY, wet=1).body(-9, -8, hip=.58, lean=18, nod=.6).hands(-9, -8, F=(54, 70), B=(66, 84))
+    g.hands(tk - .5, tk - .05, F=TP).body(tk - .6, tk - .1, nod=.1).hold("F", um, tk, 99).hands(tk + .15, tk + .75, F=(94, 50)).body(tk + .15, tk + .80, hip=.84, lean=16, nod=.5)
+    m = Actor(M, 960, f=-1, y=1318, e=FEAR, wet=1).walk(-.2, .9, 810, swing=0).hands(-9, -8, F=(40, -20), B=(34, -10)).body(.5, 1.1, hip=.58, lean=18, nod=.5)
+    m.hands(2.2, 2.9, F=(74, 74), B=(66, 82)).feel(2.1, CRY)
 
     def orang(q):
-        kereta_polis(q, 130, 1246, .92, 1, t)
-        b = Actor(AZ, 300, f=-1, e=MALU, wet=1, y=GY + 2).hands(-9, -8, F=(-24, 96), B=(-30, 92)).body(-9, -8, nod=.6)
-        p = polis(402, -1).hands(-9, -8, F=(56, 34), B=(50, 44))
-        b.draw(q, t)
-        p.draw(q, t, over=topi_polis)
-        g = Actor(S, 690, f=-1, y=1322, e=CRY, wet=1).body(-9, -8, hip=.55, lean=18, nod=.6).hands(-9, -8, F=(60, 70), B=(52, 78))
-        m = Actor(M, 1010, f=-1, y=1322, e=FEAR, wet=1).walk(-.2, .9, 870, swing=0).hands(-9, -8, F=(40, -20), B=(34, -10)).body(.5, 1.1, hip=.60, lean=16, nod=.5)
-        g.draw(q, t)
-        m.draw(q, t, **mira())
-        baring(q, t, 730, 1352)
+        if u > u0 - .05:
+            q.save()
+            if sx < 262:                                             # still in the doorway
+                q.clipRect(skia.Rect.MakeLTRB(DX0 + 7, 400, 2000, 1900))
+            ke_depan(q, sx, (sx - 150) / 190, 88, .78)
+            s.draw(q, u, **sof(.42, 1.0))
+            n.draw(q, u)
+            q.restore()
+        kereta_polis(q, -44, 1246, .92, 1, t)
+        b.draw(q, u)
+        p.draw(q, u, over=topi_polis)
+        m.draw(q, u, **mira())
+        di_depan_muka(g, q, u) if u >= tk - .5 else g.draw(q, u)
+        baring(q, t, 660, 1356, tangan=Wd(712, 1352))
     di_luar(c, t, (cx, cy, z), orang, kuat=1.5, v=.60)
     with cam(c, cx, cy, z):
-        lampu_polis(c, t, 130, 1010, 1, 640)
+        lampu_polis(c, t, 0, 1010, lerp(1, .8, k), 640)
 
 
 def bangun(c, t, d, A):
@@ -1264,27 +1346,28 @@ def bangun(c, t, d, A):
     gerak = ss(t, te + .55, te + 1.1)                                # one finger, then the hand
 
     def um(q, x, y):
-        hold["p"] = (x, y, 1.46, lerp(18, 7, ss(t, tp - .2, tp + .5)))
+        hold["p"] = (x, y, 1.46, lerp(1, 2, ss(t, tp - .2, tp + .5)))
         payung_kita(q, *hold["p"], op=max(.03, op), patch=False)
-    g = Actor(S, 560, f=-1, y=1316, e=CRY, wet=1).body(-9, -8, hip=.84, lean=16, nod=.5).hands(-9, -8, F=(56, 54), B=(66, 84))
-    g.hands(tp - .6, tp + .2, F=(56, -4)).hold("F", um).body(tp - .3, tp + .3, lean=8, nod=.45)
+    g = Actor(S, 560, f=-1, y=1316, e=CRY, wet=1).body(-9, -8, hip=.84, lean=16, nod=.5).hands(-9, -8, F=(94, 50), B=(66, 84))
+    g.hands(tp - .6, tp + .2, F=(98, -6)).hold("F", um).body(tp - .3, tp + .3, lean=10, nod=.45)
     g.feel(tl, SOB).feel(te + .9, ex(eye=1.15, by=.5, ba=.9, mc=-.05, mw=.2, well=1, tear=.7, blush=.6))
     m = Actor(M, 810, f=-1, y=1318, e=CRY, wet=1).body(-9, -8, hip=.58, lean=18, nod=.5).hands(-9, -8, F=(74, 74), B=(66, 82))
 
     def orang(q):
-        s = Actor(F_, 990, f=-1, e=CRY, wet=1).hands(-9, -8, F=(34, -24), B=(30, -14))
-        b = Actor(Z, 920, f=-1, y=GY + 12, e=CRY, wet=1).hands(-9, -8, F=(30, 40), B=(40, 10))
+        s = Actor(F_, 352, f=1, e=CRY, wet=1).hands(-9, -8, F=(40, 66), B=(30, 74)).body(-9, -8, hip=.52, lean=1, nod=.35).hands(te + .2, te + .9, F=(26, -20), B=(20, -12))
+        b = Actor(Z, 294, f=1, y=GY + 12, e=CRY, wet=1).hands(-9, -8, F=lambda q_: Wd(s.j.pF[0] - 22, s.j.pF[1] - 24), B=(16, 70)).body(-9, -8, lean=3, nod=.3)
         s.draw(q, t, **sof(.42, 1.0))
         b.draw(q, t)
+        kereta_polis(q, -44, 1246, .92, 1, t)                        # as in the picture before
         m.draw(q, t, **mira())
-        g.draw(q, t, A.talk(a, t))
+        di_depan_muka(g, q, t, A.talk(a, t))
         baring(q, t, 660, 1356, tangan=Wd(lerp(712, 690, gerak), lerp(1352, 1316, gerak)))
 
     def kering():
         return [hold["p"]] if op > .5 else []
     di_luar(c, t, (cx, cy, z), orang, basah=(g, m) if op < .5 else (m,), kering=kering, kuat=1.3, v=.58)
     with cam(c, cx, cy, z):
-        lampu_polis(c, t, cx - 420, 900, .45, 520)
+        lampu_polis(c, t, 0, 1010, lerp(.8, .55, ss(t, 0, 2.5)), 640)
 
 
 # ================================================================= the same hospital
@@ -1330,8 +1413,21 @@ def doktor(c, t, d, A):
 KX_, KY = 500, GY + 26                                               # his bed
 
 
-def katil(c, t, cam_, e=LEMAH, er=None, em=LEMBUT, tr=0.0, tm=0.0, m=None, shila=True, tangan=True, pagi=0.0, v=.50, turn=None):
-    """His room: Rizal in bed, bandaged; Mira behind the bed at his side, Shila asleep with her head on the blanket. pagi 0..1: day breaks."""
+def gelang_di_tangan(c, x, y):
+    """The bangle round his closed fingers."""
+    c.save()
+    c.translate(x + 2, y - 2)
+    c.rotate(-16)
+    bangle(c, 0, 0, 23, 11, 5.5, front=False)
+    c.drawCircle(0, 0, 11, P(SKIN))
+    c.drawCircle(0, 0, 11, P(INK, 1, 4.5))
+    bangle(c, 0, 0, 23, 11, 5.5, front=True)
+    c.restore()
+
+
+def katil(c, t, cam_, e=LEMAH, er=None, em=LEMBUT, tr=0.0, tm=0.0, m=None, shila=True, tangan=True, pagi=0.0, v=.50, turn=None, genggam_=False):
+    """His room: Rizal in bed, bandaged; Mira behind the bed at his side, Shila asleep with her head on the blanket. pagi 0..1: day breaks.
+    genggam_: he holds the bangle in his fist."""
     cx, cy, z = cam_
     ward(c, cx, cy, z, t, night=True)
     if pagi > 0:
@@ -1360,6 +1456,8 @@ def katil(c, t, cam_, e=LEMAH, er=None, em=LEMBUT, tr=0.0, tm=0.0, m=None, shila
                         f = (t * .5 + ex_) % 1
                         q.drawCircle(x0 - L * j.r * air * f, y0 + .03 * j.r, 6 * j.s, P("#bfe6fb", 1 - f))
             katil.hp = bed(c, t, "rizal_sakit", KX_, KY, dict(er, tear=0), tr, over=kepala, hand=tangan, rug="#9cc3d6")
+            if genggam_:
+                gelang_di_tangan(c, *katil.hp)
             if shila:                                                # her head and arms lie on the blanket
                 arm(c, g.j.sF, g.j.eF, g.j.hF, g.s, LOOKS[S], True)
             katil.m = m
@@ -1452,7 +1550,7 @@ def kahwin(c, t, d, A):
     look = ss(t, .1, .55) * (1 - ss(t, tb + .2, tb + .7))
     m.feel(tb, ex(eye=.95, by=.1, ba=.8, mc=.35, mw=.28, well=1, tear=.5, blush=.5))
     m.turn(.05, 1).turn(tb + .2, -1)
-    katil(c, t, (cx, cy, z), er=LEMAH, tm=A.talk(a, t), m=m)
+    katil(c, t, (cx, cy, z), er=LEMAH, tm=A.talk(a, t), m=m, genggam_=True)
 
 
 def kembali(c, t, d, A):
@@ -1460,7 +1558,7 @@ def kembali(c, t, d, A):
     tk = A.w(a, "takkan") - .2
     k = smooth(t / d)
     er = ekf(t, (0, LEMAH), (tk, ex(eye=.85, lid=.15, by=.25, ba=1.1, mc=-.15, mw=.24, well=1, tear=.7, blush=.15)))
-    katil(c, t, (lerp(318, 300, k), lerp(1090, 1100, k), lerp(2.55, 2.85, k)), er=er, tr=A.talk(a, t), m=di_sisi(SEMBAB), v=.58)
+    katil(c, t, (lerp(318, 300, k), lerp(1090, 1100, k), lerp(2.55, 2.85, k)), er=er, tr=A.talk(a, t), m=di_sisi(SEMBAB), v=.58, genggam_=True)
 
 
 def berdiri(c, t, d, A):
@@ -1473,7 +1571,7 @@ def berdiri(c, t, d, A):
     cx, cy = lerp(400, 420, k), lerp(1035, 1000, naik)
     m = Actor(M, 462, f=-1, y=GY - 30, e=LEMBUT).body(-9, -8, lean=8, nod=.45, hip=.80).hands(-9, -8, F=(60, 78), B=(46, 84))
     m.hands(t1 - .2, t1 + .4, F=(20, 112), B=(6, 118)).body(t1, t1 + .9, hip=1.0, lean=0, nod=.05).feel(t1 + .2, ex(eye=1.0, by=.1, ba=.45, mc=-.02, mw=.24, well=1, tear=.4, blush=.4)).feel(t2, ex(eye=1.0, by=.12, ba=.35, mc=.18, mw=.26, well=1, tear=.7, blush=.45))
-    katil(c, t, (cx, cy, z), er=ex(eye=.8, lid=.25, ba=1, mc=-.2, mw=.24, well=1, tear=.5, blush=.15), tm=A.talk(a, t), m=m, v=.52)
+    katil(c, t, (cx, cy, z), er=ex(eye=.8, lid=.25, ba=1, mc=-.2, mw=.24, well=1, tear=.5, blush=.15), tm=A.talk(a, t), m=m, v=.52, genggam_=True)
 
 
 def lepas(c, t, d, A):
@@ -1483,13 +1581,13 @@ def lepas(c, t, d, A):
         k, ta = smooth(t / t1), A.w(a, "angguk") - .1
         er = ekf(t, (0, ex(eye=.8, lid=.3, ba=1.1, mc=-.4, mw=.24, well=1, tear=1, blush=.2)), (ta, ex(happy=-.9, ba=1, mc=.15, mw=.26, tear=1, blush=.25)))
         cy = lerp(1092, 1098, k) - 7 * (bump(t, ta, ta + .2, ta + .2, ta + .42) + .8 * bump(t, ta + .42, ta + .62, ta + .62, ta + .85))
-        katil(c, t, (lerp(310, 300, k), cy, lerp(2.7, 2.9, k)), er=er, m=di_sisi(SEMBAB), v=.58)
+        katil(c, t, (lerp(310, 300, k), cy, lerp(2.7, 2.9, k)), er=er, m=di_sisi(SEMBAB), v=.58, genggam_=True)
         return
     if t < t2:                                                       # so does she, in her way
         u, D = t - t1, t2 - t1
         k = smooth(u / D)
         m = Actor(M, 462, f=-1, y=GY - 30, e=ex(eye=.9, by=.1, ba=1, mc=-.25, mw=.24, well=1, tear=1, blush=.5)).hands(-9, -8, F=(20, 112), B=(6, 118)).hands(.3, .9, F=(30, -12)).body(.3, .9, nod=.3)
-        katil(c, t, (420, 1000, lerp(2.15, 2.3, k)), er=LEMAH, m=m, v=.54)
+        katil(c, t, (420, 1000, lerp(2.15, 2.3, k)), er=LEMAH, m=m, v=.54, genggam_=True)
         return
     u, D = t - t2, d - t2                                            # a new morning: the two of them walk out of the hospital, no umbrella over them
     k = smooth(u / D)
@@ -1514,55 +1612,205 @@ def lepas(c, t, d, A):
 
 # ================================================================= months later
 def mahkamah(c, t, d, A):
-    a = "n14"
-    t1 = A.w(a, "Aku") - .2
-    if t < t1:
-        k = smooth(t / t1)
-        cx, cy, z = lerp(520, 556, k), lerp(930, 960, k), lerp(1.06, 1.22, k)
+    t1 = d
+    k = smooth(t / t1)
+    cx, cy, z = lerp(520, 556, k), lerp(930, 960, k), lerp(1.06, 1.22, k)
 
-        def ruangan(q):
-            q.drawRect(skia.Rect.MakeLTRB(-MX, -MY, W + MX, 1200), P(shader=lin((0, -MY), (0, 1200), ["#6d4c3a", "#8a6248", "#9c7355"], [0, .5, 1])))
-            for i in range(-2, 11):
-                r_ = skia.Rect.MakeXYWH(i * 140 - 40, 330, 118, 620)
-                q.drawRect(r_, P("#5d3f30", .45))
-                q.drawRect(r_, P("#4a3126", .8, 5))
-            rect(q, 300, 420, 480, 96, "#3f2a22", r=12)
-            q.drawRoundRect(skia.Rect.MakeXYWH(300, 420, 480, 96), 12, 12, P(INK, 1, 6))
-            text(q, "MAHKAMAH", 540, 492, font("Baloo2-ExtraBold", 70), "#ffe2a0", track=6)
-            rect(q, 120, 800, 840, 260, "#5d3d2e")                   # the high bench, empty: nobody is portrayed
-            q.drawRect(skia.Rect.MakeXYWH(120, 800, 840, 260), P(INK, 1, 7))
-            rect(q, 92, 774, 896, 34, "#7d5540")
-            q.drawRect(skia.Rect.MakeXYWH(92, 774, 896, 34), P(INK, 1, 6))
-            for x in (400, 540, 680):                                # three tall chairs
-                q2 = skia.Path()
-                q2.addRoundRect(skia.Rect.MakeXYWH(x - 48, 610, 96, 166), 30, 30)
-                shape(q, q2, "#7d2f38", INK, 6)
-            q.drawRect(skia.Rect.MakeLTRB(-MX, 1190, W + MX, H + MY), P(shader=lin((0, 1190), (0, H), ["#a8845f", "#7d5f45", "#4a382c"], [0, .35, 1])))
-            q.drawLine(-MX, 1190, W + MX, 1190, P(INK, 1, 5))
-            for i in range(-8, 9):
-                q.drawLine(540 + i * 120, 1190, 540 + i * 280, H + MY, P("#000000", .14, 4))
-        with cam(c, cx, cy, z):
-            bg(c, "s5_mahkamah", ruangan)
-            glow(c, 540, 700, 620, "#ffe2b0", .25)
-            p1, p2 = polis(322, 1, y=GY - 6), polis(790, -1, y=GY - 6)
-            for p in (p1, p2):
-                p.hands(-9, -8, F=(6, 118), B=(-4, 118)).draw(c, t, over=topi_polis)
-            b = Actor(AZ, 556, f=-1, e=DINGIN).hands(-9, -8, F=(40, 66), B=(34, 70)).body(-9, -8, nod=.25).body(.9, 1.8, nod=.85).feel(1.0, MALU)
-            b.draw(c, t)
-            for x in (420, 692):                                     # the dock
-                c.drawLine(x, 1044, x, 1300, P(INK, 1, 30))
-                c.drawLine(x, 1044, x, 1300, P("#8a5a46", 1, 18))
-            for i in range(6):
-                x = 458 + i * 40
-                c.drawLine(x, 1070, x, 1290, P(INK, 1, 17))
-                c.drawLine(x, 1070, x, 1290, P("#8a5a46", 1, 8))
-            for y, h in ((1044, 34), (1282, 30)):
-                rect(c, 404, y, 304, h, "#9c6a52", r=6)
-                c.drawRoundRect(skia.Rect.MakeXYWH(404, y, 304, h), 6, 6, P(INK, 1, 6))
-        vignette(c, .56)
-        label(c, "BEBERAPA BULAN KEMUDIAN", t, .2, t1 - .5, 250)
+    def ruangan(q):
+        q.drawRect(skia.Rect.MakeLTRB(-MX, -MY, W + MX, 1200), P(shader=lin((0, -MY), (0, 1200), ["#6d4c3a", "#8a6248", "#9c7355"], [0, .5, 1])))
+        for i in range(-2, 11):
+            r_ = skia.Rect.MakeXYWH(i * 140 - 40, 330, 118, 620)
+            q.drawRect(r_, P("#5d3f30", .45))
+            q.drawRect(r_, P("#4a3126", .8, 5))
+        rect(q, 300, 420, 480, 96, "#3f2a22", r=12)
+        q.drawRoundRect(skia.Rect.MakeXYWH(300, 420, 480, 96), 12, 12, P(INK, 1, 6))
+        text(q, "MAHKAMAH", 540, 492, font("Baloo2-ExtraBold", 70), "#ffe2a0", track=6)
+        rect(q, 120, 800, 840, 260, "#5d3d2e")                   # the high bench, empty: nobody is portrayed
+        q.drawRect(skia.Rect.MakeXYWH(120, 800, 840, 260), P(INK, 1, 7))
+        rect(q, 92, 774, 896, 34, "#7d5540")
+        q.drawRect(skia.Rect.MakeXYWH(92, 774, 896, 34), P(INK, 1, 6))
+        for x in (400, 540, 680):                                # three tall chairs
+            q2 = skia.Path()
+            q2.addRoundRect(skia.Rect.MakeXYWH(x - 48, 610, 96, 166), 30, 30)
+            shape(q, q2, "#7d2f38", INK, 6)
+        q.drawRect(skia.Rect.MakeLTRB(-MX, 1190, W + MX, H + MY), P(shader=lin((0, 1190), (0, H), ["#a8845f", "#7d5f45", "#4a382c"], [0, .35, 1])))
+        q.drawLine(-MX, 1190, W + MX, 1190, P(INK, 1, 5))
+        for i in range(-8, 9):
+            q.drawLine(540 + i * 120, 1190, 540 + i * 280, H + MY, P("#000000", .14, 4))
+    with cam(c, cx, cy, z):
+        bg(c, "s5_mahkamah", ruangan)
+        glow(c, 540, 700, 620, "#ffe2b0", .25)
+        p1, p2 = polis(322, 1, y=GY - 6), polis(790, -1, y=GY - 6)
+        for p in (p1, p2):
+            p.hands(-9, -8, F=(6, 118), B=(-4, 118)).draw(c, t, over=topi_polis)
+        b = Actor(AZ, 556, f=-1, e=DINGIN).hands(-9, -8, F=(40, 66), B=(34, 70)).body(-9, -8, nod=.25).body(.9, 1.8, nod=.85).feel(1.0, MALU)
+        b.draw(c, t)
+        for x in (420, 692):                                     # the dock
+            c.drawLine(x, 1044, x, 1300, P(INK, 1, 30))
+            c.drawLine(x, 1044, x, 1300, P("#8a5a46", 1, 18))
+        for i in range(6):
+            x = 458 + i * 40
+            c.drawLine(x, 1070, x, 1290, P(INK, 1, 17))
+            c.drawLine(x, 1070, x, 1290, P("#8a5a46", 1, 8))
+        for y, h in ((1044, 34), (1282, 30)):
+            rect(c, 404, y, 304, h, "#9c6a52", r=6)
+            c.drawRoundRect(skia.Rect.MakeXYWH(404, y, 304, h), 6, 6, P(INK, 1, 6))
+    vignette(c, .56)
+    label(c, "BEBERAPA BULAN KEMUDIAN", t, .2, t1 - .5, 250)
+
+
+def fasakh(c, t, d, A):
+    """Two orders of the Syariah court, one for each of them. Hand in hand they went in to the police; hand in hand they come out of here, and breathe out."""
+    a = "n14a"
+    h1, h2 = A.w(a, "luluskan") + .10, A.w(a, "fasakh") + .06
+    t2 = max(h2 + .64, A.w(a, "kami") - .05)                          # both names stay a moment: "kami berdua"
+    if t < t2:
+        perintah(c, t, t2, h1, h2)
         return
-    u, D = t - t1, d - t1                                            # and here two women put out their first trays
+    u, D = t - t2, d - t2
+    ts = .95                                                         # they stand still
+    k = smooth(u / D)
+    z = lerp(1.16, 1.55, k)
+    cx, cy = lerp(800, 785, k), lerp(camy(1.16, 1310), 960, k)
+    syariah_luar(c, cx, cy, z, t)
+    s = Actor(F_, 1010, f=-1, e=SEBAK).walk(-.5, ts, 850, swing=0).hands(-9, -8, F=lambda q: Wd(s._gait(q)[0] - 72, 1010), B=(8, 116))
+    m = Actor(M, 856, f=-1, e=SEBAK).walk(-.5, ts, 696, swing=0).hands(-9, -8, B=lambda q: Wd(*s.j.hF), F=(6, 118))
+    m.turn(ts + .05, 1).hands(ts + .35, ts + .85, F=lambda q: Wd(s.j.hF[0] - 2, s.j.hF[1] + 8)).feel(ts + .1, ex(happy=-1.0, ba=.55, mc=.06, mw=.22, tear=.5, blush=.4)).body(ts + .1, ts + .7, nod=.25).body(ts + .9, ts + 1.5, nod=0).feel(ts + .95, LEGA)
+    s.feel(ts + .25, ex(happy=-1.0, ba=.55, mc=.06, mw=.22, tear=.6, blush=.4)).body(ts + .2, ts + .8, nod=.35).hands(ts + .5, ts + 1.0, B=lambda q: Wd(s.j.hF[0] + 4, s.j.hF[1] - 8) if s.j else (40, 90)).body(ts + 1.0, ts + 1.6, nod=.05).feel(ts + 1.1, LEGA)
+    with cam(c, cx, cy, z):
+        s.draw(c, u)
+        m.draw(c, u)
+    dust(c, t, 22, .4)
+    glow(c, 300, 300, 800, "#fff0c0", .25)
+    vignette(c, .36)
+
+
+def perintah(c, u, D, h1, h2):
+    """Two court orders on a green table: his name is on neither, theirs are. h1, h2: when they are stamped."""
+    k = smooth(u / D)
+    jolt = 8 * max(bump(u, h, h + .03, h + .06, h + .22) for h in (h1, h2))
+    HIJAU = "#1f5c48"
+    with cam(c, 540, 930 + jolt, lerp(1.0, 1.07, k)):
+        def meja(q):
+            q.drawRect(skia.Rect.MakeLTRB(-MX, -MY, W + MX, H + MY), P(shader=lin((0, 0), (W, H), ["#8a5d3e", "#734a31", "#573524"])))
+            for i in range(9):
+                q.drawPath(quad((-MX, 80 + i * 240), (540, 40 + i * 240 + 30 * (i % 3)), (W + MX, 100 + i * 240)), P("#4b2d1e", .45, 7))
+            r = skia.Rect.MakeLTRB(24, 130, 1056, 1560)
+            q.drawRoundRect(r, 34, 34, P(shader=lin((0, 130), (W, 1560), ["#2f7a5f", "#256650", "#1b4d3d"])))
+            q.drawRoundRect(r, 34, 34, P(INK, 1, 8))
+            q.drawRoundRect(skia.Rect.MakeLTRB(48, 154, 1032, 1536), 24, 24, P("#d9b65a", .8, 5))
+        bg(c, "s5_meja_hijau", meja)
+        glow(c, 420, 560, 760, "#fff3cf", .30)
+        for x, y, ang, nama_, col, h in ((452, 480, -4, "Mira", "#8a4d7a", h1), (622, 956, 3, "Sofea", "#2f6a5d", h2)):
+            c.save()
+            c.translate(x, y)
+            c.rotate(ang)
+            c.drawRect(skia.Rect.MakeXYWH(-336, -196, 700, 430), P("#000000", .32, blur=20))
+            rect(c, -350, -216, 700, 430, "#fffdf6", r=10)
+            c.drawRoundRect(skia.Rect.MakeXYWH(-350, -216, 700, 430), 10, 10, P(INK, 1, 8))
+            text(c, "MAHKAMAH SYARIAH", 0, -144, font("Poppins-Bold", 42), HIJAU, track=5)
+            c.drawLine(-290, -116, 290, -116, P("#d9b65a", 1, 5))
+            text(c, "PERINTAH FASAKH", 0, -36, font("Baloo2-ExtraBold", 72), "#2b2f45", track=2)
+            text(c, nama_, -292, 62, font("Baloo2-ExtraBold", 66), col, 1, "left")
+            c.drawLine(-296, 84, -60, 84, P("#6c6478", 1, 4))
+            for i, w in enumerate((560, 470, 300)):
+                rect(c, -292, 118 + i * 30, w, 11, "#c5cad2", r=5)
+            if u >= h:
+                c.save()
+                c.translate(132, 82)
+                c.rotate(-9)
+                c.drawRoundRect(skia.Rect.MakeLTRB(-196, -52, 196, 52), 13, 13, P("#1f8a5b", .94, 9))
+                text(c, "DILULUSKAN", 0, 22, font("Baloo2-ExtraBold", 64), "#1f8a5b", .94, track=2)
+                c.restore()
+            c.restore()
+        up, pergi = ss(u, h1 - .55, h1 - .22), ss(u, h2 + .20, h2 + .58)      # the same hand, twice; it leaves to the side, so that both stamps are seen
+        if up > 0 and pergi < 1:
+            over = ss(u, h1 + .16, h2 - .12)
+            x, y = lerp(588, 746, over) + 860 * pergi, lerp(548, 1040, over) + 60 * pergi
+            lift = -130 * (1 - max(bump(u, h1 - .12, h1, h1 + .05, h1 + .20), bump(u, h2 - .12, h2, h2 + .05, h2 + .22)))
+            yy = lerp(-620, 0, up) + lift
+            rect(c, x - 168, y - 40 + yy, 336, 84, "#5d3a2e", r=14)
+            c.drawRoundRect(skia.Rect.MakeXYWH(x - 168, y - 40 + yy, 336, 84), 14, 14, P(INK, 1, 8))
+            big_hand(c, (x + 470, y - 620 + yy), (x, y - 80 + yy), 84, ("#3d3a46", .6))
+    vignette(c, .46)
+
+
+def syariah_luar(c, cx, cy, z, t):
+    """The Syariah court in the morning sun: white arches under a green roof, no real emblem."""
+    HIJAU = "#2f7a5f"
+
+    def far(k):
+        sky(k, ["#84c0e2", "#cbe6ec", "#fff2d6"], [0, .6, 1], y1=1150)
+        glow(k, 260, 900, 760, "#fff0c0", .8)
+        for i in range(7):
+            r = random.Random(960 + i)
+            cloud(k, r.uniform(-MX, W + MX), r.uniform(40, 480), r.uniform(1.0, 1.9), "#ffffff", .85)
+
+    def arch(k, x, w, y0, y1, col, edge, n=13):
+        q = skia.Path()
+        q.moveTo(x - w / 2, y1)
+        q.lineTo(x - w / 2, y0 + w * .55)
+        q.quadTo(x - w / 2, y0 + w * .12, x, y0)
+        q.quadTo(x + w / 2, y0 + w * .12, x + w / 2, y0 + w * .55)
+        q.lineTo(x + w / 2, y1)
+        q.close()
+        k.drawPath(q, P(INK, 1, n + 8))
+        k.drawPath(q, P(edge, 1, n))
+        k.drawPath(q, P(col))
+        k.drawPath(q, P(INK, 1, 5))
+
+    def base(k):
+        for i in range(18):
+            r = random.Random(980 + i)
+            bush(k, -420 + i * 118, 1196, r.uniform(1.0, 1.6), r.choice(["#6ba36a", "#5b9160", "#7fb37a"]), i)
+        q = skia.Path()                                              # a low dome over the door
+        q.moveTo(600, 470)
+        q.cubicTo(606, 300, 720, 262, 790, 214)
+        q.cubicTo(860, 262, 974, 300, 980, 470)
+        q.close()
+        shape(k, q, HIJAU, INK, 7)
+        k.drawPath(quad((668, 440), (690, 340), (760, 290)), P("#ffffff", .30, 12))
+        k.drawCircle(790, 206, 13, P("#d9b65a"))
+        k.drawCircle(790, 206, 13, P(INK, 1, 5))
+        k.drawRect(skia.Rect.MakeLTRB(200, 540, 1420, 1196), P(shader=lin((0, 540), (0, 1196), ["#fbf8ef", "#e6dfd0"])))
+        k.drawRect(skia.Rect.MakeLTRB(200, 540, 1420, 1196), P(INK, 1, 7))
+        rect(k, 160, 464, 1300, 84, HIJAU)
+        k.drawRect(skia.Rect.MakeLTRB(160, 464, 1460, 548), P(INK, 1, 7))
+        for i in range(22):
+            k.drawLine(190 + i * 60, 470, 190 + i * 60, 542, P("#1f5c48", .5, 5))
+        rect(k, 200, 1120, 1220, 76, "#d6cdbb")
+        k.drawLine(200, 1120, 1420, 1120, P(INK, 1, 5))
+        for x in (300, 470, 1110, 1280):
+            arch(k, x, 112, 770, 1040, "#9fc3dc", "#ffffff")
+            k.drawLine(x, 780, x, 1040, P(INK, 1, 5))
+            k.drawLine(x - 56, 910, x + 56, 910, P(INK, 1, 5))
+        arch(k, 790, 236, 748, 1196, "#fff0c4", HIJAU, 20)           # the open door
+        glow(k, 790, 980, 260, "#ffe6a8", .6)
+        for x in (610, 970):                                         # two pillars
+            rect(k, x - 24, 640, 48, 556, "#fffdf6")
+            k.drawRect(skia.Rect.MakeXYWH(x - 24, 640, 48, 556), P(INK, 1, 6))
+            rect(k, x - 34, 1172, 68, 24, "#d6cdbb")
+            k.drawRect(skia.Rect.MakeXYWH(x - 34, 1172, 68, 24), P(INK, 1, 5))
+        rect(k, 452, 574, 676, 96, HIJAU, r=12)
+        k.drawRoundRect(skia.Rect.MakeXYWH(452, 574, 676, 96), 12, 12, P(INK, 1, 6))
+        k.drawRoundRect(skia.Rect.MakeXYWH(464, 586, 652, 72), 8, 8, P("#d9b65a", 1, 4))
+        text(k, "MAHKAMAH SYARIAH", 790, 640, font("Baloo2-ExtraBold", 54), "#fff6dc", track=3)
+        for y, x, w in ((1196, 600, 380), (1218, 560, 460)):
+            rect(k, x, y, w, 24, "#cfc7b8")
+            k.drawRect(skia.Rect.MakeXYWH(x, y, w, 24), P(INK, 1, 5))
+        k.drawRect(skia.Rect.MakeLTRB(-900, 1240, 2200, 2100), P(shader=lin((0, 1240), (0, 1900), ["#d9d2c2", "#bdb5a6", "#8d877f"], [0, .35, 1])))
+        k.drawLine(-900, 1240, 2200, 1240, P(INK, 1, 5))
+        for i in range(9):
+            k.drawLine(-800 + i * 340, 1240, -1000 + i * 420, 2100, P("#9d968a", .55, 5))
+    with cam(c, cx, cy, z, par=.15):
+        bg(c, "s5_syariah_langit", far)
+    with cam(c, cx, cy, z):
+        lebar(c, "s5_syariah", base, -900, 2200, 180, 2100)
+
+
+def gerai_buka(c, t, d, A):
+    """And here two women put out their first trays."""
+    u, D = t, d
     k = smooth(u / D)
     cx, cy, z = lerp(540, 560, k), camy(lerp(1.10, 1.26, k), 1300), lerp(1.10, 1.26, k)
 
@@ -1585,10 +1833,10 @@ def kongsi(c, t, d, A):
     hold = {}
 
     def um(q, x, y):
-        hold["p"] = (x, y, 1.40, lerp(20, -7, ss(t, t1 - .1, t1 + .6)))
+        hold["p"] = (x, y, 1.40, lerp(-13, -7, ss(t, t1 - .1, t1 + .6)))     # closed, it leans away from her face
         payung_kita(q, *hold["p"], op=max(.03, op))
     m = Actor("wife_masak", 380, f=1, e=LEMBUT).hands(-9, -8, F=(20, 104), B=(12, 110)).feel(t1 + .4, SENYUM)
-    s = Actor(F_, 606, f=-1, e=MALU).hands(-9, -8, F=(48, 62), B=(20, 104)).body(-9, -8, nod=.35).hold("F", um)
+    s = Actor(F_, 716, f=-1, e=MALU).hands(-9, -8, F=(48, 62), B=(20, 104)).body(-9, -8, nod=.35).hold("F", um).walk(-.45, .62, 606, swing=0)
     s.body(t1 - .2, t1 + .2, nod=0).hands(t1 - .3, t1 + .4, F=(64, -16)).feel(t1, LEMBUT).walk(t2 - .1, t2 + .6, 560, swing=0).feel(t2 + .2, SENYUM)
     m.hands(t2 + .3, t2 + .9, F=lambda q: Wd(s.j.hF[0] - 4, s.j.hF[1] + 34) if s.j else (70, 10)).feel(t2 + .7, LEGA)
     kampung(c, "day", cx, cy, z, t, house=False)
@@ -1668,13 +1916,14 @@ def hakim(c, t, d, A):
     if t < t1:                                                       # a car that does not belong here
         k = smooth(t / t1)
         q_ = 1 - clamp(t / (t1 - .9))
-        x = 560 + 1100 * q_ ** 2
-        cx, cy, z = lerp(520, 500, k), camy(1.10, 1310), 1.10
+        x = 1112 + 1000 * q_ ** 2
+        z = lerp(1.10, 1.04, ss(t, .3, t1 - .5))
+        cx, cy = lerp(540, 808, ss(t, .3, t1 - .5)), camy(z, 1310)
         gerai_tempat(c, t, (cx, cy, z), hujan=.8, mood="rain",
                      belakang=lambda q: (Actor(F_, 640, f=1, y=GY - 18, e=SOFT).feel(1.2, TERGAMAM).hands(-9, -8, F=(40, 70), B=(34, 78)).draw(q, t),
                                          Actor("wife_masak", 470, f=1, y=GY - 18, e=SOFT).feel(1.4, TERGAMAM).hands(-9, -8, F=(50, 64), B=(40, 70)).draw(q, t)),
                      kering=lambda: [],
-                     depan=lambda q: car(q, x, 1374, 1.10, -1, -x / 50, .9))
+                     depan=lambda q: car(q, x, 1300, 1.02, -1, -x / 46, .9))
         vignette(c, .46)
         return
     if t < t3:                                                       # first the umbrella, then the face
@@ -1735,7 +1984,9 @@ def berdepan(c, t, cam_, m, h, hold, tm=0.0, th=0.0, v=.48, sofea=True, kid=232)
         if sofea:
             Actor(F_, -10, f=1, y=GY - 20, e=LEMBUT).hands(-9, -8, F=(34, 50), B=(28, 60)).draw(c, t)
         gerai_kita(c, -60, GY - 2, t, True)
-        if kid:
+        if isinstance(kid, Actor):
+            kid.draw(c, t)
+        elif kid:
             Actor(S, kid, f=1, y=GY + 6, e=ex(eye=1.1, by=.4, ba=.5, mc=.1, mw=.18, blush=.6)).hands(-9, -8, F=(40, 30), B=(30, 40)).draw(c, t)
         h.draw(c, t, th)
         m.draw(c, t, tm)
@@ -1755,13 +2006,17 @@ def budi(c, t, d, A):
         vignette(c, .34)
         return
     m, h, hold = hadap(TERGAMAM, KIND)
+    kid = 232
     if t < t1:
         cx, cy, z = push(t, t1, (566, 574), (1.30, 1.38), feet=1305, seed=78)
+        m.x = MRX - 120                                              # she comes out from the stall to him, the child behind her
+        m.walk(-.55, .85, MRX, swing=0)
+        kid = Actor(S, 232 - 120, f=1, y=GY + 6, e=ex(eye=1.1, by=.4, ba=.5, mc=.1, mw=.18, blush=.6)).hands(-9, -8, F=(40, 30), B=(30, 40)).walk(-.50, .92, 232, swing=0)
     else:
         h.feel(t2, ex(eye=.9, by=.1, ba=.65, mc=.08, mw=.24, blush=.2)).body(t2, t2 + .5, nod=.25)
         u, D = t - t2, d - t2
         cx, cy, z = face_push(u, D, HX - 30, 1.20, (2.05, 2.25), 850, seed=79)
-    berdepan(c, t, (cx, cy, z), m, h, hold, th=A.talk(a, t))
+    berdepan(c, t, (cx, cy, z), m, h, hold, th=A.talk(a, t), kid=kid)
 
 
 def milik(c, t, d, A):

@@ -1,6 +1,5 @@
 {
 "n01": {"seed": 200, "of": "40b85045f371", "score": 0.0},
-"n02": {"seed": 151, "of": "f2afa9f1c3fb", "score": 0.022},
 "n03": {"seed": 102, "of": "dd7745cabeb7", "score": 0.0},
 "s01": {"seed": 103, "of": "1fd043dc2cec", "score": 0.34},
 "b01": {"seed": 104, "of": "342be55c784e", "score": 0.012},
@@ -30,7 +29,9 @@
 "r05": {"seed": 28, "of": "55ee8737fc69", "score": 0.126},
 "i04": {"seed": 129, "of": "a8dbc7184186", "score": 0.0},
 "n13": {"seed": 230, "of": "f6a21ba88e06", "score": 0.072},
-"n14": {"seed": 231, "of": "12d8b0371015", "score": 0.468},
+"n14": {"seed": 131, "of": "74e7a2ecdd39", "score": 0.016},
+"n14a": {"seed": 231, "of": "c16d732f31b4", "score": 0.288},
+"n14b": {"seed": 181, "of": "f8022de82e58", "score": 0.714},
 "s04": {"seed": 232, "of": "9745dd08b203", "score": 0.212},
 "a02": {"seed": 183, "of": "3b3fb485119a", "score": 0.612},
 "n15": {"seed": 134, "of": "a2528dc40a45", "score": 0.0},

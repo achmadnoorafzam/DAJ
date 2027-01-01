@@ -3,6 +3,7 @@
   bash studio new   <folder> ["Title"]        copy the template; then write story.py, shots.py, score.py, sound.py
   bash studio plan  <episode>                 timing table (lengths are estimated while a line has no recording)
   bash studio sheet <episode> [shot ...]      contact sheet of the whole film or some shots     [--every S] [--out f.png]
+  bash studio joins <episode>                 last picture of every shot next to the first of the following one: does anybody jump?
   bash studio frames <episode> <t> [n]        n consecutive frames from second t: to judge a movement
   bash studio at    <episode> <t> [t ...]     large pictures, side by side                      [--crop x0,y0,x1,y1]
   bash studio voice <episode> [line ...]      record what is new or changed; naming lines records them again
@@ -106,6 +107,19 @@ def sheet(a):
     cols = min(a.cols, len(ts))
     render.sheet(f, ts, cols=cols, w=min(300, 1960 // cols))
     print(f, len(ts), "pictures")
+
+
+def joins(a):
+    """The last picture of every shot next to the first one of the following shot: does anybody, or anything, jump?"""
+    ep = open_episode(a.episode)
+    import render
+    S = render.tl().shots
+    ts = [t for p, q in zip(S, S[1:]) for t in (q.t0 - .06, q.t0 + (q.tr[1] if q.tr else 0) + .06)]
+    f = out_file(a, ep, "joins.png")
+    for k in range(0, len(ts), 24):                                       # 12 joins on a sheet, 4 in a row
+        g = f.replace(".png", f"_{k // 24 + 1}.png")
+        render.sheet(g, ts[k:k + 24], cols=8, w=245)
+        print(g, " ".join(f"{p.name}>{q.name}" for p, q in zip(S[k // 2:], S[k // 2 + 1:k // 2 + 13])))
 
 
 def frames(a):
@@ -434,7 +448,7 @@ def package(a):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("do", choices="new plan sheet frames at voice audition take audit mix sound render check listen make small script list model same voices package doctor".split())
+    ap.add_argument("do", choices="new plan sheet joins frames at voice audition take audit mix sound render check listen make small script list model same voices package doctor".split())
     ap.add_argument("episode", nargs="?", default=".")
     ap.add_argument("rest", nargs="*")
     ap.add_argument("--every", type=float, default=2.0, help="sheet: seconds between pictures")

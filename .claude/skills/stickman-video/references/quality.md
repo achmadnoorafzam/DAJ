@@ -50,7 +50,8 @@ the music, a clearer take, or simpler words. Names and rare words may be spelled
 
 ## 5. Your own eyes, last time
 
-`bash studio sheet <ep>` for the whole film, plus `at` for the four pictures that matter (hook, hardest line, turn, closing card). Read the captions
+`bash studio joins <ep>` first: last and first picture of neighbouring shots side by side. Within one place and one moment nobody may be somewhere else, or hold something else, without having
+been seen going there or taking it. Then `bash studio sheet <ep>` for the whole film, plus `at` for the four pictures that matter (hook, hardest line, turn, closing card). Read the captions
 in one go: spelling, no Indonesian words, every line there. Then hand it over.
 
 ## 6. Mistakes already made once
@@ -119,5 +120,15 @@ in one go: spelling, no Indonesian words, every line there. Then hand it over.
   the neighbours as well. A last word that the log marks as missing (`aku/-`) is really missing.
 - The first sentence of a film was spoken with an Indonesian accent. All checks had passed, because they compare words, and the words were right. Since film 5 `voice` also prints how Malaysian a take sounds; below .80 choose
   another one (audio.md, 3).
-- The hook showed the person whose coming is the surprise of the last minute. Ask of every picture in the hook: what does somebody who stops here know already? Show the face that sees, not what it sees.
+- The hook showed the person whose coming is the surprise of the last minute; then only the face that saw him; even that was too much. Ask of every picture and every word in the hook: does somebody who stops here now guess the end?
+  A strong hook needs one conflict, not two.
+- People were in the house, and in the next picture out on the road, with the man who had been between them and the door standing before them (film 5). Every single shot was clean, all checks had passed, and the viewer saw a
+  broken film. An escape needs its steps, without words: who holds him back, how they get past him, how he follows. In the same film an umbrella was suddenly in a child's hand; now one sees who brings it and hands it over.
+  A hand that held something keeps it, or puts it away where one sees it: into a pocket (`dengar`), on the bed (`simpan`), into a fist (`kahwin`). A car stands where it stopped, or stops where no later picture looks (`kereta`).
+  If people stand somewhere else in the next picture, let the last step of the one shot go on in the other (`gegar` > `bilik`), and use a soft change when it is another day.
+- Mira's hand was meant to lie on Sofea's, but it stopped in the air: a hand that follows somebody who is drawn later does not know where they are. Ask before drawing: `solve(s.pose_at(t)).hF`.
+- Half of a picture had no ground: the camera had gone beyond x = 1335, where the painted village ends. After a wide camera move look at both edges.
+- A cut between two nearly equal pictures looks like a fault. Either change place and size clearly, or end the camera and the poses of one shot exactly where the next one begins (`lari` > `angkat`, `siren` > `bangun`): then nobody
+  sees the cut at all.
+- The stick of an umbrella lay before a child's eye during the saddest sentence, and it jumped behind her head when the hand sank below the shoulder. Hold it beside the face, upright, and keep it in front (`di_depan_muka` in film 5).
 - The last picture had grown a question, a help line and a cut-off shop sign around the word "TAMAT". What is in the last picture stays in the memory: one word, free sky around it, nothing else with letters.

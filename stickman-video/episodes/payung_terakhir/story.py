@@ -16,7 +16,7 @@ MY = "Malaysian woman from Kuala Lumpur, Malaysian Malay accent, "
 
 LINES = [  # id, speaker, narrator?, text, delivery
     ("n01", "isteri", 1, "Lelaki yang dulu biarkan aku kehujanan... akhirnya rebah dalam hujan, melindungi anak aku.", MY + "quiet, shaken, intimate storytelling, slow"),
-    ("n02", "isteri", 1, "Dan hari yang aku sangka penamat... rupanya ada seorang lagi yang menunggu.", MY + "hushed, wondering, intimate storytelling, slow"),
+    # the second sentence of the script ("... rupanya ada seorang lagi yang menunggu") is out, the owner: "stop hook untuk hint ada orang nak pikat dia"
     ("n03", "isteri", 1, "Nama aku Mira. Semalam, Rizal pulangkan gelang kahwin aku. Aku ambil... tapi hati aku belum ada jawapan.", "quiet, sad, intimate storytelling, slow"),
     ("s01", "perempuan", 0, "Mira, dengar ni.", "hushed, serious, quiet, slow"),
     ("b01", "bos", 0, "Kalau kau berdua cuba lari, aku cari kau. Anak-anak kau pun aku tak lepaskan.", "very slow, cold, menacing, low voice"),
@@ -46,7 +46,9 @@ LINES = [  # id, speaker, narrator?, text, delivery
     ("r05", "suami", 0, "Jadi Mira... takkan kembali?", "very slow, sad, hopeful, low voice, every word clear"),
     ("i04", "isteri", 0, "Saya maafkan abang. Tapi saya dah belajar berdiri... tanpa tunggu sesiapa payungkan saya.", "gentle, firm, honest, tearful, slow"),
     ("n13", "isteri", 1, "Dia menangis, dan dia angguk. Aku pun menangis. Bukan sebab menyesal... sebab akhirnya, kami berdua lepas.", "tearful, relieved, quiet storytelling, slow"),
-    ("n14", "isteri", 1, "Beberapa bulan kemudian, Azli dihadapkan ke mahkamah. Aku dan Sofea buka gerai kuih kecil.", "calm, lighter, warm storytelling, slow"),
+    ("n14", "isteri", 1, "Beberapa bulan kemudian, Azli dihadapkan ke mahkamah.", "calm, lighter, warm storytelling, slow"),
+    ("n14a", "isteri", 1, "Dan Mahkamah Syariah luluskan fasakh kami berdua.", "calm, lighter, warm storytelling, slow"),       # added by the owner: "jangan lupa, part fasakh"
+    ("n14b", "isteri", 1, "Aku dan Sofea buka gerai kuih kecil.", "calm, lighter, warm storytelling, slow"),
     ("s04", "perempuan", 0, "Dulu aku rampas payung kau. Hari ni... kita kongsi satu.", "soft, grateful, sincere, smiling, slow"),
     ("a02", "anak", 0, "Ibu! Makcik Sofea! Hujan! Masuk bawah payung adik!", "happy, excited, calling out, innocent"),
     ("n15", "isteri", 1, "Dulu, satu payung untuk tiga orang. Sekarang... satu payung untuk dua ibu dan dua anak.", "warm, moved, smiling storytelling, slow"),
@@ -58,7 +60,6 @@ LINES = [  # id, speaker, narrator?, text, delivery
 
 TAKES = {                                                  # -nya as people say it in Kuala Lumpur; longer texts for short lines, dots where they breathe
     "n01": dict(sounds={"akhirnya": "akhirnye"}),
-    "n02": dict(sounds={"sangka": "sangke", "rupanya": "rupenye", "ada": "ade"}),
     "s01": dict(say="Mira, dengar ni... Ini suara dia."),
     "b01": dict(say="Kalau kau berdua cuba lari... aku cari kau. Anak-anak kau pun... aku tak lepaskan."),
     "b02": dict(say="Sofea!... Mira!... Buka pintu ni!... Aku tahu kau ada di dalam.", sounds={"Sofea": "Sofiya"}, seeds=(10, 60, 110, 160, 210)),
@@ -74,13 +75,14 @@ TAKES = {                                                  # -nya as people say 
     "d01": dict(sounds={"rusuknya": "rusuknye", "kepalanya": "kepalanye", "cedera": "cedere", "masa": "mase"}),
     "r03": dict(say="Shila... dia tak apa-apa?... Dia di mana?"),
     "i02": dict(say="Dia selamat... Sebab abang... Rehatlah dulu."),
+    "n14": dict(say="Beberapa bulan kemudian, Azli dihadapkan ke mahkamah. Aku dan Sofea buka gerai kuih kecil.", seeds=(131, 181, 231)),
+    "n14a": dict(say="Dan Mahkamah Syariah... luluskan fasakh kami berdua.", seeds=(131, 181, 231)),
     "r05": dict(say="Jadi, Mira... takkan kembali?... Betul ke, Mira?", seeds=(28, 78, 128, 178, 228)),
     "h02": dict(say="Sekarang... hati awak milik siapa?... Saya nak tahu."),
 }
 
 CAPS = {
     "n01": ["Lelaki yang dulu / biarkan aku kehujanan...", "akhirnya rebah / dalam hujan,", "melindungi / anak aku."],
-    "n02": ["Dan hari yang / aku sangka penamat...", "rupanya ada / seorang lagi", "yang menunggu."],
     "n03": ["Nama aku Mira.", "Semalam, Rizal pulangkan / gelang kahwin aku.", "Aku ambil...", "tapi hati aku / belum ada jawapan."],
     "b01": ["Kalau kau berdua / cuba lari,", "aku cari kau.", "Anak-anak kau pun / aku tak lepaskan."],
     "s02": ["Dah lama aku simpan / rakaman ni.", "Tapi aku tak pernah / berani seorang diri."],
@@ -108,7 +110,9 @@ CAPS = {
     "r05": ["Jadi Mira...", "takkan kembali?"],
     "i04": ["Saya maafkan abang.", "Tapi saya dah / belajar berdiri...", "tanpa tunggu sesiapa / payungkan saya."],
     "n13": ["Dia menangis, / dan dia angguk.", "Aku pun menangis.", "Bukan sebab / menyesal...", "sebab akhirnya,", "kami berdua lepas."],
-    "n14": ["Beberapa bulan / kemudian,", "Azli dihadapkan / ke mahkamah.", "Aku dan Sofea", "buka gerai kuih kecil."],
+    "n14": ["Beberapa bulan / kemudian,", "Azli dihadapkan / ke mahkamah."],
+    "n14a": ["Dan Mahkamah Syariah", "luluskan fasakh", "kami berdua."],
+    "n14b": ["Aku dan Sofea", "buka gerai kuih kecil."],
     "s04": ["Dulu aku rampas / payung kau.", "Hari ni...", "kita kongsi satu."],
     "a02": ["Ibu!", "Makcik Sofea! Hujan!", "Masuk bawah / payung adik!"],
     "n15": ["Dulu, satu payung / untuk tiga orang.", "Sekarang...", "satu payung / untuk dua ibu", "dan dua anak."],
@@ -119,8 +123,7 @@ CAPS = {
 }
 
 PLAN = [
-    ("rebah", "n01", .30, .55, ("cut", 0)),                # the hook: who falls in the rain ...
-    ("menunggu", "n02", .40, .80, ("cut", 0)),             # ... and that somebody is waiting: only her face, never who
+    ("rebah", "n01", .30, .95, ("cut", 0)),                # the hook: who falls in the rain, and for whom. Nothing about what comes at the end
     ("title", None, 0, 2.80, ("cut", 0)),
     ("jawapan", "n03", .50, .80, ("fade", .30)),           # before this
     ("dengar", "s01", .90, .60, ("cut", 0)),               # the recording
@@ -134,13 +137,14 @@ PLAN = [
     ("bilik", "s03", .40, 1.10, ("cut", 0)),
     ("hentak", "n07", 1.70, .70, ("cut", 0)),
     ("berani", "b03", .60, .60, ("cut", 0)),
-    ("lari", None, 0, 2.30, ("cut", 0)),
+    ("rempuh", None, 0, 3.60, ("cut", 0)),                 # how they got out of the house (the owner: "kenapa scene macam cacat dan lompat")
+    ("lari", None, 0, 6.00, ("cut", 0)),                   # the road: she falls, and he comes after them
     ("angkat", "n08", .50, .90, ("cut", 0)),
     ("jangan", "r01", .50, .80, ("cut", 0)),
     ("buruh", "b04", .40, .50, ("cut", 0)),
     ("ayahnya", "r02", .50, 1.00, ("cut", 0)),
     ("payung", "n09", .60, 1.50, ("cut", 0)),
-    ("siren", "n10", 1.30, 1.10, ("cut", 0)),
+    ("siren", "n10", 1.30, 2.00, ("cut", 0)),              # ... and Sofea comes out with the umbrella
     ("bangun", "a01", .70, 2.00, ("cut", 0)),
     ("hospital", "n11", .90, .70, ("black", .60)),         # the night
     ("doktor", "d01", .50, .80, ("cut", 0)),
@@ -152,9 +156,11 @@ PLAN = [
     ("kembali", "r05", .60, 1.00, ("cut", 0)),
     ("berdiri", "i04", .60, 1.30, ("cut", 0)),
     ("lepas", "n13", .60, 1.60, ("cut", 0)),
-    ("mahkamah", "n14", .70, .80, ("white", .50)),         # months later
-    ("kongsi", "s04", .50, .90, ("cut", 0)),
-    ("hujan", "a02", .90, .80, ("cut", 0)),
+    ("mahkamah", "n14", .70, .60, ("white", .50)),         # months later: he in the dock ...
+    ("fasakh", "n14a", .60, 2.80, ("cut", 0)),             # ... and both women free
+    ("gerai_buka", "n14b", .40, .80, ("cut", 0)),
+    ("kongsi", "s04", .80, .90, ("fade", .40)),            # other days: soft changes
+    ("hujan", "a02", 1.10, .80, ("fade", .40)),
     ("empat", "n15", .60, 1.40, ("cut", 0)),
     ("hakim", "n16", 1.20, .90, ("fade", .40)),
     ("budi", "h01", .60, .80, ("cut", 0)),
@@ -171,8 +177,9 @@ LOOKED_AT = {"balai": "the first frame only, still invisible in the cross-fade: 
 ABOUT = dict(
     plot="Sambungan Satu Payung 4, episod terakhir. Sofea memperdengarkan rakaman Azli mengugut mereka, dan buat kali pertama dua isteri Azli pergi ke balai polis bersama-sama. Azli dapat tahu. "
          "Petang itu dalam hujan lebat dia datang mengamuk dan mengangkat tangan pada Shila. Rizal, dari tapak binaan seberang jalan, berdiri di depan anaknya dan menahan pukulan sampai rebah. "
+         "Sofea keluar membawa payungnya, dan Shila memayungi ayahnya. "
          "Di hospital yang sama tempat Shila pernah dirawat, Mira meletakkan gelang kahwin itu di tapak tangan Rizal untuk disimpan bagi Shila. Dia memaafkan Rizal, tetapi tidak kembali sebagai "
-         "isteri. Beberapa bulan kemudian Mira dan Sofea membuka gerai kuih, dan dua ibu serta dua anak berkongsi satu payung. Lalu sebuah kereta hitam berhenti: Hakim, lelaki kaya yang dulu "
+         "isteri. Beberapa bulan kemudian Azli dihadapkan ke mahkamah, dan Mahkamah Syariah meluluskan fasakh Mira dan Sofea. Mereka membuka gerai kuih, dan dua ibu serta dua anak berkongsi satu payung. Lalu sebuah kereta hitam berhenti: Hakim, lelaki kaya yang dulu "
          "membayar bil hospital Shila, datang semula dengan satu soalan.",
     people="Mira (isteri), Shila (anak), Sofea (isteri pertama Azli), anak kecil Sofea, Rizal (suami pertama Mira, buruh binaan, kemudian pesakit hospital), Azli (suami kedua), Doktor, "
            "Hakim (lelaki kaya pertama dari episod 1, kali pertama bernama)",
@@ -181,4 +188,4 @@ ABOUT = dict(
     end="TAMAT",
     captions=["Lelaki yang dulu biarkan Mira kehujanan, hari ini rebah dalam hujan melindungi anaknya. Mira maafkan dia, tapi tak kembali. Kalau anda Mira, adakah anda buat pilihan yang sama?",
               "Dulu satu payung untuk tiga orang. Sekarang satu payung untuk dua ibu dan dua anak. Siapa yang pernah jadi payung anda, walaupun dia pernah lukakan anda?",
-              "Mira sangka semuanya sudah berakhir. Rupanya ada seorang lagi yang menunggu dia. Siapa agaknya? Teka dulu, baru tengok sampai habis."])
+              "Dia tak lari. Dia peluk anaknya, dan biarkan dirinya jadi payung. Apa pengorbanan ayah anda yang anda tak pernah lupa?"])

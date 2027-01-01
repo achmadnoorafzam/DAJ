@@ -4,7 +4,7 @@ As a program:  hear.py spans.json model i n   checks every n-th line of the fini
 import difflib
 import re
 
-SPELLING = {"kawin": "kahwin"}                                            # the recogniser's way to write a word it heard correctly
+SPELLING = {"kawin": "kahwin", "fasak": "fasakh", "sofia": "sofea"}                                            # the recogniser's way to write a word it heard correctly
 
 
 def letters(s):

@@ -94,9 +94,7 @@ def soalan(s, t0, tq, tk, t1, t2):
 
 def compose(tl):
     s, B, W, E = Score(), tl.t, tl.w, tl.e
-    question(s, 0, W("n01", "melindungi") - .25, B("menunggu"))
-    bars(s, B("menunggu"), W("n02", "rupanya") - .2, (("C3 G3 C4 E4 G4 E4", "C4 E4 G4"),), 42, 74)
-    held(s, W("n02", "rupanya") - .2, B("title"), "A2 E3 A3", 52, 100)
+    question(s, 0, W("n01", "melindungi") - .25, B("title"))
     motif(s, B("title"), B("jawapan"))
     gold(s, B("jawapan"), W("n03", "gelang") - .1, W("n03", "tapi") - .2, False)
     bars(s, W("n03", "tapi") - .2, B("dengar"), (("D2 A2 D3 F3 A3 F3", "D3 F3 A3"),), 38, 62)
@@ -117,9 +115,12 @@ def compose(tl):
     th = tl.s("n07") - .62                                           # the door: everything stops before it, and falls with it
     s.chord("pf", th, 2.6, "A0 A1 E2", 72)
     s.chord("tr", th + .6, B("berani") - th - .6, "A2 E3 A3", 46)
-    held(s, B("berani"), B("lari"), "A1 E2 A2", 54, 96)
-    falling(s, B("berani") + .2, (B("lari") - B("berani")) * .9, 60, ("vc", "hn"), -2)
-    hammer_(s, B("lari"), B("angkat"))
+    held(s, B("berani"), B("rempuh"), "A1 E2 A2", 54, 96)
+    falling(s, B("berani") + .2, (B("rempuh") - B("berani")) * .9, 60, ("vc", "hn"), -2)
+    hammer_(s, B("rempuh"), B("lari"))
+    hammer_(s, B("lari"), B("lari") + 2.95)
+    s.chord("pf", B("lari") + 3.05, 2.4, "A0 A1 E2", 70)             # he stands in the door
+    held(s, B("lari") + 3.0, B("angkat"), "A1 E2 A2", 54, 100)
     discovery(s, B("angkat"), W("n08", "Dan") - .1, W("n08", "Rizal") - .25, W("n08", "berdiri") - .2)
     held(s, W("n08", "berdiri") - .2, B("jangan"), "D3 A3 D4", 56, 106)
     held(s, B("jangan"), B("buruh"), "D2 A2 D3", 46, 66)
@@ -127,7 +128,7 @@ def compose(tl):
     bars(s, B("ayahnya"), B("payung"), (("F2 C3 F3 A3 C4 A3", "F3 A3 C4"), ("G2 D3 G3 B3 D4 B3", "G3 B3 D4")), 40, 84)
     menjadi_payung(s, B("payung"), W("n09", "peluk") - .5, W("n09", "jadi") - .2, B("siren"))
     shock(s, B("siren"), W("n10", "Tapi") - .2)
-    bars(s, W("n10", "Tapi") - .2, B("bangun"), (("A2 E3 A3 C4 E4 C4", "A3 C4 E4"),), 38, 62)
+    bars(s, W("n10", "Tapi") - .2, B("bangun"), (("A2 E3 A3 C4 E4 C4", "A3 C4 E4"), ("F2 C3 F3 A3 C4 A3", "F3 A3 C4")), 38, 64)
     bars(s, B("bangun"), B("hospital"), (("D2 A2 D3 F3 A3 F3", "D3 F3 A3"), ("F2 C3 F3 A3 C4 A3", "F3 A3 C4"), ("E2 B2 E3 G#3 B3 G#3", "E3 G#3 B3")), 42, 96)
     rising(s, W("a01", "payungkan") - .2, .6, 1.6, 62, ("mb",), 5, 3)
     # the night
@@ -140,8 +141,10 @@ def compose(tl):
     bars(s, B("kahwin"), B("kembali"), (("C3 G3 C4 E4 G4 E4", "C4 E4 G4"), ("A2 E3 A3 C4 E4 C4", "A3 C4 E4")), 38, 66)
     maaf(s, B("kembali"), B("berdiri"), W("i04", "Tapi") - .2, B("lepas"), B("mahkamah"))
     # months later
-    tg = W("n14", "Aku") - .2
-    bars(s, B("mahkamah"), tg, (("A2 E3 A3 C4 E4 C4", "A3 C4 E4"), ("G2 D3 G3 B3 D4 B3", "G3 B3 D4")), 38, 62)
+    tk, tg = max(W("n14a", "fasakh") + .70, W("n14a", "kami") - .05), B("gerai_buka")
+    bars(s, B("mahkamah"), B("fasakh"), (("A2 E3 A3 C4 E4 C4", "A3 C4 E4"),), 38, 60)
+    bars(s, B("fasakh"), tk, (("F2 C3 F3 A3 C4 A3", "F3 A3 C4"), ("G2 D3 G3 B3 D4 B3", "G3 B3 D4")), 40, 74)            # both women are free
+    bars(s, tk, tg, (("C3 G3 C4 E4 G4 E4", "C4 E4 G4"), ("F2 C3 F3 A3 C4 A3", "F3 A3 C4")), 44, 92)
     bars(s, tg, B("kongsi"), (("C3 G3 C4 E4 G4 E4", "C4 E4 G4"), ("F2 C3 F3 A3 C4 A3", "F3 A3 C4")), 46, 80)
     bars(s, B("kongsi"), B("hujan"), (("A2 E3 A3 C4 E4 C4", "A3 C4 E4"), ("F2 C3 F3 A3 C4 A3", "F3 A3 C4"), ("G2 D3 G3 B3 D4 B3", "G3 B3 D4")), 40, 78)
     bars(s, B("hujan"), B("empat"), (("C3 G3 C4 E4 G4 E4", "C4 E4 G4"), ("G2 D3 G3 B3 D4 B3", "G3 B3 D4")), 46, 82)

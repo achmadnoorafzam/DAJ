@@ -69,8 +69,9 @@ in the picture what the line does not say, and let people act one after the othe
 
 **4. Music and sounds.** `score.py` and `sound.py`, times taken from words and shots, then `studio mix`: every line at least 10 dB above the background.
 
-**5. Audit.** `studio audit <ep>` until every row says ok or was looked at and explained in LOOKED_AT. Then a contact sheet of the whole film, and
-read the captions in one go.
+**5. Audit.** `studio audit <ep>` until every row says ok or was looked at and explained in LOOKED_AT. Then `studio joins <ep>`: the last picture of every shot next to
+the first one of the following shot. How did everybody get there, and where does what they hold come from? If you cannot see it, a shot is missing. Then a contact sheet of the
+whole film, and read the captions in one go.
 
 **6. Film.** `studio render <ep>` (in the background if the film is long), `studio check <ep>`, `studio listen <ep>`. Both have to pass; look at the rendered hook,
 hardest line, turn and closing card once more.
