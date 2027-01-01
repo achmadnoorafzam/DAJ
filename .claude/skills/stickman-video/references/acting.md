@@ -280,5 +280,12 @@ In `episodes/gelang_ditebus`: a forearm in close-up with a bruise and gold bangl
 on the hip (`mendukung`), two women on a sofa with a child at the knee (`duduk`), a person who walks with an umbrella over a child (`Berpayung`), a man with a cement sack on his shoulder (`pikul`), one
 bangle from hand to hand (`dengan_gelang`, `hulur`).
 
+In `episodes/satu_jam`: a big phone in front of a blurred room, a finger that comes in, hesitates and taps (`skrin`, `jari`, `riak`, `kabur`), somebody laughing on a sofa, somebody working at a table with a screwdriver (`malam_a`, `malam_b`,
+`kerja`), a repair shop (`bengkel`, `kaunter`, `papan`), a hand that wipes the cracks out of a glass (`kaca`, `retak`, `tangan`, `alas`), a fall from the sofa on to the knees and then flat on the floor (`a_tua`: `body(lean=90)` with both
+feet planted behind), lying at an edge and reaching down (`tiarap`), money from hand to hand (`duit`, `setahun`).
+
+**A divided screen** (two pictures at once, above and below): `from split import *`, and read the docstrings of `engine/split.py`; sheet 10 shows it. Both halves are ordinary scenes with a camera of their own, only the feet
+stand elsewhere: `camy(z, FA)` above, `camy(z, FB)` below. The words of B stand below the line down to y 1050, so his head begins lower than that.
+
 **A pose that Actor does not know**: `person(c, look, pose(x=, y=, s=, f=, lean=, aF=, aB=, lF=, lB=, ...), face, t, seed)` draws any pose from the same
 bones. Look at frames of it (`studio frames`) before you trust it.

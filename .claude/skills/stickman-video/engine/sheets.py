@@ -451,7 +451,90 @@ def series(folder):
     S.save(folder, "9-watak-siri")
 
 
-SHEETS = (cast, bones, moods, movement, poses, things, places, screen, series)
+def divided(folder):
+    """The divided screen of the series "Dua Pilihan" (split.py): where everything stands, and what the line between the two can do."""
+    import split as L
+    S = Sheet("10 · SKRIN TERBAHAGI", "Siri \"Dua Pilihan\": orang yang sama, dua pilihan.", 2000, 1330)
+    c, k, x0, y0 = S.c, 1120 / H, 60, 165
+
+    def half(feet, works):
+        v = (560, camy(1.36, feet), 1.36)
+
+        def fn(q):
+            living(q, *v, 0.0, night=True)
+            with cam(q, *v):
+                sets.clock_face(q, 855, 930, 50, 10.0)
+                m = Actor("man", 450, f=1, e=ex(eye=.85, ly=.9, lx=.35, mc=.05, mw=.17) if works else JOY).sit(-3, -2)
+                if works:
+                    props.chair(q, 450, GY - 98)
+                    m.hands(-2, -1, F=(84, 24), B=(70, 34)).draw(q, 1.0)
+                    props.desk(q, 690, GY - 164, 360)
+                    props.phone(q, 590, GY - 172, 1.1, 90, .4)
+                else:
+                    props.sofa(q, 560, GY - 98, 500)
+                    m.hands(-2, -1, F=(66, 32), B=(58, 60)).hold("F", lambda u, x, y: props.phone(u, x + 4, y - 26, 1.6, 8)).draw(q, 1.0)
+        return fn
+    top, low = half(L.FA, False), half(L.FB, True)
+
+    def put(draw, src, x, y, w):
+        """Part src (left, top, right, bottom) of a whole screen, w wide at x, y."""
+        s = skia.Surface(W, H)
+        draw(s.getCanvas())
+        r = skia.Rect.MakeXYWH(x, y, w, w * (src[3] - src[1]) / (src[2] - src[0]))
+        c.drawImageRect(s.makeImageSnapshot(), skia.Rect.MakeLTRB(*src), r, skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kLinear))
+        c.drawRect(r, P(INK, 1, 4))
+        return r.bottom()
+
+    def whole(q):
+        L.halves(q, top, low)
+        L.words(q, "Seronok!", "A", 1, 0, 9)
+        L.words(q, "Gagal lagi...", "B", 1, 0, 9)
+        L.pill(q, "MALAM 100")
+        L.badges(q)
+    put(whole, (0, 0, W, H), x0, y0, W * k)
+    Y = lambda y: y0 + y * k
+    a, b, r, d = L.SAFE
+    c.drawRect(skia.Rect.MakeLTRB(x0 + a * k, Y(b), x0 + r * k, Y(d)), P("#4a7fd0", 1, 4))
+    for y, name, sub, dy in ((b, "Kawasan selamat: y 269-1248", "x 65-1015, bebas daripada butang Facebook", 6), (L.FA, "Kaki A: y 732", "", -14), (L.MID - 74, "Ayat A: y 826", "merah, 72 px, lima perkataan", 2),
+                             (L.MID, "Garisan emas: y 900", "pil masa di atasnya", 30), (L.MID + 130, "Ayat B: y 1030", "hijau. Seorang bercakap pada satu masa", 20), (L.FB, "Kaki B: y 1642", "910 px di bawah kaki A", 6)):
+        col = "#4a7fd0" if y == b else RED
+        c.drawLine(x0 + (0 if y in (L.FA, L.FB) else r if y in (b, L.MID) else 800) * k, Y(y), x0 + W * k + 26, Y(y), P(col, 1, 3))
+        S.label(x0 + W * k + 40, Y(y) + dy, name, sub or None, "left")
+    x = 1230
+    text(c, "Garisan itu hidup", x, 215, font("Baloo2-ExtraBold", 38), RED, 1, "left")
+
+    def opening(q):
+        L.halves(q, top, low)
+        L.board(q, [("Satu jam setiap malam.", -18, 76, "#ffffff"), ("TELEFON SAMA. HIDUP BERBEZA.", 62, 50, L.YELLOW)], 1)
+        L.badges(q, gap=146)
+
+    def bends(q):
+        L.halves(q, top, low, bend=120, x=620)
+        props.phone(q, 620, L.MID + 62, 2.2, 14, 0)
+        L.badges(q)
+
+    def torn(q):
+        L.halves(q, top, low, x=620, torn=9)
+        props.phone(q, 620, L.MID + 30, 2.2, 14)
+        L.badges(q)
+
+    def closing(q):
+        L.halves(q, top, low)
+        L.board(q, [("Belum terlambat.", -16, 98, "#ffffff"), ("Malam ni, kau A atau B?", 76, 76, L.YELLOW)], 1, h=246)
+        L.badges(q, gap=146)
+    for i, (fn, name, sub) in enumerate(((opening, "Papan pembuka", "board: dua baris"), (bends, "Melentur", "halves(bend=120)"), (torn, "Putus", "halves(torn=saat)"), (closing, "Kad penutup", "soalan yang sama setiap episod"))):
+        xx, yy = x + i % 2 * 366, 240 + i // 2 * 330
+        S.label(xx + 172, put(fn, (0, 560, W, 1310), xx, yy, 344) + 36, name, sub)
+    y = 960
+    text(c, "Yang sama dalam setiap episod", x, y, font("Baloo2-ExtraBold", 38), RED, 1, "left")
+    for i, q in enumerate(("Orang, barang dan masa yang sama, atas dan bawah", "Hanya satu pilihan kecil yang berbeza", "A nampak menang dahulu", "Di hujung, sesuatu melintasi garisan dan B menolong A",
+                           "Soalan penutup: kau A atau B?", "Semua tulisan di tengah: sesuai untuk iklan juga")):
+        c.drawCircle(x + 10, y + 44 + i * 48, 6, P(RED))
+        text(c, q, x + 32, y + 53 + i * 48, font("Poppins-SemiBold", 24), DARK, 1, "left")
+    S.save(folder, "10-dua-pilihan")
+
+
+SHEETS = (cast, bones, moods, movement, poses, things, places, screen, series, divided)
 
 
 def _write(q):

@@ -313,6 +313,12 @@ def script(a):
     long = " ".join(([f"{sec // 60} minit"] if sec >= 60 else []) + ([f"{sec % 60} saat"] if sec % 60 else []))
     size = f", saiz {os.path.getsize(f) / 1e6:.1f} MB" if os.path.exists(f) else ""
     rows = "".join(f"<tr><td><b>{e(who.get(w, w.capitalize()))}</b>{' (pencerita)' if n else ''}</td><td>{e(t)}</td></tr>" for _, w, n, t, *_ in s.LINES)
+    head, first = "Skrip penuh", "Siapa"
+    if not s.LINES:                                                       # music and words only: what one reads on the screen, and when
+        import check as ch
+        place = {"A": "A, atas", "B": "B, bawah", "": "Tengah"}
+        rows = "".join(f"<tr><td><b>{int(t // 60)}:{int(t % 60):02d}</b> {place[h]}</td><td>{e(w)}</td></tr>" for t, h, w in ch.written())
+        head, first = "Semua tulisan pada skrin (video ini tanpa suara)", "Bila dan di mana"
     h2 = '<h2 style="font-family:Poppins;font-size:14pt">'
     page = f"""<html><head><meta charset="utf-8"></head><body style="font-family:Nunito;font-size:11pt;color:#2b2a33">
 <h1 style="font-family:Poppins;font-size:22pt">{e(s.TITLE)}</h1>
@@ -322,9 +328,9 @@ def script(a):
 <p><b>Watak:</b> {e(q['people'])}<br><b>Barang cerita:</b> {e(q['thing'])}<br><b>Kad penutup:</b> {e(q['end'])}</p>
 {h2}Cadangan kapsyen Facebook</h2>
 <ol>{''.join(f'<li>{e(c)}</li>' for c in q['captions'])}</ol>
-{h2}Skrip penuh</h2>
+{h2}{head}</h2>
 <table border="1" cellpadding="6" style="border-collapse:collapse;border-color:#d9d3c4;width:100%">
-<tr style="background-color:#ffe9a8"><td style="width:26%"><b>Siapa</b></td><td><b>Ayat</b></td></tr>{rows}</table>
+<tr style="background-color:#ffe9a8"><td style="width:26%"><b>{first}</b></td><td><b>Ayat</b></td></tr>{rows}</table>
 </body></html>"""
     dst = f[:-4] + "-skrip.html"
     os.makedirs(os.path.dirname(dst), exist_ok=True)

@@ -1,10 +1,13 @@
-# The series "Satu Payung": who they are, what has happened, what comes back
+# The two series: who they are, what has happened, what comes back
 
 A session does not remember the one before it. This page does. Read it when the user says *sambungan*, *cerita tadi*, *watak yang sama*, names a film, or
 speaks of "the wife", "the daughter", "the rich man" as if you knew them. After each new film write into it what has changed (section 7).
 
+There are two series, and they never mix. **"Satu Payung"** (sections 1-6): one family, told with voices, minutes long. **"Dua Pilihan"** (section 8): a divided screen, one man,
+two choices, 30-60 seconds of music and written words, nobody speaks.
+
 Contents: 1 what is wanted · 2 the people · 3 what has happened · 4 things and places · 5 how the last sequel was built · 6 what the owner likes ·
-7 keeping this page true
+7 keeping this page true · 8 the series "Dua Pilihan"
 
 ## 1. What is wanted
 
@@ -13,6 +16,7 @@ Contents: 1 what is wanted · 2 the people · 3 what has happened · 4 things an
 | "sambungan", "apa jadi lepas tu" | Go on from section 3. People, clothes, voices, wounds and things are as the last film left them. |
 | "watak yang sama, gaya yang sama", another story | The cast are actors: same looks, same voices, another family. Nothing from section 3 is mentioned, and the red umbrella stays in its series. |
 | all episodes as one film, "gabungkan", "filem penuh" | `episodes/satu_payung_penuh` is that film for episodes 1-5. Never join finished MP4 files, least of all the small copies in Drive: every part is made anew from the files of its old film (`bahagian.py`: leave shots out, keep their music and sounds), and `gabung.py` draws, mixes and joins. What a part changes stands in its own four short files. |
+| "perbandingan", "comparing", "atas bawah", "Dua Pilihan", motivation | Section 8: everything about that series is there. |
 | shorter, longer, as an advert, another ending | A copy of that episode's folder under a new name, beside the old one, so that the published film can be made again. Its `takes.json` lets `studio voice` repeat exactly the recordings of the film; only new lines are chosen anew. (Two old ones too: `s01` and `a01` of `satu_payung_2` come from the first film.) |
 
 The wishes for the story come from the user, word for word. Everything this page leaves open is free.
@@ -111,7 +115,7 @@ The hooks, titles, "SEBELUM INI" and closing cards of films 2-5 are out, and wit
 - Two things in the single films that do not quite fit, told to the owner: the picture "Isteri" on Azli's phone in film 2 showed a woman in a blue scarf with a bigger boy (not Sofea), and Sofea must have married Azli, and had a
   child with him, while Mira was still with Rizal or very soon after. The whole film repairs both (the phone, "BEBERAPA TAHUN KEMUDIAN"); that is how it is from now on.
 
-**Not in this series:** "Mak Masih Tunggu" (`episodes/mak_tunggu`, 0:45): a busy son, a mother who fell asleep hugging the phone.
+**Not in this series:** "Dua Pilihan" (section 8), and "Mak Masih Tunggu" (`episodes/mak_tunggu`, 0:45): a busy son, a mother who fell asleep hugging the phone.
 
 ## 4. Things and places
 
@@ -218,3 +222,46 @@ After each film of the series, before the commit:
 2. Section 2: the new row, or what is different about a known person. Section 3: what happened, five lines at most, and what is open now. Section 4: new things that carry
    meaning, with the function that draws them. Section 6: what the user said about the film, good or bad.
 3. The illustrated guide and the skill package in the user's Drive follow (SKILL.md, step 8).
+
+After an episode of "Dua Pilihan" the same with section 8: its row in the table, what happened in it, the things one can use again, what the owner said.
+
+## 8. The series "Dua Pilihan"
+
+The owner's words (1 January 2027): "1 siri stickman video tentang motivasi style jenis comparing. contoh video menegak 9:16. video atas tentang stickman A buat A. video bawah tentang
+stickman A buat B. berbeza hasil A dan B. video 30 hingga 60 saat sahaja. music dan teks sahaja." They saw a list of five episodes and a drawn sample of the first, and said "nak".
+
+**What was promised, so it is in every episode:**
+1. Above is A, below is B, **the same man** (look `man`) with the same thing at the same hour. The first picture is the same twice. Only one small choice differs.
+2. A seems to win first. B fails, and tries again. Nobody is mocked, and nobody preaches.
+3. In the end something crosses the line between them, and it is B who helps A. This is the signature of the series: hope, not "padan muka". A may choose again.
+4. The last words ask the same question: "Kau A atau B?" The captions for Facebook ask one, too, which people can answer with a story.
+5. 30-60 seconds. Music and written words only: no voices, no other sounds.
+6. All words stand in the middle of the screen. No button covers them, and the same file serves as an advert; `--ad` is not needed.
+
+**The frame** is `engine/split.py`, drawn on sheet 10: the line, the letters, the pill with the time, the plate for opening and closing words, a line that bends and tears. Red is always A, green
+always B. One half acts at a time, the other one waits and steps back a little (`dim`); then they change. Words: at most five, .9 s or longer. `studio audit` measures all of that as soon
+as a film uses split.py: outside the safe zone, over a face, over other words, gone too soon.
+
+**How a film without voices is made**: episode.md, last section. Copy `episodes/satu_jam`, not the template: its story.py counts in beats of music (100 a minute), so every cut and every gesture that matters
+falls on a beat, and its score.py is written for exactly these pictures.
+
+| episode | above: A | below: B | what happens in the end | |
+|---|---|---|---|---|
+| 1. Satu Jam | watches funny videos every night | learns to repair phones | three years later A's phone breaks, and B repairs it in a shop of his own | done: `episodes/satu_jam`, 0:54 |
+| 2. RM5 Sehari | spends it on sweet drinks | puts it into a tin | RM1,825 in a year. Both motorbikes break down: A goes into debt, B opens the tin. The empty tin crosses the line to A | idea |
+| 3. Hari Pertama: Kosong | no customer, closes the stall for good | no customer, opens again tomorrow | A stands in the queue at B's stall. His old sign "BUKA" comes back to him | idea |
+| 4. Kejap, Ya | the child shows a drawing, the father looks at his phone | he puts the phone away and looks | he is old, and A's child says "Kejap, ayah". The old drawing floats up to A | idea |
+| 5. Rehat | works without a stop | rests a little, goes on tomorrow | this time the busy one falls ill and the one who rested arrives. B hands him water, and a hand | idea |
+
+The owner knows all five; 2-5 are suggestions that nobody has chosen yet. Ask which one is next, or make the one they name.
+
+**Episode 1, "Satu Jam".** Night 1: two sofas, two phones, ten o'clock; A's finger takes the laughing cat, B's the screwdriver. Night 100: A "Seronok!", B has a short circuit, "Gagal lagi... Cuba lagi."
+One year: A is bored; a neighbour's phone lights up in B's hand, "Upah pertama: RM50". Three years: A "Masih sama.", his sofa patched; B has a shop, "BAIKI TELEFON". 3 TAHUN = 1,095 JAM for both of them. A's phone dies,
+slips out of his hand and lies on the line; the line bends under it and tears, A dives after it, B catches it: "Aku boleh baiki." He wipes the cracks away and hands it up through the gap; their hands meet.
+The line heals. MALAM 1 once more: A's finger goes to the cat, stops, and takes the other one. "Belum terlambat. Malam ni, kau A atau B?"
+Nobody has a name. B in his shop wears `man_kedai` (a green shirt, defined at the top of its shots.py). The neighbour and the man with the songkok are the cast's `neighbour` and `father` as actors.
+What the owner says about it: not heard yet. Write it here.
+
+**To use again** (`episodes/satu_jam/shots.py`): a big phone with two videos to choose from and the finger that taps (`skrin`, `jari`, `riak`; the videos `kucing`, `alat`), a table with an opened phone and tools (`meja`, `parts`, `driver`, `screen_play`),
+popcorn, a RM50 note (`popcorn`, `duit`), a repair shop with counter and sign (`bengkel`, `kaunter`, `papan`), a cracked glass that is wiped clean (`kaca`, `retak`), somebody lying at the edge of the line (`tiarap`),
+a montage in which A and B change pictures in turn (`ulang`), warm light that rises through the gap (`cahaya`).

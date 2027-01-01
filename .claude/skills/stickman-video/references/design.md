@@ -15,6 +15,7 @@ The approved pictures are `sheets/*.webp`; look at them before the first film of
 | `7-latar.webp` | places |
 | `8-bingkai.webp` | frame plan, caption colours, camera |
 | `9-watak-siri.webp` | who is who in the series "Satu Payung", with voices, and nine more faces |
+| `10-dua-pilihan.webp` | the divided screen of the series "Dua Pilihan": where everything stands, what the line can do |
 
 ## Locked
 
@@ -45,7 +46,7 @@ but as a copy with its own name, and say that it leaves the "Satu Payung" look, 
 
 ## The design lock
 
-`bash studio same` draws all nine sheets again and compares them with the approved ones (5 seconds). A head one pixel larger is found.
+`bash studio same` draws all ten sheets again and compares them with the approved ones (5 seconds). A head one pixel larger is found.
 Run it after any change in `engine/`, and once before the first film on a new machine.
 
 - "the design is unchanged": go on.

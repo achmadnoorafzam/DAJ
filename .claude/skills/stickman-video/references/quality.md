@@ -141,3 +141,12 @@ in one go: spelling, no Indonesian words, every line there. Then hand it over.
   them; a lower priority (`nice`, `chrt -i 0`) does not prevent that. Record first and draw afterwards, or give each its own processors, on a computer with four: `taskset -c 0-2 bash $S/studio voice ...`
   (three threads are about as fast as four) and `taskset -c 3 nice -n 15 bash $S/studio ...`. But three threads speak a little differently from four: the same number is another take. Lines that have to
   come out as in an older film (36 of 36 did, to the last digit of the score) need all processors, so draw later.
+- A man sat on his sofa, and in the next picture, from the same camera, he lay on the floor (`satu_jam`): between two shots with one camera everything has to go on. Write the whole movement once as a function of the time since the
+  first of these shots (`a_tua(u)`, `u = A.since("tiga", t)`), and let all of them draw it.
+- Somebody lying flat is `body(lean=90, hip=-.416, hipx=..., lF=, lB=)` with both feet planted behind, not a turned canvas: then the audit understands it, and the way down can be seen. The first version stretched his legs in one frame;
+  the feet now go back one after the other.
+- A thing from hand to hand: both hands aim at the same point of the world (`Wd(x, y)`), and that point is nearer than 115 px to both shoulders. The audit found three hand-overs in one film whose hands did not reach.
+- Their hands met, and both had their eyes shut: blinking follows `seed`. Before the last render look at the face in the two or three frames that carry the film, and take another seed if it blinks there.
+- A shop counter ended exactly at the edge of the picture, and its outline stood there as a thin dark line: whatever goes from side to side runs 100 px beyond both edges.
+- Words that came while the old picture was still fading lay across a face of that picture: after a `fade` let them pop in when it is over.
+- Music without voices is judged by a viewer and measured by you: look for notes a semitone apart that sound together, and print the loudness beat by beat. It has to sink before the turn and be strongest where the hands meet.

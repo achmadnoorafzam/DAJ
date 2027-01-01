@@ -1,6 +1,6 @@
 ---
 name: stickman-video
-description: Makes complete vertical stickman story videos (9:16, normally under 3 minutes and longer when asked, small file for Facebook, Reels and TikTok) with Malay voices, captions, music and sound effects, always with the same stickman design, the same natural movement and the same quality checks as the film "Satu Payung"; only the story changes. Use this skill whenever the user asks for a stickman video, "video stickman", "orang lidi", "kartun stickman", a new episode, a sequel ("sambungan"), another story with the same characters ("watak yang sama"), a touching or viral story video (kisah sedih, kisah keluarga, suami isteri, mak ayah, pengajaran) in the same style as before, a short animated advert with stickman characters, or any change to such a video (another ending, voice, caption, shorter version, ad version), even if they only give a story idea and never mention the skill.
+description: Makes complete vertical stickman story videos (9:16, normally under 3 minutes and longer when asked, small file for Facebook, Reels and TikTok) with Malay voices, captions, music and sound effects, always with the same stickman design, the same natural movement and the same quality checks as the film "Satu Payung"; only the story changes. Use this skill whenever the user asks for a stickman video, "video stickman", "orang lidi", "kartun stickman", a new episode, a sequel ("sambungan"), another story with the same characters ("watak yang sama"), a touching or viral story video (kisah sedih, kisah keluarga, suami isteri, mak ayah, pengajaran) in the same style as before, a short animated advert with stickman characters, a comparison or motivation video with a divided screen ("perbandingan", "atas bawah", "Dua Pilihan": music and text, no voices), or any change to such a video (another ending, voice, caption, shorter version, ad version), even if they only give a story idea and never mention the skill.
 ---
 
 # Stickman story films
@@ -25,7 +25,7 @@ user's project, `stickman-video/episodes/<name>/`, never inside the skill.
 
 | read | when |
 |---|---|
-| `references/series.md` | first of all: who everybody is, what has happened in the films so far, what the owner of this series likes |
+| `references/series.md` | first of all: the two series ("Satu Payung" with voices, "Dua Pilihan" with a divided screen and music only), who everybody is, what has happened, what the owner likes |
 | `references/story.md` | always, before writing: what makes people stay, comment and remember |
 | `references/episode.md` | always: the four files, times from spoken words, commands |
 | `references/acting.md` | always, before drawing: Actor, hands, movement rules, scenes to copy |
@@ -35,7 +35,7 @@ user's project, `stickman-video/episodes/<name>/`, never inside the skill.
 | `references/design.md` | before changing anything in `engine/`, or when the user wants another look |
 | `references/setup.md` | when something is not installed or blocked |
 
-Look at `references/sheets/1-watak.webp`, `9-watak-siri.webp`, `5-posisi.webp`, `6-barang.webp` and `7-latar.webp` once per session: it is quicker than
+Look at `references/sheets/1-watak.webp`, `9-watak-siri.webp`, `5-posisi.webp`, `6-barang.webp` and `7-latar.webp` (for "Dua Pilihan" also `10-dua-pilihan.webp`) once per session: it is quicker than
 reading code, and you will use what is there.
 
 You do not remember earlier sessions, and the user will talk as if you did. What they liked is not lost: people, faces and movement are in `engine/`, their stories
@@ -46,6 +46,8 @@ in `references/series.md`, their films in `stickman-video/episodes/`. Three lock
 
 Tell the user in one line which story you are going to tell, then work through all of it without asking; they want a finished video. Write to them
 in the language they use (so far Malay), in short plain sentences, without technical words.
+
+A film of music and written words only (series "Dua Pilihan") skips everything about voices: steps 2 and `listen`, and the installation of them. It starts as a copy of `episodes/satu_jam`: episode.md, last section.
 
 **0. Ready?** `bash $S/studio doctor`. If something is missing: `bash $S/setup.sh draw`, and `bash $S/setup.sh voice` in the background while you write.
 Then `bash $S/studio same`: the stickman is still the approved one.

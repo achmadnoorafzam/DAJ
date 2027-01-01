@@ -73,7 +73,7 @@ Run them with `bash <skill>/studio ...`; `bash studio --help` lists them all.
 | afterwards | `check <ep>`, `listen <ep>` | 15 s, 60 s |
 | all of it | `make <ep>` = audit + mix + render + check | 2.5 minutes per minute of film |
 | paid advert | add `--ad` to audit, render, check, listen → `<name>-iklan.mp4` | |
-| the page for the archive | `script <ep> 03` → `<name>-skrip.html`: story, captions for the upload, every line | 1 s |
+| the page for the archive | `script <ep> 03` → `<name>-skrip.html`: story, captions for the upload, every line (a film without voices: every text on the screen) | 1 s, 20 s |
 | are these the approved people? | `same` (drawing), `voices` (voices; `voices <package>` fetches the originals first) | 5 s, 3 s |
 | a copy below 6.4 MB | `small <ep>` → `<name>-kecil.mp4`, for an archive or chat that refuses big files | 10-40 s |
 
@@ -81,3 +81,15 @@ A single slow command may run longer than a tool call allows: start `voice` and 
 file and look at it from time to time. Do not run `voice`, `listen` and `render` at the same moment; each of them uses the whole machine.
 
 `voice` compares text and delivery with what was recorded: changing one word records that line again, moving a shot does not.
+
+## A film without voices: music and written words
+
+`episodes/satu_jam` is the pattern (series "Dua Pilihan": series.md, 8). Nothing has to be installed for voices, and `voice`, `listen` and takes.json are not needed.
+
+- story.py: `VOICES, LINES = {}, []`. Count the shots in beats and make the music at the same speed, then pictures and music move together: `BEAT = .6` (100 a minute), and `PLAN` from rows `(shot, beats, transition)`
+  with the small helper `_film`. In shots.py and score.py `from story import BEAT as K`: a gesture at `3 * K` is exactly on a beat.
+- Words on the screen belong to shots.py: for a divided screen `words`, `pill`, `board` of split.py, otherwise `title_words` and `end_words`. Each needs a third of a second, and another second for every 17 letters.
+- score.py has to carry the whole story: an idea of its own for each side, a pause before the turn, the answer when something is finished. Write the lines yourself (`Score.note`, `.line`, `.chord`); the
+  moods in cues.py are made to lie under voices. sound.py may be empty, then `mix` brings the music alone to -14 LUFS.
+- `plan`, `sheet`, `audit`, `joins`, `mix`, `render`, `check`, `script` work as always. `audit` has two more rows for the words of a divided screen, and `script` lists everything that can be read, with its time.
+- Look at the film once without sound: does one understand it? Most people on Facebook see it like that first.
