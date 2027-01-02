@@ -443,19 +443,29 @@ def voices(a):
 
 def package(a):
     """One file with the whole skill. Later sessions take the original voices from it, so it is not made without them."""
+    import multiprocessing as mp
     import zipfile
     sys.path[:0] = [ENGINE, os.path.join(ENGINE, "audio")]
     import samples
+    import sheets
     n, top = samples.count()
     if n < top:
         sys.exit(f"only {n} of {top} approved voice recordings are here; get the originals first (references/audio.md, section 1)")
     dst = os.path.join(os.path.abspath(a.episode), "stickman-video.skill")
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     files = sorted(os.path.join(d, f) for d, _, fs in os.walk(SKILL) if "__pycache__" not in d for f in fs if not f.startswith(".") and not f.endswith(".pyc"))
+    pics = [f for f in files if f.endswith(".webp")]
+    with mp.get_context("spawn").Pool(min(4, os.cpu_count() or 1)) as pool:
+        small_ = dict(zip(pics, pool.map(sheets.light, pics, chunksize=1)))
     with zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as z:
         for f in files:
-            z.write(f, os.path.join("stickman-video", os.path.relpath(f, SKILL)))
-    print(f"{dst}  {os.path.getsize(dst) / 1e6:.1f} MB, {len(files)} files, {n} voices")
+            name = os.path.join("stickman-video", os.path.relpath(f, SKILL))
+            if f in small_:
+                z.writestr(name, small_[f])
+            else:
+                z.write(f, name)
+    mb = os.path.getsize(dst) / 1e6
+    print(f"{dst}  {mb:.1f} MB, {len(files)} files, {n} voices" + ("" if mb < 7.4 else "   (too large for the Drive connection: SKILL.md, step 8)"))
 
 
 def main():

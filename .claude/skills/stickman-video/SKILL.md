@@ -95,10 +95,10 @@ many folders there are, the owner said so: folder "Satu Payung 4 (Gelang yang di
 that `studio small <ep>` makes ("Judul (salinan kecil).mp4"), and ask them to drag the full MP4 into the same folder.
 
 If the skill itself has changed (a new person, voice or thing, the series book), the package in the `Skill` folder has to follow, because later sessions take the
-original voices from it: `bash $S/studio package <folder>`, rename the old file "stickman-video (versi lama, <day>).skill" and move it to the folder "Versi lama", upload the
-new one as "stickman-video.skill". The Drive
-connection takes about 7.5 MB and the package has 7.7 MB since sheet 11, so it is refused now. Leave nothing out: hand the file to the user with the file tool, ask them to put it into `Skill`
-themselves, and rename nothing before it is there (the old package still holds all eleven voices). The same with the illustrated guide, if it ever grows that large. Upload pictures with `disableConversionToGoogleType`, or Drive makes a text document of them.
+original voices from it: `bash $S/studio package <folder>`, upload it as "stickman-video.skill", then rename the old file "stickman-video (versi lama, <day>).skill" and move it
+to the folder "Versi lama". The Drive connection takes about 7.4 MB. The package has 7.0 MB, because `package` rounds the edges on its sheets by a step nobody can see. If it outgrows
+that, leave nothing out: hand the file to the user with the file tool, ask them to put it into `Skill` themselves, and rename nothing before it is there (the old package still holds
+all eleven voices). The same with the illustrated guide, if it ever grows that large. Upload pictures with `disableConversionToGoogleType`, or Drive makes a text document of them.
 
 ## Why nothing looks broken, and how to keep it so
 
