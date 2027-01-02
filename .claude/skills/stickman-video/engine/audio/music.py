@@ -71,6 +71,40 @@ class Score:
         self.c.append(("pf", t1 - .02, 64, 0))
 
 
+class Beats:
+    """A Score that counts in beats instead of seconds, for films whose shots change on the beat (no voices): m = Beats(Score(), BEAT)."""
+    def __init__(self, s, beat):
+        self.s, self.k = s, beat
+
+    def note(self, inst, b, d, p, v, loose=.005):
+        for i in (inst if isinstance(inst, tuple) else (inst,)):
+            self.s.note(i, b * self.k, d * self.k, p, v, loose)
+
+    def chord(self, inst, b, d, names, v, roll=0.0):
+        """roll is in seconds: how long after one another the notes start."""
+        self.s.chord(inst, b * self.k, d * self.k, names, v, roll)
+
+    def line(self, inst, b, text, v, legato=1.02, shape=0.0):
+        for i in (inst if isinstance(inst, tuple) else (inst,)):
+            self.s.line(i, b * self.k, self.k, text, v, legato, shape)
+
+    def arp(self, inst, b, d, names, v, n, ring=1.6):
+        self.s.arp(inst, b * self.k, d * self.k, names, v, n, ring)
+
+    def swell(self, inst, *pts):
+        self.s.swell(inst, *((b * self.k, v) for b, v in pts))
+
+    def pedal(self, *bs):
+        """Pedal down from each beat to the next one."""
+        for a, b in zip(bs, bs[1:]):
+            self.s.pedal(a * self.k, b * self.k)
+
+    def motif(self, inst, times, v=60, at=4, ring=1.0, last=2.0):
+        """The four notes of every film, G C D E, on the beats given. Three times = a question, four = the answer. at = octave of the G."""
+        for i, (b, p) in enumerate(zip(times, ("G", "C", "D", "E"))):
+            self.note(inst, b, last if i == len(times) - 1 else max(ring, times[i + 1] - b), p + str(at if i == 0 else at + 1), v + 3 * i, .003)
+
+
 def render(score, out, total):
     """One wav per stem (dry, stereo, float)."""
     os.makedirs(out, exist_ok=True)

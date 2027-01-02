@@ -2,7 +2,7 @@
 
 audit  looks at every single frame before it is rendered: does each stickman have exactly the bones it should have, does every
        drawn hand belong to an arm, does anything jump from one frame to the next, does anybody glide without stepping, do captions
-       cover a face, can the words on a divided screen (split.py) be read.
+       cover a face, can the words on a divided screen (split.py) be read, does a calm film (CALM in story.py) stay calm.
 check  looks at the finished MP4 the way Facebook and a viewer will: format, size, loudness, black or frozen pictures, holes in
        the sound, picture and sound in step, no dangerous flashing."""
 import collections
@@ -16,6 +16,7 @@ import tempfile
 
 K = .1                                                                    # tiny canvas: only positions matter
 JUMP, BONE, NEAR, SLIDE = 70, .02, 2.5, 5                                # px per frame (film size), share of length, px, px per frame
+BUSY = 4                                                                  # px per frame from which the eye follows a movement (breathing and small nods stay below)
 
 
 def _moves(now, was):
@@ -37,7 +38,7 @@ def _still(now, was):
 
 def _words(seen, heads, safe):
     """What is wrong with the words of split.py in one frame: [(words, what)]. heads: (x, y, radius) of every face."""
-    out, big = [], [(w, b) for w, b, a in seen if a > .5]
+    out, big = [], [(w, b) for w, b, a, _ in seen if a > .5]
     for i, (w, (x0, y0, x1, y1)) in enumerate(big):
         if x0 < safe[0] or y0 < safe[1] or x1 > safe[2] or y1 > safe[3]:
             out.append((w, "leaves the safe zone"))
@@ -64,6 +65,19 @@ def _too_short(frames, fps):
     return out
 
 
+def _calm(shot, t, seen, moved):
+    """What breaks the promise of a calm film (CALM = True in story.py) in one frame. moved: [(half, its biggest movement in px, camera moved, pose moved)]"""
+    out, plates = [], {p for _, _, a, p in seen if a > .5}
+    if len(plates) > 1:
+        out.append(("calm", shot, t, "words", "two texts at once: " + " + ".join(sorted(plates)), 0))
+    if any(cam for _, _, cam, _ in moved):
+        out.append(("calm", shot, t, "camera", "the camera moves", 0))
+    fast = {h: (d, how) for h, d, _, how in moved if d > BUSY}
+    if len(fast) == 2 and max(math.dist(u, v) for u, v in zip(*(how for _, how in fast.values()))) > 1.5:       # the same thing happening to both is one movement
+        out.append(("calm", shot, t, "A and B", "both halves move at once", 0))
+    return out
+
+
 def _part(args):
     """Frames a..b -> lists of findings. One process per part."""
     a, b = args
@@ -77,6 +91,8 @@ def _part(args):
     gs = captions.groups(T)
     prev, pshot, out, people, hands, shown = {}, None, [], 0, 0, {}
     split = sys.modules.get("split")                                      # the film has a divided screen with words of its own
+    story = sys.modules["story"]
+    calm, both = split and getattr(story, "CALM", False), getattr(story, "TOGETHER", {})     # TOGETHER: {"shot": "why both halves act at once here"}
     for fr in range(a, b):
         t = fr / FPS
         rig.TRACE = []
@@ -125,7 +141,7 @@ def _part(args):
             cur.setdefault((look, seed), []).append((q, local, zoom, at((540, 960))))
         if split:
             out += [("words", sh.name, t, w, what, 0) for w, what in _words(split.SEEN, heads, split.SAFE)]
-            for w, _, al in split.SEEN:
+            for w, _, al, _ in split.SEEN:
                 if al > .6:
                     shown.setdefault(w, set()).add(fr)
         hands += len(drawn)
@@ -135,10 +151,14 @@ def _part(args):
         for h in joints:
             if min((math.dist(h, d) for d in drawn), default=9e9) > NEAR:
                 out.append(("hand", sh.name, t, "?", f"no hand drawn at {h[0]:.0f},{h[1]:.0f}", 0))
+        moved = []
         if sh.name == pshot:
             for (look, seed), figs in cur.items():
                 for q, local, zoom, cam in figs:
                     old = min(prev.get((look, seed), ()), key=lambda o: sum(_moves(q, o[0]).values()), default=None)
+                    if calm and old:
+                        how = [tuple((u - v) * zoom for u, v in zip(local[k], old[1][k])) for k in ("head", "hF", "hB", "eF", "eB")]
+                        moved.append(("A" if q["head"][1] < split.MID else "B", max(math.hypot(*v) for v in how), math.dist(cam, old[3]) > .2, how))
                     if not old or math.dist(cam, old[3]) > 40 or abs(zoom / old[2] - 1) > .08:
                         continue                                          # new picture (cut, panel, thought bubble): nothing to compare
                     part, d = max(_moves(local, old[1]).items(), key=lambda m: m[1])
@@ -146,6 +166,8 @@ def _part(args):
                         out.append(("jump", sh.name, t, look, f"{part} moves {d * zoom:.0f} px in one frame", d * zoom))
                     elif "fF" in local and "fF" in old[1] and _still(local, old[1]) * zoom > SLIDE:
                         out.append(("glide", sh.name, t, look, f"both feet slide {_still(local, old[1]) * zoom:.0f} px in one frame", 0))
+        if calm and sh.name not in both:
+            out += _calm(sh.name, t, split.SEEN, moved)
         prev, pshot = cur, sh.name
     rig.TRACE = None
     return out, people, hands, shown
@@ -164,7 +186,7 @@ def written(step=6):
     for fr in range(0, int(T.total * FPS), step):
         split.SEEN = []
         render.frame(c, fr / FPS, False)
-        now = {w: "A" if b[3] < split.MID - 50 else "B" if b[1] > split.MID + 50 else "" for w, b, a in split.SEEN if a > .5}
+        now = {w: "A" if b[3] < split.MID - 50 else "B" if b[1] > split.MID + 50 else "" for w, b, a, _ in split.SEEN if a > .5}
         out += [(fr / FPS, half, w) for w, half in now.items() if w not in on]
         on = now
     split.SEEN = None
@@ -194,7 +216,7 @@ def audit(jobs=None):
     lasts = collections.Counter(map(name, found))
     for f in sorted(found, key=lambda f: (-f[5], f[2])):
         (kind, shot, t, who, what, _), key = f, name(f)
-        if key in seen or lasts[key] < {"reach": 10, "caption": 6, "glide": 6, "words": 6}.get(kind, 1):       # a passing moment nobody sees
+        if key in seen or lasts[key] < {"reach": 10, "caption": 6, "glide": 6, "words": 6, "calm": 4}.get(kind, 1):       # a passing moment nobody sees
             continue
         seen.add(key)
         rows.setdefault(kind, []).append((shot, t, who, what))
@@ -203,7 +225,8 @@ def audit(jobs=None):
     print(f"{N} frames, {people} figures, {hands} hands looked at")
     for kind, title in (("bone", "bones that change length"), ("hand", "hands without an arm / arms without a hand"), ("jump", "sudden jumps"),
                         ("glide", "figures that glide instead of walking"), ("reach", "hands that do not reach what they should touch"), ("caption", "captions over a face"),
-                        *((("words", "words on a divided screen: hidden, or outside the safe zone"), ("short", "words on a divided screen: gone too soon")) if frames else ())):
+                        *((("words", "words on a divided screen: hidden, or outside the safe zone"), ("short", "words on a divided screen: gone too soon")) if frames else ()),
+                        *((("calm", "calm film: two texts at once, both halves moving, or a moving camera"),) if getattr(story, "CALM", False) else ())):
         r = rows.get(kind, [])
         new = [q for q in r if q[0] not in okay]
         bad |= bool(new)

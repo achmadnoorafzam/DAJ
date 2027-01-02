@@ -12,7 +12,7 @@ stay in step when a line is recorded again. Cues meet edge to edge: give the end
         ...
         return s"""
 import numpy as np
-from music import P, Score
+from music import Beats, P, Score
 
 def question(s, t0, td, t1):
     """Opening hook. A minor question, and from td a warm answer in F / C. 5-7 s."""
