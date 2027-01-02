@@ -122,6 +122,10 @@ the one before ends. Silence is a cue too: before the hardest line the music may
 New music is rarely needed. If it is, write a cue in score.py in the same way as those in `engine/audio/cues.py` (same instruments, C major
 or A minor, the motif somewhere) and check it with `from music import audit`: it lists notes that rub.
 
+A film without voices needs music written for it, in beats: `m = Beats(Score(), BEAT)`, then `m.note("pf", 15, 2, "E5", 66)` starts on beat 15 and lasts two (`chord`, `line`, `arp`, `swell`, `pedal`, `motif` in the same way). Pattern: `episodes/rm5_sehari/score.py`.
+What keeps it calm: one instrument leads, the strings only hold; each thing has a colour of its own (music box = tin, celesta = sweet drink); a note of the melody does not ring into a chord a semitone away (shorten it); and nowhere a hole, so let held
+chords overlap by .05 of a beat.
+
 ## 6. Sounds: sound.py
 
 First the place, then the feet, then the few things the eye sees happen.

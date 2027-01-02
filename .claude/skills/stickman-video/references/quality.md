@@ -28,6 +28,7 @@ It draws every frame and measures it: bones, hands, jumps, gliding, reach, capti
 | figures that glide | x changes without steps | `.walk()`; for a step of 20-60 px also `.walk(t0, t0 + .4, x)` |
 | hands that do not reach `stops 40 px short` | the person stands too far away | move the person closer, or `.body(lean=8)`; ignore under 12 px if the picture looks right |
 | captions over a face | person too low or too big | camera up or smaller zoom; if it is a close-up, let the face sit higher |
+| calm film: two texts at once, both halves moving, a moving camera (only with `CALM = True`) | more than one thing asks to be looked at | let the second wait until the first is finished; if both have to act, `TOGETHER = {"shot": "why"}` in story.py |
 
 Look at every finding with `frames`. If it is meant to be so (a blow, a comic jump), write it down in story.py:
 `LOOKED_AT = {"slap": "she pulls her hand back in shock, checked frame by frame"}`. Never silence a finding without having looked.
@@ -149,4 +150,12 @@ in one go: spelling, no Indonesian words, every line there. Then hand it over.
 - Their hands met, and both had their eyes shut: blinking follows `seed`. Before the last render look at the face in the two or three frames that carry the film, and take another seed if it blinks there.
 - A shop counter ended exactly at the edge of the picture, and its outline stood there as a thin dark line: whatever goes from side to side runs 100 px beyond both edges.
 - Words that came while the old picture was still fading lay across a face of that picture: after a `fade` let them pop in when it is over.
+- "Kurangkan distraction" (the owner, after `satu_jam`): every room, clock, drifting camera, heart and second text had been made with care, and together they hid the two choices. Ask of everything on the screen: would the story miss it? Then take it out.
+- Two people on an empty ground, one fading into the other: for a third of a second there stood a ghost with two heads, and the colour of his money lay over both. In a room nobody notices it, on an empty ground everybody does. Let them go first and the next ones come
+  (`there`), and never move the background.
+- A hand that held the wrong thing after a turn: `hold(side, fn)` chooses the hand by the way he faces at `t0`, which is the start of the shot if nothing is said, and `hands(...)` by the way he faces at the end of the movement. After a turn give `hold` a `t0` after it.
+- Something lifted over the head looked like a hat, and the near arm lay across his face: let him face the other way and lift it with the far hand, a little in front of his head (`B_menghulur`).
+- The headlight of a repaired motorbike (`lights=1`) was the brightest thing in the film. A yellow lamp and a short soft beam say the same.
+- Both blinked in the same frame, because they are one man drawn twice: give the lower one another `seed` as soon as the two no longer do the same thing.
+- A straw that ended in his cheek, a cup that slid through a banknote: ask the pose for the mouth (`j.head`) while drawing, and decide for every moment what is in front.
 - Music without voices is judged by a viewer and measured by you: look for notes a semitone apart that sound together, and print the loudness beat by beat. It has to sink before the turn and be strongest where the hands meet.

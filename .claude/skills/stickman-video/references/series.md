@@ -212,6 +212,8 @@ Said by them about these films; it is the measure for every new one.
   seen leaving the house). Two shots without words close the gap now (`rempuh`, `lari`). Before rendering look at `studio joins`: the last and the first picture of neighbouring shots side by side. How did everybody, and every
   thing they hold, get there? It found seven more places in that film which nobody had named: a bangle, a telephone and a parked car that were gone in the next picture, a child's umbrella out of nowhere.
 - Episodes are counted within the series: "ini episod 4 siri Satu Payung, bukan episod 6". Never by the number of films in the archive.
+- Little to look at, so that one sees what matters: "kurangkan distraction" (after "Dua Pilihan 1"). What became of it: section 8, point 7. It was not said about the films with voices, which keep their places and their weather; but what moves or glitters
+  there without a reason in the story can go, too.
 
 ## 7. Keeping this page true
 
@@ -229,6 +231,7 @@ After an episode of "Dua Pilihan" the same with section 8: its row in the table,
 
 The owner's words (1 January 2027): "1 siri stickman video tentang motivasi style jenis comparing. contoh video menegak 9:16. video atas tentang stickman A buat A. video bawah tentang
 stickman A buat B. berbeza hasil A dan B. video 30 hingga 60 saat sahaja. music dan teks sahaja." They saw a list of five episodes and a drawn sample of the first, and said "nak".
+After episode 1 (2 January 2027): "buat episod 2. kurangkan distraction." So every episode from the second on is calm (point 7).
 
 **What was promised, so it is in every episode:**
 1. Above is A, below is B, **the same man** (look `man`) with the same thing at the same hour. The first picture is the same twice. Only one small choice differs.
@@ -237,31 +240,47 @@ stickman A buat B. berbeza hasil A dan B. video 30 hingga 60 saat sahaja. music 
 4. The last words ask the same question: "Kau A atau B?" The captions for Facebook ask one, too, which people can answer with a story.
 5. 30-60 seconds. Music and written words only: no voices, no other sounds.
 6. All words stand in the middle of the screen. No button covers them, and the same file serves as an advert; `--ad` is not needed.
+7. Calm, since episode 2. The place is empty, in one colour. The camera never moves. One of the two acts while the other one waits. One text at a time, always in the same place, on the line. Only the things that the
+   choice is about are there: no furniture, no wall, no clock, nobody in the background, no hearts, sparkles or steam, no quick montage, and no cross-fade in which people are seen double.
 
-**The frame** is `engine/split.py`, drawn on sheet 10: the line, the letters, the pill with the time, the plate for opening and closing words, a line that bends and tears. Red is always A, green
-always B. One half acts at a time, the other one waits and steps back a little (`dim`); then they change. Words: at most five, .9 s or longer. `studio audit` measures all of that as soon
-as a film uses split.py: outside the safe zone, over a face, over other words, gone too soon.
+**The frame** is `engine/split.py`. The calm one is on sheet 11: `plain`, `plinth`, `waits`, `there`, `say`, and `gate` for the way through the line. The colour of a half is the choice: cream = nobody has chosen yet, rose = A,
+mint = B, so at the end both halves are mint. Words of A are red, of B green, time and sums gold. At most five words, .9 s or longer. `CALM = True` in story.py lets `studio audit` watch over point 7; outside
+the safe zone, over a face and gone too soon it finds in every film with a divided screen. Sheet 10 shows the busy frame of episode 1 (rooms, words above and below the line, a line that bends and tears): only if the owner
+wants that one again.
 
-**How a film without voices is made**: episode.md, last section. Copy `episodes/satu_jam`, not the template: its story.py counts in beats of music (100 a minute), so every cut and every gesture that matters
-falls on a beat, and its score.py is written for exactly these pictures.
+**How a film without voices is made**: episode.md, last section. Copy `episodes/rm5_sehari`, neither the template nor `satu_jam`: its story.py counts in beats of music (a waltz, 90 a minute), so every cut and every gesture that
+matters falls on a beat, and its score.py is written for exactly these pictures.
 
 | episode | above: A | below: B | what happens in the end | |
 |---|---|---|---|---|
 | 1. Satu Jam | watches funny videos every night | learns to repair phones | three years later A's phone breaks, and B repairs it in a shop of his own | done: `episodes/satu_jam`, 0:54 |
-| 2. RM5 Sehari | spends it on sweet drinks | puts it into a tin | RM1,825 in a year. Both motorbikes break down: A goes into debt, B opens the tin. The empty tin crosses the line to A | idea |
+| 2. RM5 Sehari | spends it on sweet drinks | puts it into a tin | RM1,825 in a year. Both motorbikes break down: A goes into debt, B opens the tin. The empty tin crosses the line to A | done: `episodes/rm5_sehari`, 0:53 |
 | 3. Hari Pertama: Kosong | no customer, closes the stall for good | no customer, opens again tomorrow | A stands in the queue at B's stall. His old sign "BUKA" comes back to him | idea |
 | 4. Kejap, Ya | the child shows a drawing, the father looks at his phone | he puts the phone away and looks | he is old, and A's child says "Kejap, ayah". The old drawing floats up to A | idea |
 | 5. Rehat | works without a stop | rests a little, goes on tomorrow | this time the busy one falls ill and the one who rested arrives. B hands him water, and a hand | idea |
 
-The owner knows all five; 2-5 are suggestions that nobody has chosen yet. Ask which one is next, or make the one they name.
+The owner knows all five; 3-5 are suggestions that nobody has chosen yet. Ask which one is next, or make the one they name. Places in these ideas become one thing on the empty ground: a stall is a table with a sign, an illness is a bed.
 
 **Episode 1, "Satu Jam".** Night 1: two sofas, two phones, ten o'clock; A's finger takes the laughing cat, B's the screwdriver. Night 100: A "Seronok!", B has a short circuit, "Gagal lagi... Cuba lagi."
 One year: A is bored; a neighbour's phone lights up in B's hand, "Upah pertama: RM50". Three years: A "Masih sama.", his sofa patched; B has a shop, "BAIKI TELEFON". 3 TAHUN = 1,095 JAM for both of them. A's phone dies,
 slips out of his hand and lies on the line; the line bends under it and tears, A dives after it, B catches it: "Aku boleh baiki." He wipes the cracks away and hands it up through the gap; their hands meet.
 The line heals. MALAM 1 once more: A's finger goes to the cat, stops, and takes the other one. "Belum terlambat. Malam ni, kau A atau B?"
 Nobody has a name. B in his shop wears `man_kedai` (a green shirt, defined at the top of its shots.py). The neighbour and the man with the songkok are the cast's `neighbour` and `father` as actors.
+What the owner says about it: "kurangkan distraction". What moved or shone there without carrying the story: furniture, wallpaper, clocks and shelves, a camera that always drifts, both halves acting at once, hearts, sparkles and steam, letters that
+beat, up to four texts at a time, a quick montage, people with a line or two of their own.
+
+**Episode 2, "RM5 Sehari".** Twice the same man with RM5 in his hand, a tin to his left, a sweet drink to his right: "RM5 setiap hari. DUIT SAMA. HIDUP BERBEZA." Day 1: A puts the note down and drinks, "Beli air manis."; B looks at the cup, swallows, turns
+round and lets the note fall into the tin, "Simpan dalam tin." Day 1 to 365: nothing but the cup that empties and the tin that fills. "1 TAHUN = RM1,825": A turns his cup upside down, "Habis."; B looks into the window of his tin, "Masih ada."
+Both motorbikes smoke, "MOTOR ROSAK". A pulls out two empty pockets, "Terpaksa hutang."; B opens the tin and pays, and the lamp goes on, "Bayar tunai." A has sunk down beside his motorbike. B holds the empty tin up through the line, "Mula dengan RM5."
+HARI 1 once more, for A: he looks at the drink, turns, and the note falls into the tin. The words of B are his now, in red: "Simpan dalam tin." "Belum terlambat. Hari ni, kau A atau B?"
+B gave his tin away, so beside his repaired motorbike the plinth stays empty. Nobody says what the repair cost, or whom A owes. Music: a slow waltz; the fourth note of the motif comes only when RM5 falls into a tin, when the motorbike runs again
+and when the tin reaches A; under the last question it is missing.
 What the owner says about it: not heard yet. Write it here.
 
-**To use again** (`episodes/satu_jam/shots.py`): a big phone with two videos to choose from and the finger that taps (`skrin`, `jari`, `riak`; the videos `kucing`, `alat`), a table with an opened phone and tools (`meja`, `parts`, `driver`, `screen_play`),
+**To use again** (`episodes/rm5_sehari/shots.py`): a RM5 note and a bundle of them (`rm5`, `seikat`), a cup that empties (`air`), a savings tin with a window, a lid on a hinge and notes that rise inside (`tin`), smoke (`asap`), pockets
+pulled out (`poket`), the stage with two things to choose from (`dua_pilihan`), turning round and putting something into a tin (`ke_tin`), the stage with one thing, him and a motorbike (`pentas_motor`), a thing handed up through the line
+to somebody who sits (`laluan`, `B_menghulur`, `A_menerima`).
+
+**To use again** (`episodes/satu_jam/shots.py`; draw it without the room around it): a big phone with two videos to choose from and the finger that taps (`skrin`, `jari`, `riak`; the videos `kucing`, `alat`), a table with an opened phone and tools (`meja`, `parts`, `driver`, `screen_play`),
 popcorn, a RM50 note (`popcorn`, `duit`), a repair shop with counter and sign (`bengkel`, `kaunter`, `papan`), a cracked glass that is wiped clean (`kaca`, `retak`), somebody lying at the edge of the line (`tiarap`),
 a montage in which A and B change pictures in turn (`ulang`), warm light that rises through the gap (`cahaya`).

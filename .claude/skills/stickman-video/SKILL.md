@@ -35,7 +35,7 @@ user's project, `stickman-video/episodes/<name>/`, never inside the skill.
 | `references/design.md` | before changing anything in `engine/`, or when the user wants another look |
 | `references/setup.md` | when something is not installed or blocked |
 
-Look at `references/sheets/1-watak.webp`, `9-watak-siri.webp`, `5-posisi.webp`, `6-barang.webp` and `7-latar.webp` (for "Dua Pilihan" also `10-dua-pilihan.webp`) once per session: it is quicker than
+Look at `references/sheets/1-watak.webp`, `9-watak-siri.webp`, `5-posisi.webp`, `6-barang.webp` and `7-latar.webp` (for "Dua Pilihan" also `11-bingkai-tenang.webp`) once per session: it is quicker than
 reading code, and you will use what is there.
 
 You do not remember earlier sessions, and the user will talk as if you did. What they liked is not lost: people, faces and movement are in `engine/`, their stories
@@ -47,7 +47,7 @@ in `references/series.md`, their films in `stickman-video/episodes/`. Three lock
 Tell the user in one line which story you are going to tell, then work through all of it without asking; they want a finished video. Write to them
 in the language they use (so far Malay), in short plain sentences, without technical words.
 
-A film of music and written words only (series "Dua Pilihan") skips everything about voices: steps 2 and `listen`, and the installation of them. It starts as a copy of `episodes/satu_jam`: episode.md, last section.
+A film of music and written words only (series "Dua Pilihan") skips everything about voices: steps 2 and `listen`, and the installation of them. It starts as a copy of `episodes/rm5_sehari` and is calm, as the owner asked ("kurangkan distraction"): episode.md, last section.
 
 **0. Ready?** `bash $S/studio doctor`. If something is missing: `bash $S/setup.sh draw`, and `bash $S/setup.sh voice` in the background while you write.
 Then `bash $S/studio same`: the stickman is still the approved one.
@@ -97,7 +97,7 @@ that `studio small <ep>` makes ("Judul (salinan kecil).mp4"), and ask them to dr
 If the skill itself has changed (a new person, voice or thing, the series book), the package in the `Skill` folder has to follow, because later sessions take the
 original voices from it: `bash $S/studio package <folder>`, rename the old file "stickman-video (versi lama, <day>).skill" and move it to the folder "Versi lama", upload the
 new one as "stickman-video.skill". The Drive
-connection takes about 7.5 MB and the package has 7.6 MB since sheet 10, so it is refused now. Leave nothing out: hand the file to the user with the file tool, ask them to put it into `Skill`
+connection takes about 7.5 MB and the package has 7.7 MB since sheet 11, so it is refused now. Leave nothing out: hand the file to the user with the file tool, ask them to put it into `Skill`
 themselves, and rename nothing before it is there (the old package still holds all eleven voices). The same with the illustrated guide, if it ever grows that large. Upload pictures with `disableConversionToGoogleType`, or Drive makes a text document of them.
 
 ## Why nothing looks broken, and how to keep it so

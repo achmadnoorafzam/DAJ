@@ -284,8 +284,11 @@ In `episodes/satu_jam`: a big phone in front of a blurred room, a finger that co
 `kerja`), a repair shop (`bengkel`, `kaunter`, `papan`), a hand that wipes the cracks out of a glass (`kaca`, `retak`, `tangan`, `alas`), a fall from the sofa on to the knees and then flat on the floor (`a_tua`: `body(lean=90)` with both
 feet planted behind), lying at an edge and reaching down (`tiarap`), money from hand to hand (`duit`, `setahun`).
 
-**A divided screen** (two pictures at once, above and below): `from split import *`, and read the docstrings of `engine/split.py`; sheet 10 shows it. Both halves are ordinary scenes with a camera of their own, only the feet
-stand elsewhere: `camy(z, FA)` above, `camy(z, FB)` below. The words of B stand below the line down to y 1050, so his head begins lower than that.
+In `episodes/rm5_sehari`: a sweet drink that empties while somebody drinks, the straw always at the mouth (`air`, `A_mengambil`), a savings tin with a window (`tin`), RM5 notes (`rm5`, `seikat`), empty pockets pulled out (`poket`), a turn and a note that falls
+through the slot (`ke_tin`), a tin opened and emptied with one hand (`B_ada`), a motorbike that smokes and runs again (`pentas_motor`, `asap`), a thing handed up to somebody who sits on the ground (`laluan`, `B_menghulur`, `A_menerima`).
+
+**A divided screen** (two pictures at once, above and below): `from split import *`, and read the docstrings of `engine/split.py`; sheet 11 shows the calm frame, which is the one to use, sheet 10 the busy one of `satu_jam`. Both halves are ordinary scenes
+with a camera of their own, only the feet stand elsewhere: `camy(z, CA)` above, `camy(z, CB)` below (`FA` and `FB` in the busy frame). At zoom 1.36 a grown man just fits below an open plate with two rows.
 
 **A pose that Actor does not know**: `person(c, look, pose(x=, y=, s=, f=, lean=, aF=, aB=, lF=, lB=, ...), face, t, seed)` draws any pose from the same
 bones. Look at frames of it (`studio frames`) before you trust it.

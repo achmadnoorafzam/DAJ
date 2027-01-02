@@ -451,6 +451,16 @@ def series(folder):
     S.save(folder, "9-watak-siri")
 
 
+def _part(c, draw, src, x, y, w):
+    """Part src (left, top, right, bottom) of a whole screen that draw(canvas) paints, w wide at x, y. -> its lower edge"""
+    s = skia.Surface(W, H)
+    draw(s.getCanvas())
+    r = skia.Rect.MakeXYWH(x, y, w, w * (src[3] - src[1]) / (src[2] - src[0]))
+    c.drawImageRect(s.makeImageSnapshot(), skia.Rect.MakeLTRB(*src), r, skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kLinear))
+    c.drawRect(r, P(INK, 1, 4))
+    return r.bottom()
+
+
 def divided(folder):
     """The divided screen of the series "Dua Pilihan" (split.py): where everything stands, and what the line between the two can do."""
     import split as L
@@ -476,22 +486,13 @@ def divided(folder):
         return fn
     top, low = half(L.FA, False), half(L.FB, True)
 
-    def put(draw, src, x, y, w):
-        """Part src (left, top, right, bottom) of a whole screen, w wide at x, y."""
-        s = skia.Surface(W, H)
-        draw(s.getCanvas())
-        r = skia.Rect.MakeXYWH(x, y, w, w * (src[3] - src[1]) / (src[2] - src[0]))
-        c.drawImageRect(s.makeImageSnapshot(), skia.Rect.MakeLTRB(*src), r, skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kLinear))
-        c.drawRect(r, P(INK, 1, 4))
-        return r.bottom()
-
     def whole(q):
         L.halves(q, top, low)
         L.words(q, "Seronok!", "A", 1, 0, 9)
         L.words(q, "Gagal lagi...", "B", 1, 0, 9)
         L.pill(q, "MALAM 100")
         L.badges(q)
-    put(whole, (0, 0, W, H), x0, y0, W * k)
+    _part(c, whole, (0, 0, W, H), x0, y0, W * k)
     Y = lambda y: y0 + y * k
     a, b, r, d = L.SAFE
     c.drawRect(skia.Rect.MakeLTRB(x0 + a * k, Y(b), x0 + r * k, Y(d)), P("#4a7fd0", 1, 4))
@@ -524,7 +525,7 @@ def divided(folder):
         L.badges(q, gap=146)
     for i, (fn, name, sub) in enumerate(((opening, "Papan pembuka", "board: dua baris"), (bends, "Melentur", "halves(bend=120)"), (torn, "Putus", "halves(torn=saat)"), (closing, "Kad penutup", "soalan yang sama setiap episod"))):
         xx, yy = x + i % 2 * 366, 240 + i // 2 * 330
-        S.label(xx + 172, put(fn, (0, 560, W, 1310), xx, yy, 344) + 36, name, sub)
+        S.label(xx + 172, _part(c, fn, (0, 560, W, 1310), xx, yy, 344) + 36, name, sub)
     y = 960
     text(c, "Yang sama dalam setiap episod", x, y, font("Baloo2-ExtraBold", 38), RED, 1, "left")
     for i, q in enumerate(("Orang, barang dan masa yang sama, atas dan bawah", "Hanya satu pilihan kecil yang berbeza", "A nampak menang dahulu", "Di hujung, sesuatu melintasi garisan dan B menolong A",
@@ -534,7 +535,100 @@ def divided(folder):
     S.save(folder, "10-dua-pilihan")
 
 
-SHEETS = (cast, bones, moods, movement, poses, things, places, screen, series, divided)
+def calm(folder):
+    """The calm frame of the same series (split.py), the rule since episode 2: an empty place, one movement and one text at a time."""
+    import split as L
+    S = Sheet("11 · BINGKAI TENANG", "Siri \"Dua Pilihan\", sejak episod 2: kurang gangguan.", 2000, 1330)
+    c, k, x0, y0, z = S.c, 1120 / H, 60, 165, 1.36
+
+    def bekal(q, x, y, s=.72):
+        props.tiffin(q, x, y - 117 * s, s)
+
+    def kek(q, x, y, s=.62):
+        props.cake(q, x, y, 1.0, s, lit=0)
+
+    def half(feet, col, e, rest=0.0, lean=0, reach=None):
+        def fn(q):
+            L.plain(q, feet, col)
+            with cam(q, 540, camy(z, feet), z), L.waits(q, rest):
+                bekal(q, 388, L.plinth(q, 388, GY, col))
+                kek(q, 692, L.plinth(q, 692, GY, col))
+                m = Actor("man", 540, f=1, e=e).body(-3, -2, lean=lean)
+                if reach:
+                    m.hands(-2, -1, F=Wd(*reach))
+                m.draw(q, 1.0)
+        return fn
+
+    def whole(q):
+        L.halves(q, half(L.CA, L.ROSE, JOY, lean=6, reach=(650, GY - 262)), half(L.CB, L.BLANK, NEUTRAL, 1))
+        L.badges(q, rest=(0, 1))
+        L.say(q, "Beli kek.", "A", 1, 0, 9)
+    _part(c, whole, (0, 0, W, H), x0, y0, W * k)
+    Y = lambda y: y0 + y * k
+    a, b, r, d = L.SAFE
+    c.drawRect(skia.Rect.MakeLTRB(x0 + a * k, Y(b), x0 + r * k, Y(d)), P("#4a7fd0", 1, 4))
+    for y, name, sub, dy in ((b, "Kawasan selamat: y 269-1248", "x 65-1015, bebas daripada butang Facebook", 6), (L.CA, "Kaki A: y 800", "", -14),
+                             (L.MID, "Satu ayat: y 900", "di atas garisan. Merah A, hijau B, emas masa", 12), (1330, "Yang menunggu pudar", "orang dan barang sahaja, latarnya kekal", 4),
+                             (L.CB, "Kaki B: y 1700", "900 px di bawah kaki A: tepat separuh skrin", 6)):
+        col = "#4a7fd0" if y == b else RED
+        c.drawLine(x0 + (0 if y in (L.CA, L.CB) else r if y in (b, L.MID) else 690) * k, Y(y), x0 + W * k + 26, Y(y), P(col, 1, 3))
+        S.label(x0 + W * k + 40, Y(y) + dy, name, sub or None, "left")
+    x = 1230
+    text(c, "Sentiasa di tempat yang sama", x, 215, font("Baloo2-ExtraBold", 38), RED, 1, "left")
+
+    def opening(q):
+        L.halves(q, half(L.CA, L.BLANK, NEUTRAL), half(L.CB, L.BLANK, NEUTRAL))
+        L.badges(q, gap=150)
+        L.say(q, [("Lapar yang sama.", -22, 72, "#ffffff"), ("DUIT SAMA. HIDUP BERBEZA.", 62, 78, L.YELLOW)], "", 1, 0, 9)
+
+    def near(thing, feet, col):
+        def fn(q):
+            L.plain(q, feet, col)
+            with cam(q, 540, camy(2.6, feet - 14), 2.6):
+                contact(q, 540, 1.0, GY + 2, .22, 60)
+                thing(q, 540, GY)
+        return fn
+
+    def days(q):
+        L.halves(q, near(kek, L.CA, L.ROSE), near(bekal, L.CB, L.MINT))
+        L.badges(q)
+        L.say(q, "HARI 365", "", 1, 0, 9)
+
+    def passes(q):
+        zz, up, x1, y1 = 1.66, (1802 - 852) / 1.66, 415, GY - 468                 # closer, and their feet nearer to the line: now two hands can meet across it
+        b_ = Actor("man", 488, f=-1, e=ex(lx=.35, ly=-.9, by=.25, mc=.3, mw=.26), nod=-.6).body(-3, -2, lean=5).hands(-2, -1, B=Wd(x1, y1 + 6))
+        a_ = Actor("man", 520, f=-1, e=SAD, seat="sila").body(-3, -2, lean=50).hands(-2, -1, F=Wd(x1 + 33, y1 + up - 106), B=Wd(x1 - 33, y1 + up - 106))
+
+        def fn(u, feet, col, m, dy):
+            L.plain(u, L.CA if feet < L.MID else L.CB, col)
+            with cam(u, 555, camy(zz, feet), zz):
+                m.draw(u, 1.0, over=lambda k, j: (bekal(k, x1, y1 + dy, 1.0), hand_draw(k, j.hB, j.s), dy and hand_draw(k, j.hF, j.s)))
+        L.halves(q, lambda u: fn(u, 852, L.ROSE, a_, up), lambda u: fn(u, 1802, L.MINT, b_, 0), x=540 + (x1 - 555) * zz, gate=84)
+        L.badges(q)
+
+    def closing(q):
+        L.halves(q, half(L.CA, L.MINT, SMILE), half(L.CB, L.MINT, SMILE))
+        L.badges(q, gap=150)
+        L.say(q, [("Belum terlambat.", -22, 84, "#ffffff"), ("Hari ni, kau A atau B?", 64, 84, L.YELLOW)], "", 1, 0, 9)
+    for i, (fn, name, sub) in enumerate(((opening, "Papan pembuka", "say: dua baris"), (days, "Masa dan jumlah", "emas; barang dari dekat"), (passes, "Laluan senyap", "halves(gate=84)"),
+                                         (closing, "Kad penutup", "soalan yang sama setiap episod"))):
+        xx, yy = x + i % 2 * 366, 240 + i // 2 * 330
+        S.label(xx + 172, _part(c, fn, (0, 525, W, 1275), xx, yy, 344) + 36, name, sub)
+    for i, (col, name) in enumerate(((L.BLANK, "belum memilih"), (L.ROSE, "pilihan A"), (L.MINT, "pilihan B"))):
+        xx = x + (0, 262, 486)[i]
+        c.drawRoundRect(skia.Rect.MakeXYWH(xx, 908, 40, 40), 10, 10, P(col))
+        c.drawRoundRect(skia.Rect.MakeXYWH(xx, 908, 40, 40), 10, 10, P(INK, 1, 3.4))
+        text(c, name, xx + 52, 937, font("Poppins-SemiBold", 24), DARK, 1, "left")
+    y = 1000
+    text(c, "Kurang gangguan", x, y, font("Baloo2-ExtraBold", 38), RED, 1, "left")
+    for i, q in enumerate(("Latar kosong sewarna, tiada perabot", "Kamera tidak bergerak", "Seorang bergerak, seorang lagi menunggu", "Satu ayat pada satu masa, di tempat yang sama",
+                           "Tiada gambar bertindih: hilang, baru muncul", "CALM = True: semakan menjaga semuanya")):
+        c.drawCircle(x + 10, y + 40 + i * 44, 6, P(RED))
+        text(c, q, x + 32, y + 49 + i * 44, font("Poppins-SemiBold", 24), DARK, 1, "left")
+    S.save(folder, "11-bingkai-tenang")
+
+
+SHEETS = (cast, bones, moods, movement, poses, things, places, screen, series, divided, calm)
 
 
 def _write(q):

@@ -316,7 +316,7 @@ def script(a):
     head, first = "Skrip penuh", "Siapa"
     if not s.LINES:                                                       # music and words only: what one reads on the screen, and when
         import check as ch
-        place = {"A": "A, atas", "B": "B, bawah", "": "Tengah"}
+        place = {"A": "A, atas", "B": "B, bawah", "": "Tengah"}            # in the calm frame every text stands in the middle; A and B are then the ones it is about
         rows = "".join(f"<tr><td><b>{int(t // 60)}:{int(t % 60):02d}</b> {place[h]}</td><td>{e(w)}</td></tr>" for t, h, w in ch.written())
         head, first = "Semua tulisan pada skrin (video ini tanpa suara)", "Bila dan di mana"
     h2 = '<h2 style="font-family:Poppins;font-size:14pt">'

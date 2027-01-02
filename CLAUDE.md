@@ -9,7 +9,8 @@
   setiap filem siap dan disimpan, minta izin pemilik untuk memasukkannya ke versi utama. Kalau buku siri tidak menyebut filem yang pemilik maksudkan, cari dahulu di
   cabang lain (`git ls-remote --heads origin`).
 - Ada dua siri yang berasingan: "Satu Payung" (satu keluarga, bersuara) dan "Dua Pilihan" (motivasi gaya perbandingan: skrin atas A dan bawah B, orang yang sama,
-  30 hingga 60 saat, muzik dan teks sahaja). Siri kedua ada dalam bahagian 8 buku siri, dan episod baharunya bermula sebagai salinan `stickman-video/episodes/satu_jam`.
+  30 hingga 60 saat, muzik dan teks sahaja). Siri kedua ada dalam bahagian 8 buku siri, dan episod baharunya bermula sebagai salinan `stickman-video/episodes/rm5_sehari`.
+  Pemilik minta "kurangkan distraction", jadi siri itu sentiasa tenang: latar kosong, kamera diam, satu gerakan dan satu ayat pada satu masa.
 - Suara asal tidak ada dalam repo. Ambil dari fail `stickman-video.skill` dalam folder Drive "Dokumentasi Stickman" > "Skill" (caranya dalam skill, langkah 0).
 - `stickman-video/panduan/buat_panduan.py` membina panduan bergambar untuk pemilik (Google Doc dalam folder Drive "Dokumentasi Stickman").
   Kalau watak, barang, latar atau suara bertambah, bina semula panduan itu supaya sentiasa sama dengan skill.

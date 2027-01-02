@@ -84,12 +84,17 @@ file and look at it from time to time. Do not run `voice`, `listen` and `render`
 
 ## A film without voices: music and written words
 
-`episodes/satu_jam` is the pattern (series "Dua Pilihan": series.md, 8). Nothing has to be installed for voices, and `voice`, `listen` and takes.json are not needed.
+`episodes/rm5_sehari` is the pattern (series "Dua Pilihan": series.md, 8). Make a folder beside it and copy its story.py, shots.py, score.py and sound.py. Nothing has to be installed for voices, and `voice`, `listen` and takes.json are not needed.
 
-- story.py: `VOICES, LINES = {}, []`. Count the shots in beats and make the music at the same speed, then pictures and music move together: `BEAT = .6` (100 a minute), and `PLAN` from rows `(shot, beats, transition)`
-  with the small helper `_film`. In shots.py and score.py `from story import BEAT as K`: a gesture at `3 * K` is exactly on a beat.
-- Words on the screen belong to shots.py: for a divided screen `words`, `pill`, `board` of split.py, otherwise `title_words` and `end_words`. Each needs a third of a second, and another second for every 17 letters.
-- score.py has to carry the whole story: an idea of its own for each side, a pause before the turn, the answer when something is finished. Write the lines yourself (`Score.note`, `.line`, `.chord`); the
-  moods in cues.py are made to lie under voices. sound.py may be empty, then `mix` brings the music alone to -14 LUFS.
-- `plan`, `sheet`, `audit`, `joins`, `mix`, `render`, `check`, `script` work as always. `audit` has two more rows for the words of a divided screen, and `script` lists everything that can be read, with its time.
+- story.py: `VOICES, LINES = {}, []`. Count the shots in beats and make the music at the same speed, then pictures and music move together: `BEAT = 2 / 3` (90 a minute, 20 frames a beat), and `PLAN` from rows `(shot, beats, transition)`
+  with the small helper `_film`; in a waltz every shot but the last takes 6, 9 or 12 beats. In shots.py and score.py `from story import BEAT as K`: a gesture at `3 * K` is exactly on a beat.
+- `CALM = True` in story.py is the promise of the series since episode 2, and `audit` keeps it: one text at a time, only one half moves, the camera stands still. The same movement above and below counts as one. Where both have to act at once
+  (a hand-over): `TOGETHER = {"hulur": "why"}`.
+- shots.py, the calm frame (split.py, sheet 11): every stage is a function that takes `rest = (how much it waits, how much it is there)`, draws `plain(c, feet, colour)` and puts people and things inside `with cam(...), waits(c, *rest):`.
+  `there(t, d)` lets them come out of the empty place and go back into it; then the shots follow each other with `("cut", 0)`, nobody is seen double, and the background of the whole film never moves. Where an action goes on from one shot to the next,
+  write it once as a function of the time since the first of them, and `comes=False`, `goes=False`.
+- Words on the screen belong to shots.py: `say` on a divided screen (`words`, `pill`, `board` in the busy frame of episode 1), otherwise `title_words` and `end_words`. Each needs a third of a second, and another second for every 17 letters.
+- score.py has to carry the whole story: an idea of its own for each side, a pause before the turn, the answer when something is finished. Write the lines yourself, in beats: `m = Beats(Score(), BEAT)` (audio.md, 5); the
+  moods in cues.py are made to lie under voices. sound.py may be empty, then `mix` brings the music alone to -14 LUFS. First the music, then move the gestures on to its strong beats: a note that falls into a tin belongs on the first beat of a bar.
+- `plan`, `sheet`, `audit`, `joins`, `mix`, `render`, `check`, `script` work as always. `audit` has more rows for the words of a divided screen and for a calm film, and `script` lists everything that can be read, with its time.
 - Look at the film once without sound: does one understand it? Most people on Facebook see it like that first.

@@ -38,7 +38,7 @@ def _still(now, was):
 
 def _words(seen, heads, safe):
     """What is wrong with the words of split.py in one frame: [(words, what)]. heads: (x, y, radius) of every face."""
-    out, big = [], [(w, b) for w, b, a, _ in seen if a > .5]
+    out, big = [], [(w, b) for w, b, a, *_ in seen if a > .5]
     for i, (w, (x0, y0, x1, y1)) in enumerate(big):
         if x0 < safe[0] or y0 < safe[1] or x1 > safe[2] or y1 > safe[3]:
             out.append((w, "leaves the safe zone"))
@@ -67,7 +67,7 @@ def _too_short(frames, fps):
 
 def _calm(shot, t, seen, moved):
     """What breaks the promise of a calm film (CALM = True in story.py) in one frame. moved: [(half, its biggest movement in px, camera moved, pose moved)]"""
-    out, plates = [], {p for _, _, a, p in seen if a > .5}
+    out, plates = [], {p for _, _, a, p, _ in seen if a > .5}
     if len(plates) > 1:
         out.append(("calm", shot, t, "words", "two texts at once: " + " + ".join(sorted(plates)), 0))
     if any(cam for _, _, cam, _ in moved):
@@ -141,7 +141,7 @@ def _part(args):
             cur.setdefault((look, seed), []).append((q, local, zoom, at((540, 960))))
         if split:
             out += [("words", sh.name, t, w, what, 0) for w, what in _words(split.SEEN, heads, split.SAFE)]
-            for w, _, al, _ in split.SEEN:
+            for w, _, al, *_ in split.SEEN:
                 if al > .6:
                     shown.setdefault(w, set()).add(fr)
         hands += len(drawn)
@@ -186,7 +186,7 @@ def written(step=6):
     for fr in range(0, int(T.total * FPS), step):
         split.SEEN = []
         render.frame(c, fr / FPS, False)
-        now = {w: "A" if b[3] < split.MID - 50 else "B" if b[1] > split.MID + 50 else "" for w, b, a, _ in split.SEEN if a > .5}
+        now = {w: who for w, _, a, _, who in split.SEEN if a > .5}
         out += [(fr / FPS, half, w) for w, half in now.items() if w not in on]
         on = now
     split.SEEN = None

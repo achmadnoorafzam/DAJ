@@ -14,6 +14,7 @@ semakan kualiti sentiasa sama. **Yang berubah hanya cerita.**
 | `satu_payung_penuh` | "Satu Payung" penuh: kelima-lima episod dalam satu filem, tanpa pembuka dan kad penutup yang berulang. Cara membuatnya di bawah. | 20:03 | 183 MB |
 | `mak_tunggu` | Anak yang selalu sibuk akhirnya balik kepada mak yang menunggu di sebelah telefon. | 0:45 | 4 MB |
 | `satu_jam` | "Dua Pilihan 1": skrin terbahagi dua, orang yang sama, satu jam setiap malam. Atas menonton video lucu, bawah belajar baiki telefon. Muzik dan teks sahaja. | 0:54 | 6 MB |
+| `rm5_sehari` | "Dua Pilihan 2": RM5 yang sama setiap hari. Atas membeli air manis, bawah menyimpannya dalam tin. Setahun kemudian motor mereka rosak. Bingkai tenang: latar kosong, satu gerakan dan satu ayat pada satu masa. | 0:53 | 3 MB |
 
 Video, rakaman suara dan model tidak disimpan dalam repo ini.
 
@@ -23,7 +24,7 @@ Dalam Claude Code, minta sahaja: *"Buat video stickman: anak yang malu dengan ke
 `.claude/skills/` akan digunakan secara automatik. Untuk sambungan, sebut tajuk filemnya: *"Buat sambungan Satu Payung 4: ..."*
 
 Ada dua siri. **Satu Payung**: satu keluarga, dengan suara. **Dua Pilihan**: motivasi gaya perbandingan, 30 hingga 60 saat, skrin atas dan bawah, muzik dan teks sahaja:
-*"Buat Dua Pilihan episod 2: RM5 sehari."* Siri kedua tidak perlukan pemasangan suara (`bash $K/setup.sh draw` sudah cukup), dan episod baharunya bermula sebagai salinan `satu_jam`.
+*"Buat Dua Pilihan episod 3: Hari Pertama."* Siri kedua tidak perlukan pemasangan suara (`bash $K/setup.sh draw` sudah cukup), dan episod baharunya bermula sebagai salinan `rm5_sehari`.
 
 Sesi baharu tidak ingat perbualan lama. Ia membaca `CLAUDE.md`, skill, buku siri
 (`.claude/skills/stickman-video/references/series.md`: siapa setiap watak dan apa sudah berlaku) dan fail episod lama di sini.

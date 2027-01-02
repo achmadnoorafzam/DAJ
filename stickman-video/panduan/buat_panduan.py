@@ -225,7 +225,7 @@ bullets("“Buat video stickman: anak yang malu dengan kerja ayahnya.”",
         "“Buat sambungan Satu Payung.”",
         "“Buat video stickman 60 saat, dan buat versi iklan sekali.”",
         "“Gabungkan semua episod Satu Payung jadi satu filem penuh.”",
-        "“Buat Dua Pilihan episod 2: RM5 sehari.”")
+        "“Buat Dua Pilihan episod 3: Hari Pertama.”")
 p("Kalau anda ceritakan jalan cerita atau penamat, itu yang diikut. Kalau tidak, ini yang dipakai:", keep=True)
 table(["Perkara", "Kalau tidak disebut", "Contoh permintaan lain"],
       [["Panjang", "1 hingga 3 minit, ikut keperluan cerita", "“buat 45 saat”, “boleh sampai 5 minit”"],
@@ -370,7 +370,12 @@ bullets("Pilih **satu barang** harian dan ulang sekurang-kurangnya tiga kali den
 H1("Siri Dua Pilihan: dua skrin, satu orang")
 p("Siri kedua ini ialah motivasi gaya perbandingan. Skrin terbahagi dua: **A di atas, B di bawah**. Orangnya sama, barangnya sama, masanya sama. Hanya satu pilihan kecil yang berbeza, dan hidup mereka berakhir dengan cara yang berbeza. "
   "Setiap video 30 hingga 60 saat, dengan **muzik dan teks sahaja**.", keep=True)
-picture("10-dua-pilihan.jpg", alt="Helaian 10: susun atur skrin terbahagi, garisan tengah yang melentur dan putus, papan pembuka dan kad penutup")
+picture("11-bingkai-tenang.jpg", alt="Helaian 11: bingkai tenang dengan latar kosong, satu ayat di atas garisan, laluan senyap dan tiga warna latar")
+p("Sejak episod 2, gambarnya sengaja tenang, supaya mata terus nampak dua pilihan itu:", keep=True)
+bullets("Latar kosong satu warna. Tiada perabot, tiada orang di belakang, tiada hiasan.",
+        "Kamera tidak bergerak. Seorang sahaja bergerak pada satu masa, dan yang seorang lagi pudar sedikit sementara menunggu.",
+        "Satu ayat pada satu masa, sentiasa di tempat yang sama di atas garisan.",
+        "Warna latar ialah pilihannya: **krim** belum memilih, **merah jambu** pilihan A, **hijau** pilihan B.")
 p("Yang sama dalam setiap episod:", keep=True)
 bullets("Gambar pertama serupa, atas dan bawah. Kemudian A nampak menang dahulu, dan B gagal tetapi mencuba lagi.",
         "Di hujung cerita, **sesuatu melintasi garisan tengah dan B menolong A**. Tiada sesiapa diejek, dan A boleh memilih semula.",
@@ -378,20 +383,21 @@ bullets("Gambar pertama serupa, atas dan bawah. Kemudian A nampak menang dahulu,
         "Semua tulisan berada di tengah skrin, jadi tidak ditutup butang Facebook. Fail yang sama sesuai untuk siaran biasa dan untuk iklan.")
 table(["Episod", "Atas: A", "Bawah: B", "Apa jadi di hujung", "Keadaan"],
       [["1. Satu Jam", "Tengok video lucu setiap malam", "Belajar baiki telefon", "Tiga tahun kemudian telefon A rosak, dan B yang membaikinya di kedai sendiri", "Siap"],
-       ["2. RM5 Sehari", "Habis untuk air manis", "Masuk tin", "Setahun jadi RM1,825. Bila motor rosak, A berhutang dan B buka tin", "Cadangan"],
+       ["2. RM5 Sehari", "Habis untuk air manis", "Masuk tin", "Setahun jadi RM1,825. Bila motor rosak, A berhutang dan B buka tin. Tin kosong itu dihulur kepada A", "Siap"],
        ["3. Hari Pertama: Kosong", "Tiada pelanggan, terus tutup gerai", "Tiada pelanggan, esok buka lagi", "A akhirnya beratur di gerai B", "Cadangan"],
        ["4. Kejap, Ya", "Anak tunjuk lukisan, ayah tengok telefon", "Ayah letak telefon dan tengok lukisan itu", "Bila ayah sudah tua, anak A pula yang jawab “Kejap, ayah”", "Cadangan"],
        ["5. Rehat", "Kerja tanpa henti", "Rehat sekejap, esok sambung", "Yang nampak rajin jatuh sakit, dan B yang sampai", "Cadangan"]],
       [2.8, 3.6, 3.6, 4.6, 2.4])
 
 H1("Semakan sebelum video dihantar")
-bullets("**Reka bentuk:** sepuluh helaian rujukan dilukis semula dan dibandingkan dengan yang asal.",
+bullets("**Reka bentuk:** sebelas helaian rujukan dilukis semula dan dibandingkan dengan yang asal.",
         "**Suara watak:** dibandingkan dengan rakaman asal, supaya orang yang sama yang bercakap.",
         "**Loghat:** setiap ayat diukur supaya berbunyi Melayu Malaysia, bukan Indonesia.",
         "**Gerakan:** setiap bingkai diukur. Tulang, tangan, lompatan, gelongsoran, jangkauan dan wajah yang terlindung semuanya disemak.",
         "**Mata:** setiap babak dilihat sebagai gambar, gerakan sukar dilihat bingkai demi bingkai.",
         "**Sambungan babak:** gambar terakhir setiap babak diletak di sebelah gambar pertama babak berikutnya, supaya tiada watak atau barang yang tiba-tiba melompat atau hilang.",
         "**Tulisan pada skrin terbahagi:** tidak menutup muka, tidak keluar dari kawasan selamat, dan cukup lama untuk dibaca.",
+        "**Ketenangan Dua Pilihan:** hanya satu ayat dan satu gerakan pada satu masa, dan kamera tidak bergerak.",
         "**Sebutan:** komputer mendengar video siap dan menulis semula ayatnya. Ayat yang susah difahami dirakam semula.",
         "**Fail:** empat belas ujian, termasuk saiz, kekuatan bunyi, gambar dan bunyi seiring, serta tiada maklumat peribadi dalam fail.",
         st="List Number")
@@ -417,7 +423,8 @@ table(["Siri", "Tajuk", "Cerita", "Barang", "Panjang", "Saiz"],
        ["4", "Satu Payung 4: Gelang yang ditebus", "Yang membuka pintu untuk Mira ialah perempuan yang merampas suaminya dulu. Di seberang jalan, bekas suaminya menghulur gelang kahwin yang sudah ditebus.", "Gelang kahwin", "5:27", "52 MB"],
        ["5", "Satu Payung 5: Payung terakhir", "Dua isteri Azli pergi ke balai polis bersama-sama. Azli mengamuk dalam hujan, dan Rizal melindungi Shila sampai dia rebah. Mira memaafkannya tanpa kembali kepadanya, dan Mahkamah Syariah meluluskan fasakh Mira dan Sofea.", "Payung hitam bertampal kuning", "5:01", "49 MB"],
        ["1-5", "Satu Payung (filem penuh)", "Kelima-lima episod dalam satu filem yang mengalir terus: satu pembuka, satu kad TAMAT. Nama watak keluar pada kad kecil, dan isteri pada telefon Azli kini Sofea.", "Payung", "20:03", "183 MB"],
-       ["DP 1", "Dua Pilihan 1: Satu Jam", "Orang yang sama, satu jam setiap malam. A menonton video lucu, B belajar baiki telefon. Tiga tahun kemudian telefon A rosak, jatuh merentas garisan, dan B menyambutnya.", "Telefon", "0:54", "5.9 MB"]],
+       ["DP 1", "Dua Pilihan 1: Satu Jam", "Orang yang sama, satu jam setiap malam. A menonton video lucu, B belajar baiki telefon. Tiga tahun kemudian telefon A rosak, jatuh merentas garisan, dan B menyambutnya.", "Telefon", "0:54", "5.9 MB"],
+       ["DP 2", "Dua Pilihan 2: RM5 Sehari", "Orang yang sama, RM5 yang sama setiap hari. A membeli air manis, B menyimpannya dalam tin. Bila motor mereka rosak, B bayar tunai, lalu menghulur tin kosong itu kepada A.", "Tin simpanan", "0:53", "3.3 MB"]],
       [1.5, 3.3, 6.1, 2.4, 1.8, 1.9])
 p("Claude boleh memuat naik fail sehingga kira-kira 7 MB sahaja ke Drive. Bagi video yang lebih besar, yang disimpan ialah salinan kecil. "
   "Seret video penuh ke folder episod itu kalau mahu arkib yang lengkap.")
@@ -434,7 +441,7 @@ bullets("Minta video dalam Claude Code, bukan dalam chat biasa. Rakaman suara pe
 
 H1("Apa yang ada dalam folder ini")
 table(["Folder", "Isi"],
-      [["Gambar Rujukan", "Sepuluh helaian reka bentuk dalam saiz penuh"],
+      [["Gambar Rujukan", "Sebelas helaian reka bentuk dalam saiz penuh"],
        ["Suara", "Contoh sebelas suara, boleh didengar terus"],
        ["Skill", "Fail skill. Sesi baharu juga mengambil rakaman suara asal dari sini, jadi biarkan fail ini di tempatnya"],
        ["Versi lama", "Fail yang sudah diganti. Boleh dipadam bila-bila masa"],
@@ -457,7 +464,9 @@ table(["Versi", "Tarikh", "Perubahan"],
         "Loghat setiap ayat dan sambungan antara babak kini disemak juga."],
        ["7", "1 Januari 2027", "Kelima-lima episod “Satu Payung” dalam satu filem penuh, dan cara menggabung episod untuk siri lain. Nama watak boleh keluar pada kad kecil."],
        ["8", "1 Januari 2027", "Siri baharu “Dua Pilihan”: skrin terbahagi dua, muzik dan teks sahaja, helaian 10. Garisan tengah boleh melentur, putus dan bercantum. "
-        "Tulisan pada skrin kini disemak juga, dan halaman skrip menyenaraikan semua tulisan berserta masanya. Kedai baiki telefon dalam episod pertama boleh dipakai semula."]],
+        "Tulisan pada skrin kini disemak juga, dan halaman skrip menyenaraikan semua tulisan berserta masanya. Kedai baiki telefon dalam episod pertama boleh dipakai semula."],
+       ["9", "2 Januari 2027", "Dua Pilihan kini lebih tenang, seperti yang diminta: latar kosong, kamera diam, satu gerakan dan satu ayat pada satu masa. Helaian 11 menunjukkannya, dan semakan baharu menjaganya. "
+        "Episod 2, “RM5 Sehari”. Tin simpanan, duit RM5 dan air manis boleh dipakai semula."]],
       [1.6, 4.0, 11.4])
 
 # page number at the foot

@@ -38,9 +38,11 @@ SAFE = (65, 269, 1015, 1248)                                              # left
 SEEN = None                                                               # check.py puts a list here to hear of every text that is drawn
 
 
-def _seen(s, x0, y0, x1, y1, a=1.0, plate=None):
+def _seen(s, x0, y0, x1, y1, a=1.0, plate=None, whose=None):
+    """whose: "A", "B" or "" (time, sums, both of them); None = by the height at which it stands."""
     if SEEN is not None:
-        SEEN.append((s, (x0, y0, x1, y1), a, plate or s))                 # rows of one plate are one text
+        whose = whose if whose is not None else "A" if y1 < MID - 50 else "B" if y0 > MID + 50 else ""
+        SEEN.append((s, (x0, y0, x1, y1), a, plate or s, whose))          # rows of one plate are one text
 
 
 def _edge(bend=0.0, x=540, r=190):
@@ -122,7 +124,7 @@ def say(c, s, half, t, t0, t1, size=76, wide=None, counts=False):
         on = clamp((k - .4) / .6) * (1 if at is None else ss(t, at, at + .25))
         text(c, words_, 540, MID + dy, f, fc, on, track=tr)
         w, z = f.measureText(words_) + tr * (len(words_) - 1), f.getSize()
-        _seen(words_, 540 - w / 2, MID + dy - z * .72, 540 + w / 2, MID + dy + z * .2, 0 if counts else on, rows[0][0])
+        _seen(words_, 540 - w / 2, MID + dy - z * .72, 540 + w / 2, MID + dy + z * .2, 0 if counts else on, rows[0][0], half)
     c.restore()
     c.drawRoundRect(r, rr, rr, P(YELLOW if not half else col, 1, 5))
 
